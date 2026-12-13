@@ -7,7 +7,7 @@ export function MarketingFooter() {
   return (
     <footer className="border-t border-border bg-surface-card">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-8 md:grid-cols-4">
+        <div className="grid gap-8 md:grid-cols-5">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600 text-white dark:bg-accent-500 dark:text-slate-950">
@@ -22,11 +22,54 @@ export function MarketingFooter() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">Product</h4>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+              Tools &amp; Databases
+            </h2>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
+              <li>
+                <Link href="/calculators" className="hover:text-ink">
+                  Free Calculators
+                </Link>
+              </li>
+              <li>
+                <Link href="/foods" className="hover:text-ink">
+                  327+ Food Database
+                </Link>
+              </li>
+              <li>
+                <Link href="/exercises" className="hover:text-ink">
+                  162+ Exercises
+                </Link>
+              </li>
+              <li>
+                <Link href="/guides" className="hover:text-ink">
+                  Fitness Guides
+                </Link>
+              </li>
               <li>
                 <Link href="/pricing" className="hover:text-ink">
                   Pricing
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">Company</h2>
+            <ul className="mt-3 space-y-2 text-sm text-ink-muted">
+              <li>
+                <Link href="/about" className="hover:text-ink">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/editorial-policy" className="hover:text-ink">
+                  Data &amp; Methodology
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-ink">
+                  Contact
                 </Link>
               </li>
               <li>
@@ -34,16 +77,11 @@ export function MarketingFooter() {
                   Start Free
                 </Link>
               </li>
-              <li>
-                <Link href="/login" className="hover:text-ink">
-                  Sign In
-                </Link>
-              </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">Legal</h4>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">Legal</h2>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
               <li>
                 <Link href="/privacy" className="hover:text-ink">
@@ -68,7 +106,7 @@ export function MarketingFooter() {
           <p>
             © {new Date().getFullYear()} {BRAND_CONFIG.legalEntity}. All rights reserved.
           </p>
-          <p>Built for US, UK, Europe & India · Metric & Imperial Ready</p>
+          <p>Built for US, UK, Europe &amp; India · Metric &amp; Imperial Ready</p>
         </div>
       </div>
     </footer>

@@ -20,7 +20,7 @@ const monoFont = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND_CONFIG.url),
   title: {
-    default: `${BRAND_CONFIG.name} — Personal Fitness & Nutrition Platform`,
+    default: `${BRAND_CONFIG.name} — Workout Splits, Calorie & Macro Tracker`,
     template: `%s | ${BRAND_CONFIG.name}`,
   },
   description: BRAND_CONFIG.description,
@@ -28,8 +28,22 @@ export const metadata: Metadata = {
     type: 'website',
     url: BRAND_CONFIG.url,
     siteName: BRAND_CONFIG.name,
-    title: `${BRAND_CONFIG.name} — Personal Fitness & Nutrition Platform`,
+    title: `${BRAND_CONFIG.name} — Workout Splits, Calorie & Macro Tracker`,
     description: BRAND_CONFIG.description,
+    images: [
+      {
+        url: `${BRAND_CONFIG.url}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: `${BRAND_CONFIG.name} — Personal Fitness & Nutrition Platform`,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${BRAND_CONFIG.name} — Workout Splits, Calorie & Macro Tracker`,
+    description: BRAND_CONFIG.description,
+    images: [`${BRAND_CONFIG.url}/twitter-image`],
   },
 };
 

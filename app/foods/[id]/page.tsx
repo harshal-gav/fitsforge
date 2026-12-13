@@ -1,0 +1,305 @@
+import React from 'react';
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { BRAND_CONFIG } from '@/lib/config/brand';
+import { getAllFoods } from '@/lib/generators/mealPlanner';
+import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import { MarketingHeader } from '@/components/layout/MarketingHeader';
+import { MarketingFooter } from '@/components/layout/MarketingFooter';
+import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
+
+export function generateStaticParams(): Array<{ id: string }> {
+  return getAllFoods().map((food) => ({ id: food.id }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const food = getAllFoods().find((f) => f.id === id);
+
+  if (!food) {
+    return buildPageMetadata({
+      title: 'Food Not Found',
+      description: 'Requested nutrition entry was not found.',
+      path: `/foods/${id}`,
+      noindex: true,
+    });
+  }
+
+  return buildPageMetadata({
+    title: `${food.name}: Calories, Protein & Macros`,
+    description: `${food.name} (${food.servingLabel}) has ${food.calories} kcal, ${food.proteinG}g protein, ${food.carbsG}g carbs, ${food.fatG}g fat & ${food.fiberG}g fiber.`,
+    path: `/foods/${food.id}`,
+  });
+}
+
+export default async function FoodDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const allFoods = getAllFoods();
+  const food = allFoods.find((f) => f.id === id);
+
+  if (!food) {
+    notFound();
+  }
+
+  const proteinPct = Math.round(((food.proteinG * 4) / Math.max(1, food.calories)) * 100);
+  const carbsPct = Math.round(((food.carbsG * 4) / Math.max(1, food.calories)) * 100);
+  const fatPct = Math.round(((food.fatG * 9) / Math.max(1, food.calories)) * 100);
+
+  const related = allFoods
+    .filter((f) => f.id !== food.id && (f.region === food.region || f.category === food.category))
+    .slice(0, 6);
+
+  const faqs = [
+    {
+      q: `How many calories are in ${food.name}?`,
+      a: `One standard serving of ${food.name} (${food.servingLabel}, ${food.servingGrams} g) provides ${food.calories} calories (${food.proteinG} g protein, ${food.carbsG} g carbohydrates, ${food.fatG} g fat, and ${food.fiberG} g dietary fiber).`,
+    },
+    {
+      q: `Is ${food.name} good for high-protein or weight-loss diets?`,
+      a: `${food.name} derives roughly ${proteinPct}% of its calories from protein (${food.proteinG} g per ${food.calories} kcal). Pairing it with fiber-rich vegetables or a lean protein side helps tailor it to muscle-gain or fat-loss calorie targets.`,
+    },
+    {
+      q: `Which diets and allergens apply to ${food.name}?`,
+      a: `Compatible diet tags: ${food.dietTags.join(', ')}. ${
+        food.allergens.length > 0
+          ? `Common allergens flagged: ${food.allergens.join(', ')}.`
+          : 'No top-9 common allergens flagged in the base recipe.'
+      }`,
+    },
+  ];
+
+  return (
+    <div className="flex min-h-screen flex-col bg-surface">
+      <JsonLd
+        data={[
+          buildFaqJsonLd(faqs),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Foods', path: '/foods' },
+            { name: food.name, path: `/foods/${food.id}` },
+          ]),
+        ]}
+      />
+      <MarketingHeader />
+
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+        <Link
+          href="/foods"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to All 327+ Foods
+        </Link>
+
+        <Card padding="lg">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="accent" className="uppercase">
+                  {food.region}
+                </Badge>
+                <Badge variant="outline">{food.category}</Badge>
+              </div>
+              <h1 className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">
+                {food.name} — Calories &amp; Nutrition Facts
+              </h1>
+              <p className="mt-1 text-sm text-ink-muted">
+                Standard serving: <strong className="text-ink">{food.servingLabel}</strong> (
+                {food.servingGrams} g)
+              </p>
+            </div>
+            <div className="rounded-2xl border border-accent-500/30 bg-accent-500/10 px-4 py-2.5 text-right">
+              <p className="text-[11px] font-bold uppercase text-accent-700 dark:text-accent-300">
+                Calories
+              </p>
+              <p className="font-mono text-2xl font-extrabold text-ink">{food.calories} kcal</p>
+            </div>
+          </div>
+
+          {/* Direct AEO Answer */}
+          <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 p-4 text-sm leading-relaxed text-ink">
+            <strong>Direct Answer:</strong> One serving of {food.name} ({food.servingLabel})
+            contains <strong>{food.calories} kcal</strong>,{' '}
+            <strong>{food.proteinG} g protein</strong> ({proteinPct}% of calories),{' '}
+            <strong>{food.carbsG} g carbs</strong> ({carbsPct}%), <strong>{food.fatG} g fat</strong>{' '}
+            ({fatPct}%), and <strong>{food.fiberG} g fiber</strong>.
+          </div>
+
+          {/* Macro & Micronutrient Grid */}
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Protein', value: `${food.proteinG} g`, sub: `${proteinPct}% energy` },
+              { label: 'Carbs', value: `${food.carbsG} g`, sub: `${carbsPct}% energy` },
+              { label: 'Fat', value: `${food.fatG} g`, sub: `${fatPct}% energy` },
+              { label: 'Fiber', value: `${food.fiberG} g`, sub: 'Dietary fiber' },
+            ].map((m) => (
+              <div key={m.label} className="rounded-xl border border-border p-3.5">
+                <p className="text-xs text-ink-muted">{m.label}</p>
+                <p className="mt-1 font-mono text-xl font-extrabold text-ink">{m.value}</p>
+                <p className="text-[11px] text-ink-muted">{m.sub}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Serving Scaling Table */}
+          <div className="mt-8">
+            <h2 className="text-lg font-bold text-ink">
+              What Are the Macros for Different Portion Sizes of {food.name}?
+            </h2>
+            <div className="mt-3 overflow-x-auto rounded-xl border border-border">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-surface-muted/70 text-xs uppercase text-ink-muted">
+                  <tr>
+                    <th className="px-4 py-2.5">Portion</th>
+                    <th className="px-4 py-2.5">Weight</th>
+                    <th className="px-4 py-2.5">Calories</th>
+                    <th className="px-4 py-2.5">Protein</th>
+                    <th className="px-4 py-2.5">Carbs</th>
+                    <th className="px-4 py-2.5">Fat</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border font-mono text-xs sm:text-sm">
+                  {[0.5, 1, 1.5, 2].map((mult) => (
+                    <tr key={mult}>
+                      <td className="px-4 py-2.5 font-sans font-semibold text-ink">{mult}×</td>
+                      <td className="px-4 py-2.5 text-ink-muted">
+                        {Math.round(food.servingGrams * mult)} g
+                      </td>
+                      <td className="px-4 py-2.5 font-bold text-ink">
+                        {Math.round(food.calories * mult)} kcal
+                      </td>
+                      <td className="px-4 py-2.5 text-ink">
+                        {Number((food.proteinG * mult).toFixed(1))} g
+                      </td>
+                      <td className="px-4 py-2.5 text-ink">
+                        {Number((food.carbsG * mult).toFixed(1))} g
+                      </td>
+                      <td className="px-4 py-2.5 text-ink">
+                        {Number((food.fatG * mult).toFixed(1))} g
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Micronutrients & Diet Tags */}
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="rounded-xl border border-border p-4">
+              <h2 className="text-base font-bold text-ink">Micronutrients per Serving</h2>
+              <dl className="mt-3 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">Iron</dt>
+                  <dd className="font-mono font-semibold text-ink">
+                    {food.micronutrients.ironMg ?? 0} mg
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">Calcium</dt>
+                  <dd className="font-mono font-semibold text-ink">
+                    {food.micronutrients.calciumMg ?? 0} mg
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">Potassium</dt>
+                  <dd className="font-mono font-semibold text-ink">
+                    {food.micronutrients.potassiumMg ?? 0} mg
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">Vitamin C</dt>
+                  <dd className="font-mono font-semibold text-ink">
+                    {food.micronutrients.vitaminCMg ?? 0} mg
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">Sodium</dt>
+                  <dd className="font-mono font-semibold text-ink">
+                    {food.micronutrients.sodiumMg ?? 0} mg
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="rounded-xl border border-border p-4">
+              <h2 className="text-base font-bold text-ink">Diet Compatibility &amp; Allergens</h2>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {food.dietTags.map((tag) => (
+                  <Badge key={tag} variant="accent" className="capitalize">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+              <p className="mt-4 text-xs text-ink-muted">
+                <strong>Allergens:</strong>{' '}
+                {food.allergens.length > 0
+                  ? food.allergens.join(', ')
+                  : 'None flagged in base dish'}
+              </p>
+              <div className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
+                <ShieldCheck className="h-4 w-4 text-accent-500" />
+                <span>
+                  Track {food.name} in your private browser diary on{' '}
+                  <Link href="/signup" className="font-semibold text-accent-600 underline">
+                    {BRAND_CONFIG.name}
+                  </Link>
+                  .
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* FAQs */}
+          <div className="mt-8 space-y-3 border-t border-border pt-6">
+            <h2 className="text-lg font-bold text-ink">Frequently Asked Questions</h2>
+            {faqs.map((f) => (
+              <div key={f.q} className="rounded-xl bg-surface-muted/50 p-4">
+                <h3 className="text-sm font-bold text-ink">{f.q}</h3>
+                <p className="mt-1 text-sm text-ink-muted">{f.a}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-ink-muted">
+            <span>
+              Last updated: December 13, 2026 ·{' '}
+              <Link href="/editorial-policy" className="underline hover:text-ink">
+                Sources &amp; Nutrition Methodology
+              </Link>
+            </span>
+            <span>{BRAND_CONFIG.disclaimer}</span>
+          </div>
+        </Card>
+
+        {related.length > 0 && (
+          <div>
+            <h2 className="mb-3 text-base font-bold text-ink">Related Foods</h2>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {related.map((item) => (
+                <Link key={item.id} href={`/foods/${item.id}`}>
+                  <Card padding="sm" className="transition hover:border-accent-500/40">
+                    <p className="text-sm font-bold text-ink">{item.name}</p>
+                    <p className="mt-1 font-mono text-xs text-ink-muted">
+                      {item.calories} kcal · {item.proteinG}g protein
+                    </p>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      <MarketingFooter />
+    </div>
+  );
+}

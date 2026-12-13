@@ -1,8 +1,8 @@
 export const BRAND_CONFIG = {
   name: 'FitsForge',
   shortName: 'FF',
-  domain: 'fitsforge.com',
-  url: 'https://fitsforge.com',
+  domain: 'www.fitsforge.com',
+  url: 'https://www.fitsforge.com',
   tagline: 'Precision training, culturally rich nutrition, zero fluff.',
   description:
     'A personal fitness and nutrition platform to build muscle, lose weight, plan meals, track calories, and reach your goals.',

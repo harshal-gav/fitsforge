@@ -1,14 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Dumbbell } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { AUTH_COOKIE_NAME } from '@/lib/utils/cookies';
 import { ThemeToggle } from './ThemeProvider';
-import { useAuth } from '@/hooks/useAuth';
 
 export function MarketingHeader() {
-  const { user } = useAuth();
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    setSignedIn(document.cookie.split('; ').some((c) => c === `${AUTH_COOKIE_NAME}=1`));
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md">
@@ -22,24 +26,30 @@ export function MarketingHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-ink-muted md:flex">
-          <Link href="/#features" className="transition hover:text-ink">
-            Features
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-5 text-sm font-medium text-ink-muted md:flex"
+        >
+          <Link href="/calculators" className="transition hover:text-ink">
+            Calculators
           </Link>
-          <Link href="/#how-it-works" className="transition hover:text-ink">
-            How it works
+          <Link href="/foods" className="transition hover:text-ink">
+            Foods
+          </Link>
+          <Link href="/exercises" className="transition hover:text-ink">
+            Exercises
+          </Link>
+          <Link href="/guides" className="transition hover:text-ink">
+            Guides
           </Link>
           <Link href="/pricing" className="transition hover:text-ink">
             Pricing
-          </Link>
-          <Link href="/#faq" className="transition hover:text-ink">
-            FAQ
           </Link>
         </nav>
 
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
-          {user ? (
+          {signedIn ? (
             <Link
               href="/dashboard"
               className="inline-flex h-9 items-center justify-center rounded-xl bg-accent-600 px-4 text-sm font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"

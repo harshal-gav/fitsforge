@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { initFirebaseAnalytics } from '@/lib/firebase/client';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -28,7 +27,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const initial: ThemeMode = saved === 'dark' ? 'dark' : 'light';
     setThemeState(initial);
     document.documentElement.classList.toggle('dark', initial === 'dark');
-    void initFirebaseAnalytics();
+    void import('@/lib/firebase/client').then((m) => m.initFirebaseAnalytics());
   }, []);
 
   const setTheme = (mode: ThemeMode) => {

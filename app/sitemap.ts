@@ -1,0 +1,63 @@
+import type { MetadataRoute } from 'next';
+import { BRAND_CONFIG } from '@/lib/config/brand';
+import { GUIDE_ARTICLES } from '@/lib/content/guides';
+import { getAllFoods } from '@/lib/generators/mealPlanner';
+import { getAllExercises } from '@/lib/generators/workoutGenerator';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date('2026-12-13T00:00:00Z');
+  const baseUrl = BRAND_CONFIG.url;
+
+  const staticRoutes: Array<{
+    path: string;
+    priority: number;
+    changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
+  }> = [
+    { path: '', priority: 1.0, changeFrequency: 'weekly' },
+    { path: '/pricing', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/about', priority: 0.7, changeFrequency: 'monthly' },
+    { path: '/editorial-policy', priority: 0.7, changeFrequency: 'monthly' },
+    { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
+    { path: '/calculators', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/calculators/tdee', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/calculators/bmr', priority: 0.85, changeFrequency: 'monthly' },
+    { path: '/calculators/macro', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/calculators/protein', priority: 0.85, changeFrequency: 'monthly' },
+    { path: '/guides', priority: 0.9, changeFrequency: 'weekly' },
+    { path: '/foods', priority: 0.9, changeFrequency: 'weekly' },
+    { path: '/exercises', priority: 0.9, changeFrequency: 'weekly' },
+    { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' },
+    { path: '/terms', priority: 0.3, changeFrequency: 'yearly' },
+    { path: '/refund-policy', priority: 0.3, changeFrequency: 'yearly' },
+  ];
+
+  const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((r) => ({
+    url: `${baseUrl}${r.path}`,
+    lastModified: now,
+    changeFrequency: r.changeFrequency,
+    priority: r.priority,
+  }));
+
+  const guideEntries: MetadataRoute.Sitemap = GUIDE_ARTICLES.map((g) => ({
+    url: `${baseUrl}/guides/${g.slug}`,
+    lastModified: new Date(`${g.lastUpdated}T00:00:00Z`),
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }));
+
+  const foodEntries: MetadataRoute.Sitemap = getAllFoods().map((food) => ({
+    url: `${baseUrl}/foods/${food.id}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.65,
+  }));
+
+  const exerciseEntries: MetadataRoute.Sitemap = getAllExercises().map((ex) => ({
+    url: `${baseUrl}/exercises/${ex.slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...guideEntries, ...foodEntries, ...exerciseEntries];
+}

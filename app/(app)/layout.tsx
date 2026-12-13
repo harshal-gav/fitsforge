@@ -1,13 +1,11 @@
-'use client';
-
 import React from 'react';
-import { AuthGuard } from '@/components/layout/AuthGuard';
-import { AppShell } from '@/components/layout/AppShell';
+import type { Metadata } from 'next';
+import { AuthenticatedAppLayout } from '@/components/layout/AuthenticatedAppLayout';
 
-export default function AuthenticatedAppLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <AuthGuard requireOnboarding>
-      <AppShell>{children}</AppShell>
-    </AuthGuard>
-  );
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
+export default function AppGroupLayout({ children }: { children: React.ReactNode }) {
+  return <AuthenticatedAppLayout>{children}</AuthenticatedAppLayout>;
 }

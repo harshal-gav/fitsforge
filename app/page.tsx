@@ -1,10 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import {
   ArrowRight,
   BarChart3,
   BookOpen,
   Bot,
+  Calculator,
   CalendarDays,
   Check,
   Dumbbell,
@@ -15,10 +17,25 @@ import {
   Utensils,
 } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { buildPageMetadata } from '@/lib/seo/metadata';
+import {
+  buildFaqJsonLd,
+  buildOrganizationJsonLd,
+  buildSoftwareAppJsonLd,
+  buildWebSiteJsonLd,
+  JsonLd,
+} from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'FitsForge — Workout Splits, Indian & Global Calorie Tracker',
+  description:
+    'Build muscle or lose weight with personalized workout splits, 327+ Indian/UK/EU/US foods, 7-day meal plans & local-first privacy.',
+  path: '/',
+});
 
 const FEATURES = [
   {
@@ -28,7 +45,7 @@ const FEATURES = [
   },
   {
     icon: Utensils,
-    title: '320+ Global Food Diary',
+    title: '327+ Global Food Diary',
     desc: 'Track calories, macros, and micronutrients across Indian (paneer, dal, dosa), UK, European, and US favorites.',
   },
   {
@@ -43,7 +60,7 @@ const FEATURES = [
   },
   {
     icon: BookOpen,
-    title: '160+ Exercise Library',
+    title: '162+ Exercise Library',
     desc: 'Step-by-step form cues, common mistakes, and equipment alternatives filtered by muscle, gear, and difficulty.',
   },
   {
@@ -70,7 +87,7 @@ const FAQS = [
   },
   {
     q: 'Are Indian, UK, and European foods built in?',
-    a: 'Yes! Over 320 curated items including paneer bhurji, dal tadka, masala dosa, idli, porridge oats, jacket potatoes, skyr, shakshuka, salmon bowls, and more.',
+    a: 'Yes. Over 320 curated items including paneer bhurji, dal tadka, masala dosa, idli, porridge oats, jacket potatoes, skyr, shakshuka, salmon bowls, and more.',
   },
   {
     q: 'Where are my logs and progress photos stored?',
@@ -85,6 +102,14 @@ const FAQS = [
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
+      <JsonLd
+        data={[
+          buildOrganizationJsonLd(),
+          buildWebSiteJsonLd(),
+          buildSoftwareAppJsonLd(),
+          buildFaqJsonLd(FAQS),
+        ]}
+      />
       <MarketingHeader />
 
       <main className="flex-1">
@@ -115,21 +140,22 @@ export default function LandingPage() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/pricing"
+                  href="/calculators"
                   className="inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-surface-card px-6 text-base font-semibold text-ink transition hover:bg-surface-muted"
                 >
-                  View Pro · {BRAND_CONFIG.pricing.pro.label}/mo
+                  <Calculator className="h-4 w-4" />
+                  Free TDEE &amp; Macro Tools
                 </Link>
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-accent-500" />
-                  160+ exercises
+                  162 exercises
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-accent-500" />
-                  320+ international foods
+                  327 international foods
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-accent-500" />
@@ -138,7 +164,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Hero Preview Mock */}
+            {/* Hero Snapshot Card */}
             <Card padding="lg" className="border-accent-500/25 shadow-elevated">
               <div className="flex items-center justify-between border-b border-border pb-4">
                 <div>
@@ -172,9 +198,9 @@ export default function LandingPage() {
                   Sample Meal Plan Day
                 </p>
                 {[
-                  ['Breakfast', 'Moong Dal Chilla + Low-Fat Curd', '460 kcal'],
-                  ['Lunch', 'Greek Chicken Souvlaki & Wholemeal Pita', '620 kcal'],
-                  ['Dinner', 'Herb-Roasted Salmon & Sweet Potato', '690 kcal'],
+                  ['Breakfast', 'Moong Dal Chilla + Low-Fat Curd', '302 kcal'],
+                  ['Lunch', 'Greek Chicken Souvlaki & Wholemeal Pita', '415 kcal'],
+                  ['Dinner', 'Herb-Roasted Salmon & Sweet Potato', '495 kcal'],
                 ].map(([slot, name, kcal]) => (
                   <div
                     key={slot}
@@ -240,7 +266,7 @@ export default function LandingPage() {
                 {
                   step: '02',
                   title: 'Train & log meals effortlessly',
-                  desc: 'Follow your personalized weekly split with built-in rest timers, and log meals from 320+ Indian, UK, European, and US dishes.',
+                  desc: 'Follow your personalized weekly split with built-in rest timers, and log meals from 327+ Indian, UK, European, and US dishes.',
                 },
                 {
                   step: '03',
@@ -260,103 +286,131 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Pricing Teaser */}
-        <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+        {/* Public Resources Hub (Internal Linking for SEO/AEO) */}
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="text-center">
-            <h2 className="text-3xl font-extrabold text-ink">Simple, transparent pricing</h2>
+            <h2 className="text-3xl font-extrabold text-ink">
+              Free fitness calculators, food tables &amp; guides
+            </h2>
             <p className="mt-2 text-base text-ink-muted">
-              Start free forever. Upgrade to Pro for {BRAND_CONFIG.pricing.pro.label}/month when you
-              want full meal weeks, adaptive coaching, and weekly analytics.
+              Explore evidence-based nutrition references and workout splits without even creating
+              an account.
             </p>
           </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            <Card padding="lg">
-              <p className="text-sm font-bold text-ink-muted">FREE</p>
-              <p className="mt-2 font-mono text-4xl font-extrabold text-ink">$0</p>
-              <p className="mt-1 text-sm text-ink-muted">{BRAND_CONFIG.pricing.free.description}</p>
-              <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
-                {[
-                  'BMR/TDEE & custom calorie target',
-                  'Initial workout split + exercise swaps',
-                  'Daily calorie & water tracker (320+ foods)',
-                  '1 sample meal-plan day + 160+ exercises',
-                ].map((line) => (
-                  <li key={line} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 shrink-0 text-accent-500" />
-                    {line}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/signup"
-                className="mt-7 inline-flex h-11 w-full items-center justify-center rounded-xl border border-border font-semibold text-ink transition hover:bg-surface-muted"
-              >
-                Get Started Free
-              </Link>
-            </Card>
-
-            <Card padding="lg" className="border-2 border-accent-500 shadow-elevated">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-bold text-accent-600 dark:text-accent-400">PRO</p>
-                <Badge variant="pro">Most Popular</Badge>
-              </div>
-              <p className="mt-2 font-mono text-4xl font-extrabold text-ink">
-                $9.99<span className="text-base font-normal text-ink-muted">/mo</span>
-              </p>
-              <p className="mt-1 text-sm text-ink-muted">{BRAND_CONFIG.pricing.pro.description}</p>
-              <ul className="mt-6 space-y-2.5 text-sm text-ink">
-                {[
-                  'Full macro & micronutrient breakdowns',
-                  'Full 7-day meal plans + unlimited regeneration',
-                  'Adaptive weekly workout progression',
-                  'Weekly printable reports & AI Fitness Coach',
-                ].map((line) => (
-                  <li key={line} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 shrink-0 text-accent-500" />
-                    {line}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/pricing"
-                className="mt-7 inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent-600 font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
-              >
-                See Full Plan Comparison
-              </Link>
-            </Card>
+          <div className="mt-10 grid gap-5 md:grid-cols-4">
+            {[
+              {
+                title: 'TDEE, BMR & Macro Calculators',
+                desc: 'Interactive Mifflin-St Jeor and ISSN protein calculators in metric and imperial.',
+                href: '/calculators',
+                cta: 'Open Calculators',
+              },
+              {
+                title: '327+ Global Foods Database',
+                desc: 'Full calories, macros, micronutrients, and serving sizes for Indian, UK, EU & US foods.',
+                href: '/foods',
+                cta: 'Browse Foods',
+              },
+              {
+                title: '162 Exercise Form Guides',
+                desc: 'Step-by-step technique cues, mistakes, and equipment swaps by muscle group.',
+                href: '/exercises',
+                cta: 'Browse Exercises',
+              },
+              {
+                title: 'Nutrition & Split Guides',
+                desc: 'Deep dives on Indian food macros, veg/vegan/halal meal plans, and Upper/Lower vs PPL.',
+                href: '/guides',
+                cta: 'Read Guides',
+              },
+            ].map((box) => (
+              <Card key={box.href} className="flex flex-col justify-between" padding="md">
+                <div>
+                  <h3 className="text-base font-bold text-ink">{box.title}</h3>
+                  <p className="mt-1.5 text-sm text-ink-muted">{box.desc}</p>
+                </div>
+                <Link
+                  href={box.href}
+                  className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-accent-600 hover:underline dark:text-accent-400"
+                >
+                  {box.cta}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Card>
+            ))}
           </div>
         </section>
 
-        {/* Sample Testimonials */}
-        <section className="border-t border-border bg-surface-card py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <p className="text-center text-xs font-bold uppercase tracking-wider text-ink-muted">
-              Sample Member Stories (Placeholder Preview)
-            </p>
-            <div className="mt-6 grid gap-5 md:grid-cols-3">
-              {[
-                {
-                  quote:
-                    'Finally a calorie tracker that knows what paneer bhurji and moong dal chilla actually contain—paired with clean 4-day Upper/Lower splits.',
-                  author: 'Rohan M. · Bengaluru (Sample)',
-                },
-                {
-                  quote:
-                    'Switching from lb to kg and logging UK staples like porridge and jacket potatoes takes seconds. The 7-day moving average keeps me sane.',
-                  author: 'Claire W. · Manchester (Sample)',
-                },
-                {
-                  quote:
-                    'Knowing my progress photos never leave my browser while still getting weekly adherence reports and AI macro tips is the sweet spot.',
-                  author: 'Lukas K. · Berlin (Sample)',
-                },
-              ].map((t) => (
-                <Card key={t.author} padding="md">
-                  <p className="text-sm italic leading-relaxed text-ink">&ldquo;{t.quote}&rdquo;</p>
-                  <p className="mt-4 text-xs font-semibold text-ink-muted">{t.author}</p>
-                </Card>
-              ))}
+        {/* Pricing Teaser */}
+        <section className="border-t border-border bg-surface-card py-16 sm:py-20">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="text-center">
+              <h2 className="text-3xl font-extrabold text-ink">Simple, transparent pricing</h2>
+              <p className="mt-2 text-base text-ink-muted">
+                Start free forever. Upgrade to Pro for {BRAND_CONFIG.pricing.pro.label}/month when
+                you want full meal weeks, adaptive coaching, and weekly analytics.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              <Card padding="lg">
+                <p className="text-sm font-bold text-ink-muted">FREE</p>
+                <p className="mt-2 font-mono text-4xl font-extrabold text-ink">$0</p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  {BRAND_CONFIG.pricing.free.description}
+                </p>
+                <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
+                  {[
+                    'BMR/TDEE & custom calorie target',
+                    'Initial workout split + exercise swaps',
+                    'Daily calorie & water tracker (327+ foods)',
+                    '1 sample meal-plan day + 162 exercises',
+                  ].map((line) => (
+                    <li key={line} className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-accent-500" />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/signup"
+                  className="mt-7 inline-flex h-11 w-full items-center justify-center rounded-xl border border-border font-semibold text-ink transition hover:bg-surface-muted"
+                >
+                  Get Started Free
+                </Link>
+              </Card>
+
+              <Card padding="lg" className="border-2 border-accent-500 shadow-elevated">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-bold text-accent-600 dark:text-accent-400">PRO</p>
+                  <Badge variant="pro">Most Popular</Badge>
+                </div>
+                <p className="mt-2 font-mono text-4xl font-extrabold text-ink">
+                  $9.99<span className="text-base font-normal text-ink-muted">/mo</span>
+                </p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  {BRAND_CONFIG.pricing.pro.description}
+                </p>
+                <ul className="mt-6 space-y-2.5 text-sm text-ink">
+                  {[
+                    'Full macro & micronutrient breakdowns',
+                    'Full 7-day meal plans + unlimited regeneration',
+                    'Adaptive weekly workout progression',
+                    'Weekly printable reports & AI Fitness Coach',
+                  ].map((line) => (
+                    <li key={line} className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-accent-500" />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/pricing"
+                  className="mt-7 inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent-600 font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
+                >
+                  See Full Plan Comparison
+                </Link>
+              </Card>
             </div>
           </div>
         </section>
