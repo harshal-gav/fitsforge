@@ -4,7 +4,10 @@ import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 
 function normalizePrivateKey(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
-  return raw.replace(/\\n/g, '\n');
+  return raw
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\\n/g, '\n');
 }
 
 function isPlaceholder(val: string | undefined): boolean {
