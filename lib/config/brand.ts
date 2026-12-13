@@ -5,8 +5,8 @@ export const BRAND_CONFIG = {
   url: 'https://www.fitsforge.com',
   tagline: 'Precision training, culturally rich nutrition, zero fluff.',
   description:
-    'FitsForge offers free BMR/TDEE calculators and 327+ food/162+ exercise guides, plus Pro ($9.99 USD/mo) cloud-synced workouts, meal plans & tracking.',
-  supportEmail: 'support@fitsforge.com',
+    'FitsForge pairs free BMR/TDEE calculators and 327+ food/exercise guides with Pro ($9.99/mo) workouts, 7-day meal plans & macro coaching.',
+  supportEmail: 'fitsforgesupport@gmail.com',
   legalEntity: 'FitsForge',
   disclaimer:
     'FitsForge provides general fitness information and is not a substitute for professional medical advice.',
@@ -18,7 +18,7 @@ export const BRAND_CONFIG = {
       label: '$0',
       period: 'forever',
       description:
-        'Free login, interactive BMR/TDEE/macro calculators, 327+ food nutrition lookup & 162+ exercise guides.',
+        'Free account access, interactive BMR/TDEE/macro calculators, 327+ food nutrition lookup & 162+ exercise form guides.',
     },
     pro: {
       name: 'Pro',
@@ -26,7 +26,7 @@ export const BRAND_CONFIG = {
       label: '$9.99',
       period: 'month',
       description:
-        'All Cloud Firestore data saving across devices: workout splits & logger, food/water diary, 7-day meal plans, progress forecasts & weekly reports.',
+        'Unlock personalized workout splits & progression, full macro/micro diary, 7-day allergy-safe meal plans, goal forecasts & weekly reports.',
     },
   },
 } as const;

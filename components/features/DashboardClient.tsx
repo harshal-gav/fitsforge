@@ -55,7 +55,7 @@ export function DashboardClient() {
     if (params.get('welcome') === '1') {
       toast({
         title: 'Your plan is ready!',
-        description: `Daily target: ${profile.dailyCalorieTarget} kcal · synced to your account.`,
+        description: `Daily target: ${profile.dailyCalorieTarget} kcal · workout & meal plans unlocked.`,
         variant: 'success',
       });
       window.history.replaceState({}, '', '/dashboard');
@@ -117,8 +117,8 @@ export function DashboardClient() {
             </div>
             <p className="mt-1 text-sm text-ink-muted">
               {plan === 'pro'
-                ? 'Complete your onboarding blueprint to unlock your personalized training & meal plan.'
-                : 'Your account status is synced in Cloud Firestore. Upgrade to Pro ($9.99 USD/mo) to save workouts, meals, and progress in the database.'}
+                ? 'Finish your 60-second setup to build your custom training split, macro targets, and 7-day menu.'
+                : 'Unlock personalized workouts, 7-day meal plans, full macro/micronutrient tracking, weight forecasts & weekly reports with Pro ($9.99/mo).'}
             </p>
           </div>
 
@@ -142,12 +142,12 @@ export function DashboardClient() {
                 PRO MEMBERSHIP · $9.99 USD/month
               </div>
               <h2 className="text-lg font-extrabold text-ink">
-                Unlock Full Cloud-Synced Fitness &amp; Nutrition Storage
+                Build Muscle, Burn Fat &amp; Master Your Nutrition with Pro
               </h2>
               <p className="max-w-2xl text-sm text-ink-muted">
-                Pro saves your personalized onboarding profile, workout splits &amp; set logs, food
-                &amp; water diary, 7-day meal plans, weight check-ins, progress photos, and weekly
-                reports directly in Cloud Firestore across all your devices.
+                Upgrade once to unlock personalized training splits with live set logging &amp;
+                swaps, full Indian/UK/EU/US macro &amp; micronutrient tracking, 7-day allergy-safe
+                meal plans, body-trend forecasts, and weekly transformation scorecards.
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:items-end">
@@ -164,7 +164,7 @@ export function DashboardClient() {
 
         <div>
           <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-ink-muted">
-            Included Free Without Database Saving
+            Included Free With Your Account
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[

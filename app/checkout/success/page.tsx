@@ -79,9 +79,8 @@ function CheckoutSuccessInner() {
               Welcome to {BRAND_CONFIG.name} Pro!
             </h1>
             <p className="mt-2 text-sm text-ink-muted">
-              Your Pro membership ($9.99 USD/month) is active and synced in real time via Firestore.
-              Full macros, 7-day meal plans, adaptive training, trend forecasts, and weekly reports
-              are unlocked.
+              Your Pro membership ($9.99 USD/month) is now active. Personalized workout splits, full
+              macro tracking, 7-day meal plans, progress forecasts, and weekly reports are unlocked.
             </p>
             <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 p-4 text-left text-sm">
               <div className="flex items-center justify-between">
@@ -122,8 +121,8 @@ function CheckoutSuccessInner() {
             </div>
             <h1 className="text-2xl font-bold text-ink">Confirming your payment...</h1>
             <p className="mt-2 text-sm text-ink-muted">
-              We are verifying your Dodo Payments transaction and syncing your Firestore
-              subscription. This usually unlocks within a few seconds.
+              We are verifying your payment and activating your Pro membership. This usually unlocks
+              within a few seconds.
             </p>
             <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 px-4 py-3 text-xs text-ink-muted">
               Current live subscription status: <strong className="uppercase">{status}</strong>

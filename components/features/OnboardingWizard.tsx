@@ -363,7 +363,7 @@ export function OnboardingWizard() {
       // Use full navigation so middleware reads the freshly updated ff_onboarded cookie cleanly
       window.location.assign('/dashboard?welcome=1');
     } catch {
-      setFormError('Failed to save profile to your cloud account. Please try again.');
+      setFormError('Unable to save your profile right now. Please try again.');
       setSaving(false);
     }
   };
@@ -429,8 +429,8 @@ export function OnboardingWizard() {
                   <div>
                     <h1 className="text-xl font-bold text-ink">Goals & Body Metrics</h1>
                     <p className="mt-1 text-sm text-ink-muted">
-                      We calculate your BMR, TDEE, and calorie targets and sync them to your account
-                      across devices.
+                      We calculate your BMR, TDEE, and calorie targets to build your custom training
+                      split and daily meal plan.
                     </p>
                   </div>
 

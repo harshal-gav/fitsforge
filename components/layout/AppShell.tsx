@@ -161,8 +161,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {plan === 'pro' ? (
               <UnitToggle value={unitSystem} onChange={setUnitSystem} />
             ) : (
-              <Link href="/pricing" className="text-xs font-semibold text-ink-muted hover:text-ink">
-                Pro unlocks DB sync
+              <Link
+                href="/pricing"
+                className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
+              >
+                Compare Free vs Pro
               </Link>
             )}
             <ThemeToggle />

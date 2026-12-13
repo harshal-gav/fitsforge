@@ -10,14 +10,14 @@ export const PRICING_FAQS: PricingFaqItem[] = [
   },
   {
     q: 'What happens if I cancel Pro?',
-    a: 'You can cancel anytime from our Refund & Cancellation Policy page and keep full Pro access until the end of your current paid billing period. After that, your account reverts to Free without deleting your stored workout or nutrition logs.',
+    a: 'You can cancel anytime from our Refund & Cancellation Policy page and keep full Pro access until the end of your current paid billing period. After that, your account reverts to Free cleanly.',
   },
   {
     q: 'How fast does Pro unlock after checkout?',
-    a: 'Immediately after checkout, Dodo sends a signed webhook to update your Firestore subscription document, unlocking all Pro features in real time.',
+    a: 'Immediately after payment completes, your Pro membership unlocks in real time—giving you instant access to personalized workouts, full macro tracking, 7-day meal plans, progress forecasts, and weekly reports.',
   },
   {
     q: 'Can I switch units or diet preferences later?',
-    a: 'Yes! Toggle metric/imperial (kg/lb, cm/ft-in) or edit dietary preferences and allergies anytime in Settings.',
+    a: 'Yes! Pro members can switch between metric (kg/cm) and imperial (lb/ft-in) units or update goals, diet styles, and allergies anytime in Settings.',
   },
 ];

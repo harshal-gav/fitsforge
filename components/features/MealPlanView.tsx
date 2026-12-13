@@ -50,10 +50,10 @@ export function MealPlanView() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Personalized 7-Day Meal Plan</h1>
+          <h1 className="text-2xl font-extrabold text-ink">Personalized 7-Day Meal Plans</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Generating and saving personalized weekly meal plans and grocery lists in Cloud
-            Firestore requires Pro Membership.
+            Generate weekly allergy-safe menus matched to your calories and diet, swap any dish in
+            one tap, and unlock automated grocery checklists with Pro.
           </p>
         </div>
         <ProGate feature="full_week_meal_plan">

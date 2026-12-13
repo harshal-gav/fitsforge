@@ -97,8 +97,8 @@ export function ProgressTracker() {
         <div>
           <h1 className="text-2xl font-extrabold text-ink">Weight &amp; Body Progress Tracker</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Saving weigh-ins, moving-average trend projections, measurements, and check-in photos in
-            Cloud Firestore requires Pro Membership.
+            Track daily weigh-ins, 7-day moving averages, projected goal dates, body measurements,
+            and private progress photos with Pro Membership.
           </p>
         </div>
         <ProGate feature="advanced_body_progress">
@@ -205,8 +205,8 @@ export function ProgressTracker() {
       <div>
         <h1 className="text-2xl font-extrabold text-ink">Weight & Body Progress</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Track weight moving averages, goal-weight projections, measurements, and private cloud
-          check-in photos across all devices.
+          Track weight moving averages, goal-weight projections, measurements, and private check-in
+          photos seamlessly across devices.
         </p>
       </div>
 

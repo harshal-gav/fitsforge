@@ -40,8 +40,8 @@ export default function TermsPage() {
               <Link href="/privacy" className="font-semibold text-accent-600 underline">
                 Privacy Policy
               </Link>
-              . You are responsible for safeguarding your login credentials and for backing up any
-              local browser logs via Settings &rarr; Export Data (JSON).
+              . You are responsible for safeguarding your login credentials and can download a
+              portable JSON backup of your Pro history anytime via Settings &rarr; Export Data.
             </p>
           </section>
 

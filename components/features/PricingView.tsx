@@ -18,34 +18,38 @@ const COMPARISON_ROWS: Array<{
   free: string | boolean;
   pro: string | boolean;
 }> = [
-  { feature: 'Account login & Free/Pro status saved in Firestore', free: true, pro: true },
+  { feature: 'Account access & preference management', free: true, pro: true },
   { feature: 'Interactive BMR, TDEE, Macro & Protein calculators', free: true, pro: true },
   { feature: '327+ regional food nutrition lookup (Indian/UK/EU/US)', free: true, pro: true },
   { feature: '162+ exercise form guides & movement alternatives', free: true, pro: true },
-  { feature: 'Personalized onboarding profile & targets saved in DB', free: false, pro: true },
+  { feature: 'Personalized nutrition & body-recomp blueprint', free: false, pro: true },
   {
-    feature: 'Workout splits, set/rep logger, swaps & adaptive progression in DB',
+    feature: 'Tailored workout splits, live logger, swaps & progression',
     free: false,
     pro: true,
   },
   {
-    feature: 'Daily food & water diary, custom foods & full macros/micros in DB',
+    feature: 'Daily food & water diary, custom foods & full macros/micros',
     free: false,
     pro: true,
   },
   {
-    feature: 'Personalized 7-day meal plans, swaps & grocery checklist in DB',
+    feature: 'Personalized 7-day allergy-safe meal plans & grocery lists',
     free: false,
     pro: true,
   },
   {
-    feature: 'Weight check-ins, moving-average forecast, measurements & photos in DB',
+    feature: 'Weight trend forecast, body measurements & check-in photos',
     free: false,
     pro: true,
   },
-  { feature: 'Weekly printable PDF & shareable PNG performance reports', free: false, pro: true },
   {
-    feature: 'Automatic cross-device Cloud Firestore sync & JSON backup export',
+    feature: 'Weekly printable PDF & shareable PNG transformation reports',
+    free: false,
+    pro: true,
+  },
+  {
+    feature: 'Ad-free multi-device experience & JSON backup export',
     free: false,
     pro: true,
   },
@@ -62,12 +66,12 @@ export function PricingView() {
           Pro Membership · $9.99 USD / month
         </Badge>
         <h1 className="text-3xl font-extrabold text-ink sm:text-5xl">
-          Free Calculators &amp; Guides. Full Cloud App for $9.99/mo.
+          Free Calculators &amp; Guides. Full Transformation Suite for $9.99/mo.
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-ink-muted">
-          Use free interactive calculators and our global food/exercise libraries anytime, or unlock
-          Pro ($9.99 USD/month) to save workouts, food logs, 7-day meal plans, body progress, and
-          reports across devices in Cloud Firestore.
+          Use free BMR/TDEE calculators and explore our global food and exercise libraries
+          anytime—or unlock Pro ($9.99 USD/month) for custom workouts, 7-day meal plans, full macro
+          &amp; micronutrient tracking, body-trend forecasts, and weekly scorecards.
         </p>
       </div>
 

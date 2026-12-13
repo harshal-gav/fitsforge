@@ -44,10 +44,12 @@ export function WorkoutPlanView() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Workout Plan &amp; Session Logger</h1>
+          <h1 className="text-2xl font-extrabold text-ink">
+            Personalized Workout Splits &amp; Logger
+          </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Saving custom splits, workout logs, swaps, and adaptive progression in Cloud Firestore
-            requires Pro Membership.
+            Follow custom Full Body, Upper/Lower, or Push/Pull/Legs splits, track every set with
+            rest timers, swap movements, and adapt weekly volume with Pro.
           </p>
         </div>
         <ProGate feature="workout_tracker">

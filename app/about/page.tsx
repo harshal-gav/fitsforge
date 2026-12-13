@@ -9,9 +9,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'About Cross-Device Fitness Mission',
+  title: 'About FitsForge — Global Fitness & Nutrition',
   description:
-    'Learn why FitsForge builds calorie tracking and workout splits for the US, UK, Europe, and India with private cross-device Firestore sync.',
+    'Learn how FitsForge builds culturally diverse calorie tracking, workout splits, and allergy-safe meal plans for the US, UK, Europe, and India.',
   path: '/about',
 });
 
@@ -39,16 +39,15 @@ export default function AboutPage() {
             Most fitness trackers either focus exclusively on North American packaged foods or
             monetize user health logs through intrusive ad networks. {BRAND_CONFIG.name} combines
             327+ curated regional foods (Indian, UK, European, and US dishes), 162 exercise form
-            guides, rule-based training splits, and 7-day allergy-safe meal plans inside an ad-free,
-            cloud-synced web architecture.
+            guides, rule-based training splits, and 7-day allergy-safe meal plans inside one clean,
+            ad-free fitness workspace.
           </p>
 
-          <h2 className="pt-2 text-lg font-bold text-ink">How Private Cross-Device Sync Works</h2>
+          <h2 className="pt-2 text-lg font-bold text-ink">Private, Ad-Free Account Experience</h2>
           <p>
-            Your workouts, daily food logs, measurements, and optional progress photos are stored
-            privately under your authenticated account in Google Cloud Firestore—so logging in on
-            another phone or laptop auto-populates your entire plan while remaining never sold or
-            shared with ad servers. You can export a full JSON backup anytime from Settings.
+            Your workouts, daily food logs, measurements, and check-in photos remain strictly
+            private under your FitsForge account so your plan is ready wherever you train—never sold
+            or shared with ad networks. Export a full portable JSON backup anytime from Settings.
           </p>
 
           <h2 className="pt-2 text-lg font-bold text-ink">Transparency &amp; Standards</h2>

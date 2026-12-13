@@ -722,7 +722,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     readMinutes: 5,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'For users in India, the UK, and Europe, the biggest pain point in legacy calorie trackers is cluttered crowdsourced US food databases, banner ads, and high annual paywalls. FitsForge combines 327+ verified regional foods (Indian, UK, European, US), built-in workout splits, and private cross-device cloud sync—Free forever or $9.99/mo Pro.',
+      'For users in India, the UK, and Europe, the biggest pain point in legacy calorie trackers is cluttered crowdsourced US food databases, banner ads, and high annual paywalls. FitsForge combines 327+ verified regional foods (Indian, UK, European, US), built-in workout splits, and private ad-free tracking—Free tools or $9.99/mo Pro.',
     sections: [
       {
         heading: 'Why Look for a MyFitnessPal Alternative in India or the UK?',
@@ -747,27 +747,27 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
             [
               '327+ Indian, UK, EU & US foods',
               'Read-Only Public Nutrition Lookup',
-              'Cloud Diary + Unlimited Dates + Macros + Micros + Custom Foods',
+              'Full Diary + Unlimited Dates + Macros + Micros + Custom Foods',
             ],
             [
               'Workout Splits & Exercise Library',
               '162 Exercise Form Guides (Read-Only)',
-              'Saved Splits + Set Logger + One-Tap Swaps + Weekly Progression',
+              'Custom Splits + Live Logger + Swaps + Weekly Progression',
             ],
             [
               '7-Day Allergy-Safe Meal Plan',
               'Public Macro Calculators Only',
-              'Full 7 Days + Swaps + Grocery Checklist Saved in DB',
+              'Full 7 Days + Instant Swaps + Grocery Checklist',
             ],
             ['BMR / TDEE / Protein Calculators', 'Included', 'Included'],
             [
               'Weight Trend, Measurements & Photos',
-              'Not included (requires DB storage)',
-              'Moving-Average Forecast + Measurements + Cloud Photos Saved in DB',
+              'Pro Only',
+              'Moving-Average Forecast + Measurements + Progress Photos',
             ],
             [
               'Weekly Reports & JSON Portability',
-              'Not included',
+              'Pro Only',
               'Full PDF & PNG Scorecards + JSON Export/Import',
             ],
           ],

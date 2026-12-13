@@ -15,7 +15,7 @@ import { PricingView } from '@/components/features/PricingView';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Pro Membership ($9.99 USD/mo) vs Free',
   description:
-    'Free login, BMR/TDEE calculators and food/exercise guides, or get Pro ($9.99 USD/mo) to save workouts, meal plans and reports in Cloud Firestore.',
+    'Start with free TDEE calculators & food/exercise guides, or get Pro ($9.99 USD/mo) for custom workouts, 7-day meal plans, macros & weekly reports.',
   path: '/pricing',
 });
 

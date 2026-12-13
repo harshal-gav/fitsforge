@@ -32,7 +32,7 @@ import { Card } from '@/components/ui/Card';
 export const metadata: Metadata = buildPageMetadata({
   title: 'FitsForge — Pro Fitness ($9.99/mo) & Global Calorie Tracker',
   description:
-    'Free TDEE calculators and 327+ food/162+ exercise guides, or get Pro ($9.99/mo) to save workouts, meal plans and progress in Cloud Firestore.',
+    'Free TDEE calculators and 327+ food/exercise guides, or get Pro ($9.99/mo) for personalized workouts, 7-day meal plans, macros & weekly reports.',
   path: '/',
   absoluteTitle: true,
 });
@@ -41,38 +41,38 @@ const FEATURES = [
   {
     icon: Dumbbell,
     pro: true,
-    title: 'Cloud Splits, Logger & Swaps',
-    desc: 'Save tailored Full Body, Upper/Lower, or PPL workouts in Firestore with set tracking, swaps & weekly load progression.',
+    title: 'Custom Splits, Logger & Swaps',
+    desc: 'Tailored Full Body, Upper/Lower & PPL workouts matched to your gear—with rest timers, smart swaps & weekly load progression.',
   },
   {
     icon: Utensils,
     pro: true,
-    title: 'Saved Food, Water & Macro Diary',
-    desc: 'Log Indian, UK, EU & US foods across any date with protein/carbs/fat/fiber, iron, calcium, water & custom foods saved in DB.',
+    title: 'Full Macro & Micronutrient Diary',
+    desc: 'Track Indian, UK, EU & US dishes across every day with protein, carbs, fat, fiber, iron, calcium, water & custom foods.',
   },
   {
     icon: CalendarDays,
     pro: true,
     title: '7-Day Allergy-Safe Meal Plans',
-    desc: 'Pro ($9.99/mo) generates and saves 7-day vegan, veg, eggetarian, halal & keto menus with meal swaps & grocery checklists.',
+    desc: 'Follow complete vegan, vegetarian, eggetarian, halal & keto menus hit to your calories—with instant swaps & grocery checklists.',
   },
   {
     icon: TrendingUp,
     pro: true,
-    title: 'Weight Trend, Measurements & Photos',
-    desc: 'Log weigh-ins, 7-day moving averages, goal-date forecasts, body measurements & private cloud check-in photos across devices.',
+    title: 'Moving Average & Goal Forecast',
+    desc: 'See past daily weight fluctuations with 7-day trend lines, goal-date projections, body measurements & progress check-in photos.',
   },
   {
     icon: BookOpen,
     pro: false,
     title: '162+ Exercise Form Library',
-    desc: 'Free forever without DB storage: step-by-step form cues, common mistakes, and movement alternatives by muscle.',
+    desc: 'Free step-by-step technique cues, common mistakes, and movement alternatives filtered by muscle and equipment.',
   },
   {
     icon: BarChart3,
     pro: true,
     title: 'Weekly Progress Scorecards',
-    desc: 'Printable PDF and shareable PNG Pro reports summarizing workouts lifted, calorie adherence, weight change & next-week targets.',
+    desc: 'Printable PDF and shareable PNG scorecards summarizing workouts lifted, calorie adherence, streaks & next-week targets.',
   },
   {
     icon: Calculator,
@@ -83,8 +83,8 @@ const FEATURES = [
   {
     icon: ShieldCheck,
     pro: true,
-    title: 'Cross-Device Cloud Sync & JSON Export',
-    desc: 'All Pro fitness, nutrition, and body logs persist securely in Cloud Firestore per account—auto-populating on every device.',
+    title: 'Zero Ad Clutter & Anytime Export',
+    desc: 'Private, ad-free fitness workspace that moves seamlessly across desktop and mobile with one-click JSON backup anytime.',
   },
 ];
 
@@ -98,8 +98,8 @@ const FAQS = [
     a: 'Yes. Over 320 curated items including paneer bhurji, dal tadka, masala dosa, idli, porridge oats, jacket potatoes, skyr, shakshuka, salmon bowls, and more.',
   },
   {
-    q: 'Where are my logs and progress photos stored?',
-    a: 'All profile metrics, workout logs, food diaries, meal plans, weight check-ins, and progress photos are stored privately under your Firebase user account in Cloud Firestore so logging in on another device auto-populates everything—never sold to advertisers.',
+    q: 'Where are my workouts, meal plans, and progress stored?',
+    a: 'Your profile, workouts, meals, measurements, and check-in photos are stored privately under your account so your plan is always ready on phone or desktop—never shared with advertisers.',
   },
   {
     q: `Can I cancel ${BRAND_CONFIG.name} Pro anytime?`,
@@ -134,10 +134,9 @@ export default function LandingPage() {
                 <span className="text-accent-600 dark:text-accent-400">Fuel globally.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-                {BRAND_CONFIG.name} is a personal fitness and nutrition platform combining
-                rule-based workout splits, a 327+ Indian, UK, European, and US calorie database,
-                allergy-safe 7-day meal plans, and automatic Cloud Firestore sync—so your entire
-                plan auto-populates across every device without ad tracking.
+                {BRAND_CONFIG.name} helps you build muscle, burn fat, and simplify nutrition with
+                structured workout splits, a 327+ Indian, UK, European, and US macro tracker,
+                allergy-safe 7-day meal plans, and zero ad-tracking bloat.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -245,8 +244,7 @@ export default function LandingPage() {
               Everything you need to train &amp; eat with clarity
             </h2>
             <p className="mt-3 text-base text-ink-muted">
-              Fast browser calculators paired with automatic cross-device cloud sync and Pro
-              unlocks.
+              Everything required to train smarter, fuel better, and measure real results.
             </p>
           </div>
 
@@ -387,10 +385,10 @@ export default function LandingPage() {
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
                   {[
-                    'Free account login & subscription sync in Firestore',
+                    'Free account access & goal preview',
                     'Interactive BMR, TDEE, Macro & Protein calculators',
-                    'Read-only 327+ Indian/UK/EU/US food nutrition database',
-                    'Read-only 162+ exercise form guides & training articles',
+                    '327+ Indian, UK, EU & US food nutrition database',
+                    '162+ exercise form guides & training articles',
                   ].map((line) => (
                     <li key={line} className="flex items-center gap-2">
                       <Check className="h-4 w-4 shrink-0 text-accent-500" />
@@ -421,10 +419,10 @@ export default function LandingPage() {
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink">
                   {[
-                    'Onboarding targets, workouts & set/rep logger saved in Cloud Firestore',
-                    'Food diary, water tracker, custom foods, full macros & micros saved in DB',
-                    'Full 7-day allergy-safe meal plans, swaps & grocery checklist saved in DB',
-                    'Weight forecast charts, measurements, photos, JSON backup & weekly reports',
+                    'Personalized nutrition blueprint, splits & set/rep logger with rest timers',
+                    'Complete food & water diary, custom foods, full macros & micronutrients',
+                    'Full 7-day allergy-safe meal plans, swaps & automated grocery checklists',
+                    'Weight trend forecasts, body measurements, photos & PDF/PNG weekly scorecards',
                   ].map((line) => (
                     <li key={line} className="flex items-center gap-2">
                       <Check className="h-4 w-4 shrink-0 text-accent-500" />

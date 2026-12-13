@@ -149,10 +149,10 @@ export function NutritionDiary() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Cloud Nutrition &amp; Water Diary</h1>
+          <h1 className="text-2xl font-extrabold text-ink">Nutrition, Macro &amp; Water Diary</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Saving daily food logs, custom foods, water tracking, full macros, and micronutrients in
-            Cloud Firestore requires Pro Membership.
+            Log Indian, UK, European, and US meals every day with live macro targets, micronutrient
+            highlights, custom foods, and hydration tracking in Pro.
           </p>
         </div>
         <ProGate feature="nutrition_diary">

@@ -240,7 +240,7 @@ export function SettingsView() {
       <div>
         <h1 className="text-2xl font-extrabold text-ink">Settings</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Manage your profile, regional units, appearance, subscription, and cloud data backup.
+          Manage your profile, regional units, appearance, subscription, and personal data backup.
         </p>
       </div>
 
@@ -423,7 +423,8 @@ export function SettingsView() {
               <div>
                 <h2 className="text-base font-bold text-ink">Fitness Profile &amp; Targets</h2>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Complete onboarding once to save your personalized targets to Firestore.
+                  Complete onboarding once to configure your personalized calorie and training
+                  targets.
                 </p>
               </div>
               <Link href="/onboarding">
@@ -443,8 +444,8 @@ export function SettingsView() {
         <h2 className="text-base font-bold text-ink">Data Export, Import &amp; Account</h2>
         <p className="mt-1 text-sm text-ink-muted">
           {plan === 'pro'
-            ? 'Your workouts, food logs, meal plans, and body progress sync automatically to Cloud Firestore across every device. Export anytime for a personal JSON backup.'
-            : 'Upgrade to Pro ($9.99 USD/month) to persist fitness logs, meal plans, and JSON backups in Cloud Firestore.'}
+            ? 'Export a full portable JSON backup of your training logs, nutrition history, meal plans, and body progress anytime, or restore from an exported file.'
+            : 'Upgrade to Pro ($9.99 USD/month) to unlock personalized workouts, meal plans, nutrition tracking, and portable JSON backups.'}
         </p>
 
         {plan === 'pro' && (
@@ -493,8 +494,8 @@ export function SettingsView() {
       <Modal
         open={confirmClearModal}
         onClose={() => setConfirmClearModal(false)}
-        title="Clear all cloud fitness data?"
-        description="This deletes your stored workouts, food logs, meal plans, and measurements from your Firestore account across all devices. Export a JSON backup first if needed."
+        title="Clear all saved fitness data?"
+        description="This permanently removes your workouts, food logs, meal plans, and measurements from your account across all devices. Export a JSON backup first if needed."
       >
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => setConfirmClearModal(false)}>
@@ -511,7 +512,7 @@ export function SettingsView() {
         open={confirmDeleteModal}
         onClose={() => setConfirmDeleteModal(false)}
         title={`Delete your ${BRAND_CONFIG.name} account?`}
-        description="This deletes your Firebase login and wipes all stored fitness data from Cloud Firestore. Any active Pro subscription should be cancelled from the refund policy page first."
+        description="This deletes your login and wipes all stored fitness history on your account. Any active Pro subscription should be cancelled from the refund policy page first."
       >
         <div className="mb-4 flex items-start gap-2 rounded-xl bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

@@ -46,7 +46,7 @@ export default function RefundPolicyPage() {
               {[
                 `Cancel your ${BRAND_CONFIG.name} Pro (${BRAND_CONFIG.pricing.pro.label}/month USD) subscription anytime above with immediate confirmation and zero penalties.`,
                 'When cancelled, automatic renewal stops immediately while all Pro workout, macro, meal plan, progress chart, and weekly report features remain unlocked through the end of your paid billing period.',
-                'Once your paid cycle ends, your account reverts to Free cleanly while your local workouts, food logs, meal plans, and body progress stay intact in your browser.',
+                'Once your paid cycle ends, your account returns to Free cleanly while your existing workout and nutrition records stay saved privately on your account.',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />
