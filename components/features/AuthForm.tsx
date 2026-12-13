@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -51,7 +51,6 @@ function mapFirebaseError(err: unknown): string {
 }
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get('next');
   const { toast } = useToast();
@@ -81,10 +80,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         nextParam.startsWith('/checkout') ||
         nextParam.startsWith('/pricing') ||
         nextParam.startsWith('/refund-policy');
-      router.replace(bypassOnboarding ? nextParam : '/onboarding');
+      window.location.assign(bypassOnboarding ? nextParam : '/onboarding');
       return;
     }
-    router.replace(onboarded ? '/dashboard' : '/onboarding');
+    window.location.assign(onboarded ? '/dashboard' : '/onboarding');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

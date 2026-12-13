@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useToast } from '@/hooks/useToast';
 import { useUnits } from '@/hooks/useUnits';
 import { canUse } from '@/lib/config/features';
 import { computeActivityStreak } from '@/lib/generators/weeklyReport';
@@ -39,9 +40,23 @@ export function DashboardClient() {
   const addWaterMl = useAppStore((s) => s.addWaterMl);
   const { plan } = useSubscription();
   const { unitSystem, formatWeight } = useUnits();
+  const { toast } = useToast();
 
   const profile = bundle.profile;
   const todayKey = toDateKey();
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !profile) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('welcome') === '1') {
+      toast({
+        title: 'Your plan is ready!',
+        description: `Daily target: ${profile.dailyCalorieTarget} kcal · synced to your account.`,
+        variant: 'success',
+      });
+      window.history.replaceState({}, '', '/dashboard');
+    }
+  }, [profile, toast]);
 
   const todaysFoods = useMemo(
     () => bundle.foodLogs.filter((f) => f.date === todayKey),

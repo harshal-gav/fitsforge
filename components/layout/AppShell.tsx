@@ -83,7 +83,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="no-print hidden w-64 shrink-0 flex-col border-r border-border bg-surface-card lg:flex">
         <div className="flex h-16 items-center justify-between border-b border-border px-5">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
+          <Link
+            href="/"
+            title="Go to Home page"
+            aria-label="FitsForge Home"
+            className="flex items-center gap-2.5 transition hover:opacity-85"
+          >
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-600 text-white shadow-soft dark:bg-accent-500 dark:text-slate-950">
               <Flame className="h-5 w-5" />
             </div>
@@ -179,7 +184,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Top Bar */}
         <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-surface-card/90 px-3 backdrop-blur-md sm:px-4 lg:hidden">
-          <Link href="/dashboard" className="flex min-w-0 items-center gap-2">
+          <Link
+            href="/"
+            title="Go to Home page"
+            aria-label="FitsForge Home"
+            className="flex min-w-0 items-center gap-2 transition hover:opacity-85"
+          >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-600 text-white dark:bg-accent-500 dark:text-slate-950">
               <Flame className="h-4 w-4" />
             </div>

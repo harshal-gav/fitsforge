@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { kgToLb, lbToKg } from '@/lib/calculators/units';
 import { toDateKey } from '@/lib/utils/date';
+import { sanitizeNumericDraft } from '@/components/ui/NumberInput';
 import { useToast } from '@/hooks/useToast';
 import { useUnits } from '@/hooks/useUnits';
 import { useAppStore } from '@/store/useAppStore';
@@ -26,6 +27,57 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
+
+function SetNumericCell({
+  value,
+  allowDecimal = false,
+  ariaLabel,
+  onCommit,
+}: {
+  value: number;
+  allowDecimal?: boolean;
+  ariaLabel: string;
+  onCommit: (next: number) => void;
+}) {
+  const [draft, setDraft] = useState<string>(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (focused) return;
+    setDraft(String(value));
+  }, [value, focused]);
+
+  return (
+    <input
+      type="text"
+      inputMode={allowDecimal ? 'decimal' : 'numeric'}
+      aria-label={ariaLabel}
+      value={draft}
+      onFocus={() => setFocused(true)}
+      onBlur={() => {
+        setFocused(false);
+        if (draft === '' || !Number.isFinite(Number(draft))) {
+          setDraft('0');
+          onCommit(0);
+        }
+      }}
+      onChange={(e) => {
+        const next = sanitizeNumericDraft(e.target.value, allowDecimal);
+        if (next === null) return;
+        setDraft(next);
+        if (next === '') {
+          onCommit(0);
+          return;
+        }
+        const parsed = Number(next);
+        if (Number.isFinite(parsed)) {
+          onCommit(Math.max(0, parsed));
+        }
+      }}
+      className="h-9 w-full rounded-lg border border-border bg-surface-card px-2 font-mono text-xs text-ink focus:border-accent-500 focus:outline-none sm:px-2.5 sm:text-sm"
+    />
+  );
+}
 
 function playTimerBeep(): void {
   try {
@@ -341,33 +393,26 @@ export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
                         #{s.setNumber}
                       </div>
                       <div className="col-span-4">
-                        <input
-                          type="number"
-                          step="0.5"
-                          min={0}
-                          aria-label={`Set ${s.setNumber} weight in ${weightUnit}`}
+                        <SetNumericCell
                           value={displayWeight}
-                          onChange={(e) => {
-                            const val = Math.max(0, Number(e.target.value));
+                          allowDecimal
+                          ariaLabel={`Set ${s.setNumber} weight in ${weightUnit}`}
+                          onCommit={(val) =>
                             updateSet(exIdx, setIdx, {
                               weightKg: unitSystem === 'imperial' ? lbToKg(val) : val,
-                            });
-                          }}
-                          className="h-9 w-full rounded-lg border border-border bg-surface-card px-2 font-mono text-xs text-ink focus:border-accent-500 focus:outline-none sm:px-2.5 sm:text-sm"
+                            })
+                          }
                         />
                       </div>
                       <div className="col-span-4">
-                        <input
-                          type="number"
-                          min={0}
-                          aria-label={`Set ${s.setNumber} reps`}
+                        <SetNumericCell
                           value={s.reps}
-                          onChange={(e) =>
+                          ariaLabel={`Set ${s.setNumber} reps`}
+                          onCommit={(val) =>
                             updateSet(exIdx, setIdx, {
-                              reps: Math.max(0, Number(e.target.value)),
+                              reps: val,
                             })
                           }
-                          className="h-9 w-full rounded-lg border border-border bg-surface-card px-2 font-mono text-xs text-ink focus:border-accent-500 focus:outline-none sm:px-2.5 sm:text-sm"
                         />
                       </div>
                       <div className="col-span-2 flex justify-end">

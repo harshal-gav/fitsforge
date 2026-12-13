@@ -14,7 +14,7 @@ import type {
   UnitSystem,
 } from '@/types';
 import { Card } from '@/components/ui/Card';
-import { Input } from '@/components/ui/Input';
+import { NumberInput } from '@/components/ui/NumberInput';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
 
@@ -23,13 +23,42 @@ export type CalculatorKind = 'tdee' | 'bmr' | 'macro' | 'protein';
 export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const [sex, setSex] = useState<BiologicalSex>('male');
-  const [age, setAge] = useState(28);
-  const [heightCm, setHeightCm] = useState(175);
-  const [weightKg, setWeightKg] = useState(74);
+  const [age, setAge] = useState<number | ''>(28);
+  const [heightCmInput, setHeightCmInput] = useState<number | ''>(175);
+  const [heightFtInput, setHeightFtInput] = useState<number | ''>(5);
+  const [heightInInput, setHeightInInput] = useState<number | ''>(9);
+  const [weightInput, setWeightInput] = useState<number | ''>(74);
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>('moderate');
   const [goal, setGoal] = useState<FitnessGoal>('build_muscle');
   const [dietPreference, setDietPreference] = useState<DietPreference>('omnivore');
   const isInitialRender = useRef(true);
+
+  const handleUnitToggle = (nextUnit: UnitSystem) => {
+    if (nextUnit === unitSystem) return;
+    if (nextUnit === 'imperial') {
+      if (typeof heightCmInput === 'number' && heightCmInput > 0) {
+        const ftIn = cmToFtIn(heightCmInput);
+        setHeightFtInput(ftIn.feet);
+        setHeightInInput(ftIn.inches);
+      } else {
+        setHeightFtInput('');
+        setHeightInInput('');
+      }
+      setWeightInput(typeof weightInput === 'number' && weightInput > 0 ? kgToLb(weightInput) : '');
+    } else {
+      if (typeof heightFtInput === 'number' || typeof heightInInput === 'number') {
+        const cm = ftInToCm(
+          typeof heightFtInput === 'number' ? heightFtInput : 0,
+          typeof heightInInput === 'number' ? heightInInput : 0,
+        );
+        setHeightCmInput(cm > 0 ? cm : '');
+      } else {
+        setHeightCmInput('');
+      }
+      setWeightInput(typeof weightInput === 'number' && weightInput > 0 ? lbToKg(weightInput) : '');
+    }
+    setUnitSystem(nextUnit);
+  };
 
   useEffect(() => {
     if (isInitialRender.current) {
@@ -40,14 +69,43 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
       void trackEvent('calculator_used', { calculator_mode: mode });
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [mode, unitSystem, sex, age, heightCm, weightKg, activityLevel, goal, dietPreference]);
-
-  const imperialHeight = useMemo(() => cmToFtIn(heightCm), [heightCm]);
+  }, [
+    mode,
+    unitSystem,
+    sex,
+    age,
+    heightCmInput,
+    heightFtInput,
+    heightInInput,
+    weightInput,
+    activityLevel,
+    goal,
+    dietPreference,
+  ]);
 
   const results = useMemo(() => {
-    const safeAge = Math.min(100, Math.max(13, Number(age) || 28));
-    const safeHeight = Math.min(250, Math.max(100, Number(heightCm) || 175));
-    const safeWeight = Math.min(300, Math.max(30, Number(weightKg) || 74));
+    const rawHeight =
+      unitSystem === 'metric'
+        ? heightCmInput
+        : typeof heightFtInput === 'number'
+          ? ftInToCm(heightFtInput, typeof heightInInput === 'number' ? heightInInput : 0)
+          : NaN;
+    const rawWeight =
+      typeof weightInput === 'number'
+        ? unitSystem === 'metric'
+          ? weightInput
+          : lbToKg(weightInput)
+        : NaN;
+
+    const safeAge = typeof age === 'number' ? Math.min(100, Math.max(13, age)) : 28;
+    const safeHeight =
+      typeof rawHeight === 'number' && Number.isFinite(rawHeight)
+        ? Math.min(250, Math.max(100, rawHeight))
+        : 175;
+    const safeWeight =
+      typeof rawWeight === 'number' && Number.isFinite(rawWeight)
+        ? Math.min(300, Math.max(30, rawWeight))
+        : 74;
 
     const bmr = computeBmr({
       weightKg: safeWeight,
@@ -75,7 +133,18 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
       proteinRangeMax: Math.round(safeWeight * 2.0),
       rdaProtein: Math.round(safeWeight * 0.83),
     };
-  }, [age, heightCm, weightKg, sex, activityLevel, goal, dietPreference]);
+  }, [
+    age,
+    unitSystem,
+    heightCmInput,
+    heightFtInput,
+    heightInInput,
+    weightInput,
+    sex,
+    activityLevel,
+    goal,
+    dietPreference,
+  ]);
 
   return (
     <Card padding="lg" className="border-accent-500/25">
@@ -91,7 +160,7 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
             Runs locally in your browser using Mifflin-St Jeor (1990) &amp; ISSN benchmarks.
           </p>
         </div>
-        <UnitToggle value={unitSystem} onChange={setUnitSystem} />
+        <UnitToggle value={unitSystem} onChange={handleUnitToggle} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -107,60 +176,41 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
               <option value="female">Female</option>
               <option value="other">Other</option>
             </Select>
-            <Input
-              label="Age"
-              type="number"
-              min={13}
-              max={100}
-              value={age}
-              onChange={(e) => setAge(Number(e.target.value))}
-            />
+            <NumberInput label="Age" placeholder="28" value={age} onValueChange={setAge} />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             {unitSystem === 'metric' ? (
-              <Input
+              <NumberInput
                 label="Height (cm)"
-                type="number"
-                min={100}
-                max={250}
-                value={heightCm}
-                onChange={(e) => setHeightCm(Number(e.target.value))}
+                allowDecimal
+                placeholder="175"
+                value={heightCmInput}
+                onValueChange={setHeightCmInput}
               />
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <Input
+                <NumberInput
                   label="Height (ft)"
-                  type="number"
-                  min={3}
-                  max={8}
-                  value={imperialHeight.feet}
-                  onChange={(e) =>
-                    setHeightCm(ftInToCm(Number(e.target.value), imperialHeight.inches))
-                  }
+                  placeholder="5"
+                  value={heightFtInput}
+                  onValueChange={setHeightFtInput}
                 />
-                <Input
+                <NumberInput
                   label="Height (in)"
-                  type="number"
-                  min={0}
-                  max={11}
-                  value={imperialHeight.inches}
-                  onChange={(e) =>
-                    setHeightCm(ftInToCm(imperialHeight.feet, Number(e.target.value)))
-                  }
+                  placeholder="9"
+                  value={heightInInput}
+                  onValueChange={setHeightInInput}
                 />
               </div>
             )}
 
-            <Input
+            <NumberInput
               label={`Weight (${unitSystem === 'metric' ? 'kg' : 'lb'})`}
-              type="number"
-              step="0.5"
-              value={unitSystem === 'metric' ? weightKg : kgToLb(weightKg)}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setWeightKg(unitSystem === 'metric' ? v : lbToKg(v));
-              }}
+              allowDecimal
+              placeholder={unitSystem === 'metric' ? '74' : '163'}
+              value={weightInput}
+              onValueChange={setWeightInput}
             />
           </div>
 

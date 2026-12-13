@@ -31,18 +31,26 @@ export function middleware(request: NextRequest): NextResponse {
     if (!isAuthenticated) {
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('next', pathname);
-      return NextResponse.redirect(loginUrl);
+      const res = NextResponse.redirect(loginUrl);
+      res.headers.set('Cache-Control', 'no-store');
+      return res;
     }
 
     const requiresOnboarding = pathname !== '/onboarding';
 
     if (requiresOnboarding && !isOnboarded) {
-      return NextResponse.redirect(new URL('/onboarding', request.url));
+      const res = NextResponse.redirect(new URL('/onboarding', request.url));
+      res.headers.set('Cache-Control', 'no-store');
+      return res;
     }
   }
 
   if (AUTH_PAGES.includes(pathname) && isAuthenticated) {
-    return NextResponse.redirect(new URL(isOnboarded ? '/dashboard' : '/onboarding', request.url));
+    const res = NextResponse.redirect(
+      new URL(isOnboarded ? '/dashboard' : '/onboarding', request.url),
+    );
+    res.headers.set('Cache-Control', 'no-store');
+    return res;
   }
 
   return NextResponse.next();

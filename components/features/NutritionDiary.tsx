@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { NumberInput } from '@/components/ui/NumberInput';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { ProGate } from '@/components/subscription/ProGate';
 
@@ -71,19 +72,19 @@ export function NutritionDiary() {
   // Custom food form
   const [cfName, setCfName] = useState('');
   const [cfServingLabel, setCfServingLabel] = useState('1 serving');
-  const [cfServingGrams, setCfServingGrams] = useState(100);
-  const [cfCalories, setCfCalories] = useState(200);
-  const [cfProtein, setCfProtein] = useState(15);
-  const [cfCarbs, setCfCarbs] = useState(20);
-  const [cfFat, setCfFat] = useState(6);
-  const [cfFiber, setCfFiber] = useState(2);
+  const [cfServingGrams, setCfServingGrams] = useState<number | ''>(100);
+  const [cfCalories, setCfCalories] = useState<number | ''>(200);
+  const [cfProtein, setCfProtein] = useState<number | ''>(15);
+  const [cfCarbs, setCfCarbs] = useState<number | ''>(20);
+  const [cfFat, setCfFat] = useState<number | ''>(6);
+  const [cfFiber, setCfFiber] = useState<number | ''>(2);
 
   // Quick-add form
   const [qaLabel, setQaLabel] = useState('');
-  const [qaCalories, setQaCalories] = useState(250);
-  const [qaProtein, setQaProtein] = useState(0);
-  const [qaCarbs, setQaCarbs] = useState(0);
-  const [qaFat, setQaFat] = useState(0);
+  const [qaCalories, setQaCalories] = useState<number | ''>(250);
+  const [qaProtein, setQaProtein] = useState<number | ''>(0);
+  const [qaCarbs, setQaCarbs] = useState<number | ''>(0);
+  const [qaFat, setQaFat] = useState<number | ''>(0);
 
   const allFoods = useMemo(() => getAllFoods(customFoods), [customFoods]);
 
@@ -179,12 +180,12 @@ export function NutritionDiary() {
     const parsed = customFoodInputSchema.safeParse({
       name: cfName,
       servingLabel: cfServingLabel,
-      servingGrams: Number(cfServingGrams),
-      calories: Number(cfCalories),
-      proteinG: Number(cfProtein),
-      carbsG: Number(cfCarbs),
-      fatG: Number(cfFat),
-      fiberG: Number(cfFiber),
+      servingGrams: cfServingGrams === '' ? NaN : cfServingGrams,
+      calories: cfCalories === '' ? NaN : cfCalories,
+      proteinG: cfProtein === '' ? 0 : cfProtein,
+      carbsG: cfCarbs === '' ? 0 : cfCarbs,
+      fatG: cfFat === '' ? 0 : cfFat,
+      fiberG: cfFiber === '' ? 0 : cfFiber,
     });
 
     if (!parsed.success) {
@@ -217,10 +218,10 @@ export function NutritionDiary() {
     if (!quickAddSlot) return;
     const parsed = quickAddCaloriesSchema.safeParse({
       label: qaLabel || 'Quick Calories',
-      calories: Number(qaCalories),
-      proteinG: Number(qaProtein),
-      carbsG: Number(qaCarbs),
-      fatG: Number(qaFat),
+      calories: qaCalories === '' ? NaN : qaCalories,
+      proteinG: qaProtein === '' ? 0 : qaProtein,
+      carbsG: qaCarbs === '' ? 0 : qaCarbs,
+      fatG: qaFat === '' ? 0 : qaFat,
     });
     if (!parsed.success) {
       toast({ title: 'Enter valid quick-add calories', variant: 'error' });
@@ -660,43 +661,33 @@ export function NutritionDiary() {
                 value={cfServingLabel}
                 onChange={(e) => setCfServingLabel(e.target.value)}
               />
-              <Input
+              <NumberInput
                 label="Serving grams"
-                type="number"
+                allowDecimal
                 value={cfServingGrams}
-                onChange={(e) => setCfServingGrams(Number(e.target.value))}
+                onValueChange={setCfServingGrams}
               />
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              <Input
-                label="Calories"
-                type="number"
-                value={cfCalories}
-                onChange={(e) => setCfCalories(Number(e.target.value))}
-              />
-              <Input
+              <NumberInput label="Calories" value={cfCalories} onValueChange={setCfCalories} />
+              <NumberInput
                 label="Protein (g)"
-                type="number"
+                allowDecimal
                 value={cfProtein}
-                onChange={(e) => setCfProtein(Number(e.target.value))}
+                onValueChange={setCfProtein}
               />
-              <Input
+              <NumberInput
                 label="Carbs (g)"
-                type="number"
+                allowDecimal
                 value={cfCarbs}
-                onChange={(e) => setCfCarbs(Number(e.target.value))}
+                onValueChange={setCfCarbs}
               />
-              <Input
-                label="Fat (g)"
-                type="number"
-                value={cfFat}
-                onChange={(e) => setCfFat(Number(e.target.value))}
-              />
-              <Input
+              <NumberInput label="Fat (g)" allowDecimal value={cfFat} onValueChange={setCfFat} />
+              <NumberInput
                 label="Fiber (g)"
-                type="number"
+                allowDecimal
                 value={cfFiber}
-                onChange={(e) => setCfFiber(Number(e.target.value))}
+                onValueChange={setCfFiber}
               />
             </div>
             <div className="flex justify-end pt-2">
@@ -720,35 +711,25 @@ export function NutritionDiary() {
             onChange={(e) => setQaLabel(e.target.value)}
           />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Input
+            <NumberInput
               label="Calories"
-              type="number"
               required
-              min={1}
               value={qaCalories}
-              onChange={(e) => setQaCalories(Number(e.target.value))}
+              onValueChange={setQaCalories}
             />
-            <Input
+            <NumberInput
               label="Protein (g)"
-              type="number"
-              min={0}
+              allowDecimal
               value={qaProtein}
-              onChange={(e) => setQaProtein(Number(e.target.value))}
+              onValueChange={setQaProtein}
             />
-            <Input
+            <NumberInput
               label="Carbs (g)"
-              type="number"
-              min={0}
+              allowDecimal
               value={qaCarbs}
-              onChange={(e) => setQaCarbs(Number(e.target.value))}
+              onValueChange={setQaCarbs}
             />
-            <Input
-              label="Fat (g)"
-              type="number"
-              min={0}
-              value={qaFat}
-              onChange={(e) => setQaFat(Number(e.target.value))}
-            />
+            <NumberInput label="Fat (g)" allowDecimal value={qaFat} onValueChange={setQaFat} />
           </div>
           <div className="flex justify-end pt-2">
             <Button type="submit">

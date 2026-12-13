@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, Flame, Sparkles } from 'lucide-react';
 import { computeBmr, computeCalorieTarget, computeTdee } from '@/lib/calculators/bmr';
 import { computeMacroTargets, computeWaterTargetMl } from '@/lib/calculators/macros';
@@ -28,6 +28,7 @@ import type {
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { NumberInput } from '@/components/ui/NumberInput';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
 import { cn } from '@/lib/utils/cn';
@@ -56,7 +57,6 @@ const ALLERGY_OPTIONS = [
 ];
 
 export function OnboardingWizard() {
-  const router = useRouter();
   const { user } = useAuth();
   const { toast } = useToast();
   const existingProfile = useAppStore((s) => s.bundle.profile);
@@ -66,16 +66,28 @@ export function OnboardingWizard() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
+  const initialHeightCm = existingProfile?.heightCm ?? 175;
+  const initialImperial = cmToFtIn(initialHeightCm);
+  const initialUnit: UnitSystem = existingProfile?.unitSystem ?? 'metric';
+  const initialWeightKg = existingProfile?.weightKg ?? 74;
+  const initialTargetKg = existingProfile?.targetWeightKg ?? 76;
+
   const [displayName, setDisplayName] = useState(
     existingProfile?.displayName ?? user?.displayName ?? '',
   );
-  const [unitSystem, setUnitSystem] = useState<UnitSystem>(existingProfile?.unitSystem ?? 'metric');
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>(initialUnit);
   const [goal, setGoal] = useState<FitnessGoal>(existingProfile?.goal ?? 'build_muscle');
   const [sex, setSex] = useState<BiologicalSex>(existingProfile?.sex ?? 'male');
-  const [age, setAge] = useState(existingProfile?.age ?? 28);
-  const [heightCm, setHeightCm] = useState(existingProfile?.heightCm ?? 175);
-  const [weightKg, setWeightKg] = useState(existingProfile?.weightKg ?? 74);
-  const [targetWeightKg, setTargetWeightKg] = useState(existingProfile?.targetWeightKg ?? 76);
+  const [age, setAge] = useState<number | ''>(existingProfile?.age ?? 28);
+  const [heightCmInput, setHeightCmInput] = useState<number | ''>(initialHeightCm);
+  const [heightFtInput, setHeightFtInput] = useState<number | ''>(initialImperial.feet);
+  const [heightInInput, setHeightInInput] = useState<number | ''>(initialImperial.inches);
+  const [weightInput, setWeightInput] = useState<number | ''>(
+    initialUnit === 'imperial' ? kgToLb(initialWeightKg) : initialWeightKg,
+  );
+  const [targetWeightInput, setTargetWeightInput] = useState<number | ''>(
+    initialUnit === 'imperial' ? kgToLb(initialTargetKg) : initialTargetKg,
+  );
 
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>(
     existingProfile?.activityLevel ?? 'moderate',
@@ -96,21 +108,117 @@ export function OnboardingWizard() {
   );
   const [allergies, setAllergies] = useState<string[]>(existingProfile?.allergies ?? []);
 
-  const imperialHeight = useMemo(() => cmToFtIn(heightCm), [heightCm]);
+  const resolveHeightCm = (): number => {
+    if (unitSystem === 'metric') {
+      return typeof heightCmInput === 'number' ? heightCmInput : NaN;
+    }
+    if (typeof heightFtInput !== 'number' && typeof heightInInput !== 'number') {
+      return NaN;
+    }
+    return ftInToCm(
+      typeof heightFtInput === 'number' ? heightFtInput : 0,
+      typeof heightInInput === 'number' ? heightInInput : 0,
+    );
+  };
+
+  const resolveWeightKg = (val: number | ''): number => {
+    if (typeof val !== 'number') return NaN;
+    return unitSystem === 'metric' ? val : lbToKg(val);
+  };
+
+  const handleUnitToggle = (nextUnit: UnitSystem) => {
+    if (nextUnit === unitSystem) return;
+    if (nextUnit === 'imperial') {
+      if (typeof heightCmInput === 'number' && heightCmInput > 0) {
+        const ftIn = cmToFtIn(heightCmInput);
+        setHeightFtInput(ftIn.feet);
+        setHeightInInput(ftIn.inches);
+      } else {
+        setHeightFtInput('');
+        setHeightInInput('');
+      }
+      setWeightInput(typeof weightInput === 'number' && weightInput > 0 ? kgToLb(weightInput) : '');
+      setTargetWeightInput(
+        typeof targetWeightInput === 'number' && targetWeightInput > 0
+          ? kgToLb(targetWeightInput)
+          : '',
+      );
+    } else {
+      if (typeof heightFtInput === 'number' || typeof heightInInput === 'number') {
+        const cm = ftInToCm(
+          typeof heightFtInput === 'number' ? heightFtInput : 0,
+          typeof heightInInput === 'number' ? heightInInput : 0,
+        );
+        setHeightCmInput(cm > 0 ? cm : '');
+      } else {
+        setHeightCmInput('');
+      }
+      setWeightInput(typeof weightInput === 'number' && weightInput > 0 ? lbToKg(weightInput) : '');
+      setTargetWeightInput(
+        typeof targetWeightInput === 'number' && targetWeightInput > 0
+          ? lbToKg(targetWeightInput)
+          : '',
+      );
+    }
+    setUnitSystem(nextUnit);
+  };
 
   const previewMetrics = useMemo(() => {
-    const bmr = computeBmr({ weightKg, heightCm, age, sex });
+    const safeAge = typeof age === 'number' && age >= 13 && age <= 100 ? age : 28;
+    const rawHeight =
+      unitSystem === 'metric'
+        ? heightCmInput
+        : typeof heightFtInput === 'number'
+          ? ftInToCm(heightFtInput, typeof heightInInput === 'number' ? heightInInput : 0)
+          : NaN;
+    const safeHeight =
+      typeof rawHeight === 'number' && rawHeight >= 100 && rawHeight <= 250 ? rawHeight : 175;
+    const rawWeight =
+      typeof weightInput === 'number'
+        ? unitSystem === 'metric'
+          ? weightInput
+          : lbToKg(weightInput)
+        : NaN;
+    const safeWeight =
+      typeof rawWeight === 'number' && rawWeight >= 30 && rawWeight <= 300 ? rawWeight : 74;
+    const rawTarget =
+      typeof targetWeightInput === 'number'
+        ? unitSystem === 'metric'
+          ? targetWeightInput
+          : lbToKg(targetWeightInput)
+        : NaN;
+    const safeTarget =
+      typeof rawTarget === 'number' && rawTarget >= 30 && rawTarget <= 300 ? rawTarget : safeWeight;
+
+    const bmr = computeBmr({
+      weightKg: safeWeight,
+      heightCm: safeHeight,
+      age: safeAge,
+      sex,
+    });
     const tdee = computeTdee(bmr, activityLevel);
-    const dailyCalorieTarget = computeCalorieTarget(tdee, goal, sex, weightKg, targetWeightKg);
+    const dailyCalorieTarget = computeCalorieTarget(tdee, goal, sex, safeWeight, safeTarget);
     const macroTargets = computeMacroTargets({
       calorieTarget: dailyCalorieTarget,
-      weightKg,
+      weightKg: safeWeight,
       goal,
       dietPreference,
     });
-    const waterTargetMl = computeWaterTargetMl(weightKg, activityLevel);
+    const waterTargetMl = computeWaterTargetMl(safeWeight, activityLevel);
     return { bmr, tdee, dailyCalorieTarget, macroTargets, waterTargetMl };
-  }, [weightKg, heightCm, age, sex, activityLevel, goal, targetWeightKg, dietPreference]);
+  }, [
+    age,
+    unitSystem,
+    heightCmInput,
+    heightFtInput,
+    heightInInput,
+    weightInput,
+    targetWeightInput,
+    sex,
+    activityLevel,
+    goal,
+    dietPreference,
+  ]);
 
   const toggleEquipment = (item: EquipmentOption) => {
     setEquipment((prev) =>
@@ -126,9 +234,30 @@ export function OnboardingWizard() {
 
   const handleNext = () => {
     setFormError(null);
-    if (step === 1 && displayName.trim().length === 0) {
-      setFormError('Please enter your name to personalize your dashboard.');
-      return;
+    if (step === 1) {
+      if (displayName.trim().length === 0) {
+        setFormError('Please enter your name to personalize your dashboard.');
+        return;
+      }
+      if (typeof age !== 'number' || age < 13 || age > 100) {
+        setFormError('Please enter a valid age between 13 and 100.');
+        return;
+      }
+      const heightCmVal = resolveHeightCm();
+      if (!Number.isFinite(heightCmVal) || heightCmVal < 100 || heightCmVal > 250) {
+        setFormError('Please enter a valid height (100–250 cm / ~3ft 4in–8ft 2in).');
+        return;
+      }
+      const weightKgVal = resolveWeightKg(weightInput);
+      if (!Number.isFinite(weightKgVal) || weightKgVal < 30 || weightKgVal > 300) {
+        setFormError('Please enter a valid current weight (30–300 kg / 66–660 lb).');
+        return;
+      }
+      const targetKgVal = resolveWeightKg(targetWeightInput);
+      if (!Number.isFinite(targetKgVal) || targetKgVal < 30 || targetKgVal > 300) {
+        setFormError('Please enter a valid target weight (30–300 kg / 66–660 lb).');
+        return;
+      }
     }
     if (step === 2 && equipment.length === 0) {
       setFormError('Select at least one equipment option.');
@@ -139,14 +268,18 @@ export function OnboardingWizard() {
 
   const handleFinish = async () => {
     setFormError(null);
+    const heightCmVal = resolveHeightCm();
+    const weightKgVal = resolveWeightKg(weightInput);
+    const targetKgVal = resolveWeightKg(targetWeightInput);
+
     const parsed = onboardingInputSchema.safeParse({
       displayName: displayName.trim() || 'Athlete',
       goal,
       sex,
-      age: Number(age),
-      heightCm: Number(heightCm),
-      weightKg: Number(weightKg),
-      targetWeightKg: Number(targetWeightKg),
+      age: typeof age === 'number' ? age : NaN,
+      heightCm: heightCmVal,
+      weightKg: weightKgVal,
+      targetWeightKg: targetKgVal,
       activityLevel,
       experienceLevel,
       daysPerWeek: Number(daysPerWeek),
@@ -167,15 +300,37 @@ export function OnboardingWizard() {
     setSaving(true);
     try {
       const now = new Date().toISOString();
+      const bmr = computeBmr({
+        weightKg: parsed.data.weightKg,
+        heightCm: parsed.data.heightCm,
+        age: parsed.data.age,
+        sex: parsed.data.sex,
+      });
+      const tdee = computeTdee(bmr, parsed.data.activityLevel);
+      const dailyCalorieTarget = computeCalorieTarget(
+        tdee,
+        parsed.data.goal,
+        parsed.data.sex,
+        parsed.data.weightKg,
+        parsed.data.targetWeightKg,
+      );
+      const macroTargets = computeMacroTargets({
+        calorieTarget: dailyCalorieTarget,
+        weightKg: parsed.data.weightKg,
+        goal: parsed.data.goal,
+        dietPreference: parsed.data.dietPreference,
+      });
+      const waterTargetMl = computeWaterTargetMl(parsed.data.weightKg, parsed.data.activityLevel);
+
       const profile: UserProfile = {
         uid: user.uid,
         email: user.email ?? '',
         ...parsed.data,
-        bmr: previewMetrics.bmr,
-        tdee: previewMetrics.tdee,
-        dailyCalorieTarget: previewMetrics.dailyCalorieTarget,
-        macroTargets: previewMetrics.macroTargets,
-        waterTargetMl: previewMetrics.waterTargetMl,
+        bmr,
+        tdee,
+        dailyCalorieTarget,
+        macroTargets,
+        waterTargetMl,
         onboarded: true,
         createdAt: existingProfile?.createdAt ?? now,
         updatedAt: now,
@@ -201,10 +356,10 @@ export function OnboardingWizard() {
         description: `Daily target: ${profile.dailyCalorieTarget} kcal · ${workoutPlan.days.length}-day split`,
         variant: 'success',
       });
-      router.replace('/dashboard');
+      // Use full navigation so middleware reads the freshly updated ff_onboarded cookie cleanly
+      window.location.assign('/dashboard?welcome=1');
     } catch {
       setFormError('Failed to save profile to your cloud account. Please try again.');
-    } finally {
       setSaving(false);
     }
   };
@@ -213,7 +368,7 @@ export function OnboardingWizard() {
     <div className="min-h-screen bg-surface px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5 transition hover:opacity-85">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-600 text-white dark:bg-accent-500 dark:text-slate-950">
               <Flame className="h-5 w-5" />
             </div>
@@ -221,8 +376,8 @@ export function OnboardingWizard() {
               <p className="text-sm font-extrabold text-ink">{BRAND_CONFIG.name} Setup</p>
               <p className="text-xs text-ink-muted">Step {step} of 3</p>
             </div>
-          </div>
-          <UnitToggle value={unitSystem} onChange={setUnitSystem} />
+          </Link>
+          <UnitToggle value={unitSystem} onChange={handleUnitToggle} />
         </div>
 
         <div className="mb-6 grid grid-cols-3 gap-2">
@@ -302,72 +457,50 @@ export function OnboardingWizard() {
                   <option value="other">Other / Prefer not to say</option>
                 </Select>
 
-                <Input
-                  label="Age"
-                  type="number"
-                  min={13}
-                  max={100}
-                  value={age}
-                  onChange={(e) => setAge(Number(e.target.value))}
-                />
+                <NumberInput label="Age" placeholder="e.g. 28" value={age} onValueChange={setAge} />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 {unitSystem === 'metric' ? (
-                  <Input
+                  <NumberInput
                     label="Height (cm)"
-                    type="number"
-                    min={100}
-                    max={250}
-                    value={heightCm}
-                    onChange={(e) => setHeightCm(Number(e.target.value))}
+                    allowDecimal
+                    placeholder="e.g. 175"
+                    value={heightCmInput}
+                    onValueChange={setHeightCmInput}
                   />
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
-                    <Input
+                    <NumberInput
                       label="Height (ft)"
-                      type="number"
-                      min={3}
-                      max={8}
-                      value={imperialHeight.feet}
-                      onChange={(e) =>
-                        setHeightCm(ftInToCm(Number(e.target.value), imperialHeight.inches))
-                      }
+                      placeholder="e.g. 5"
+                      value={heightFtInput}
+                      onValueChange={setHeightFtInput}
                     />
-                    <Input
+                    <NumberInput
                       label="Height (in)"
-                      type="number"
-                      min={0}
-                      max={11}
-                      value={imperialHeight.inches}
-                      onChange={(e) =>
-                        setHeightCm(ftInToCm(imperialHeight.feet, Number(e.target.value)))
-                      }
+                      placeholder="e.g. 9"
+                      value={heightInInput}
+                      onValueChange={setHeightInInput}
                     />
                   </div>
                 )}
 
-                <Input
+                <NumberInput
                   label={`Current weight (${unitSystem === 'metric' ? 'kg' : 'lb'})`}
-                  type="number"
-                  step="0.5"
-                  value={unitSystem === 'metric' ? weightKg : kgToLb(weightKg)}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    setWeightKg(unitSystem === 'metric' ? val : lbToKg(val));
-                  }}
+                  allowDecimal
+                  placeholder={unitSystem === 'metric' ? 'e.g. 74' : 'e.g. 163'}
+                  value={weightInput}
+                  onValueChange={setWeightInput}
                 />
               </div>
 
-              <Input
+              <NumberInput
                 label={`Target weight (${unitSystem === 'metric' ? 'kg' : 'lb'})`}
-                type="number"
-                step="0.5"
-                value={unitSystem === 'metric' ? targetWeightKg : kgToLb(targetWeightKg)}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setTargetWeightKg(unitSystem === 'metric' ? val : lbToKg(val));
-                }}
+                allowDecimal
+                placeholder={unitSystem === 'metric' ? 'e.g. 76' : 'e.g. 168'}
+                value={targetWeightInput}
+                onValueChange={setTargetWeightInput}
               />
             </div>
           )}
