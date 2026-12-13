@@ -25,9 +25,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initial: ThemeMode =
-      saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+    const initial: ThemeMode = saved === 'dark' ? 'dark' : 'light';
     setThemeState(initial);
     document.documentElement.classList.toggle('dark', initial === 'dark');
     void initFirebaseAnalytics();
