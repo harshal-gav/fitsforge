@@ -32,7 +32,7 @@ import { Card } from '@/components/ui/Card';
 export const metadata: Metadata = buildPageMetadata({
   title: 'FitsForge — Pro Fitness ($9.99/mo) & Global Calorie Tracker',
   description:
-    'Free TDEE calculators and 327+ food/162+ exercise guides, or get Pro ($9.99 USD/mo) to save workouts, meal plans, food logs & progress in Cloud Firestore.',
+    'Free TDEE calculators and 327+ food/162+ exercise guides, or get Pro ($9.99/mo) to save workouts, meal plans and progress in Cloud Firestore.',
   path: '/',
   absoluteTitle: true,
 });
