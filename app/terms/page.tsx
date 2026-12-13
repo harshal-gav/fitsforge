@@ -50,10 +50,10 @@ export default function TermsPage() {
               2. Informational Fitness &amp; Nutrition Content
             </h2>
             <p>
-              {BRAND_CONFIG.disclaimer} Automated BMR/TDEE targets, workout splits, meal
-              suggestions, and AI Coach responses are general educational tools and do not diagnose,
-              treat, or prevent medical conditions. Always verify ingredient labels when managing
-              severe food allergies or medical diets. Read our{' '}
+              {BRAND_CONFIG.disclaimer} Automated BMR/TDEE targets, workout splits, and meal
+              suggestions are general educational tools and do not diagnose, treat, or prevent
+              medical conditions. Always verify ingredient labels when managing severe food
+              allergies or medical diets. Read our{' '}
               <Link href="/medical-disclaimer" className="font-semibold text-accent-600 underline">
                 Medical Disclaimer
               </Link>{' '}

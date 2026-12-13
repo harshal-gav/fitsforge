@@ -62,7 +62,7 @@ export function MealPlanView() {
   };
 
   const handleSwapMeal = async (dayIndex: number, slot: MealSlot, currentTitle: string) => {
-    if (!isPro && dayIndex > 0) {
+    if (!canUse(tier, 'unlimited_meal_plan_regen')) {
       setProModalOpen(true);
       return;
     }

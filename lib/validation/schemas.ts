@@ -114,20 +114,6 @@ export const portalRequestSchema = z.object({
   returnPath: z.string().optional(),
 });
 
-export const assistantRequestSchema = z.object({
-  message: z.string().trim().min(1, 'Message cannot be empty').max(2000),
-  history: z
-    .array(
-      z.object({
-        role: z.enum(['user', 'assistant']),
-        content: z.string().max(4000),
-      }),
-    )
-    .max(12)
-    .optional(),
-  contextSummary: z.string().max(4000).optional(),
-});
-
 export const userFitnessBundleSchema = z.object({
   version: z.literal(1),
   exportedAt: z.string(),
@@ -139,5 +125,4 @@ export const userFitnessBundleSchema = z.object({
   waterLogs: z.array(z.record(z.unknown())),
   mealPlan: z.record(z.unknown()).nullable(),
   progressEntries: z.array(z.record(z.unknown())),
-  assistantHistory: z.array(z.record(z.unknown())).optional(),
 });

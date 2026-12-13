@@ -20,28 +20,37 @@ const monoFont = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND_CONFIG.url),
   title: {
-    default: `${BRAND_CONFIG.name} — Workout Splits, Calorie & Macro Tracker`,
+    default: `${BRAND_CONFIG.name} — Pro Fitness ($9.99/mo) & Nutrition`,
     template: `%s | ${BRAND_CONFIG.name}`,
   },
   description: BRAND_CONFIG.description,
+  manifest: '/manifest.webmanifest',
+  icons: {
+    icon: [
+      { url: '/icon', type: 'image/png', sizes: '48x48' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [{ url: '/apple-icon', type: 'image/png', sizes: '180x180' }],
+    shortcut: ['/icon'],
+  },
   openGraph: {
     type: 'website',
     url: BRAND_CONFIG.url,
     siteName: BRAND_CONFIG.name,
-    title: `${BRAND_CONFIG.name} — Workout Splits, Calorie & Macro Tracker`,
+    title: `${BRAND_CONFIG.name} — Pro Fitness ($9.99/mo) & Nutrition`,
     description: BRAND_CONFIG.description,
     images: [
       {
         url: `${BRAND_CONFIG.url}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: `${BRAND_CONFIG.name} — Personal Fitness & Nutrition Platform`,
+        alt: `${BRAND_CONFIG.name} — Pro Membership $9.99 USD/mo`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${BRAND_CONFIG.name} — Workout Splits, Calorie & Macro Tracker`,
+    title: `${BRAND_CONFIG.name} — Pro Fitness ($9.99/mo) & Nutrition`,
     description: BRAND_CONFIG.description,
     images: [`${BRAND_CONFIG.url}/twitter-image`],
   },

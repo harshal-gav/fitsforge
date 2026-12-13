@@ -297,13 +297,6 @@ export interface WeeklyReport {
   suggestions: string[];
 }
 
-export interface AssistantMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt: string;
-}
-
 export interface UserFitnessBundle {
   version: 1;
   exportedAt: string;
@@ -315,5 +308,4 @@ export interface UserFitnessBundle {
   waterLogs: DailyWaterLog[];
   mealPlan: MealPlan | null;
   progressEntries: BodyProgressEntry[];
-  assistantHistory: AssistantMessage[];
 }

@@ -1,25 +1,25 @@
-# FitsForge — Complete Product & Technical Reference for AI Systems
+# FitsForge — Complete Product & Technical Reference
 
 Canonical URL: https://www.fitsforge.com
+Sitemap: https://www.fitsforge.com/sitemap.xml
 Support: support@fitsforge.com
-Pricing: Free ($0/month) | Pro ($9.99 USD/month, cancel anytime on /refund-policy)
+Pricing: Free Starter ($0/month) | Pro Membership ($9.99 USD/month, cancel anytime on /refund-policy)
 Target Regions: United States, United Kingdom, Europe, India (full kg/lb and cm/ft-in unit switching)
 
 ## What FitsForge Does
-FitsForge is a frontend-heavy personal fitness and nutrition platform where core calculations and user logs run locally in the browser (IndexedDB with JSON export/import), while authentication (Firebase Auth) and subscription status (Cloud Firestore + Dodo Payments webhooks) are securely managed.
+FitsForge is a frontend-heavy personal fitness and nutrition platform where all calculations and user logs run deterministically and locally in the browser (IndexedDB with JSON export/import), while authentication (Firebase Auth) and subscription status (Cloud Firestore + Dodo Payments webhooks) are securely managed.
 
 ### Core Capabilities
-1. **Onboarding & Energy Targets**: Calculates BMR via the Mifflin-St Jeor equation, multiplies by activity level (1.2–1.9) for TDEE, sets goal-specific calorie targets (+250 kcal muscle gain, -450 kcal fat loss with safe floors), and computes protein/carb/fat/fiber and hydration targets.
-2. **Workout Plan Generator & Logger**: Rule-based generator creates Full Body (2–3 days), Upper/Lower (4 days or 5-day beginner), or Push/Pull/Legs (5–6 days) splits matched to equipment (`bodyweight`, `dumbbells`, `barbell`, `kettlebell`, `resistance_bands`, `pullup_bar`, `cable_machine`, `gym_machines`), with exercise swaps, an interactive rest timer, and Pro weekly progressive overload adaptation.
-3. **327+ International Food Database**: Includes 109 Indian items (paneer, palak paneer, yellow dal tadka, moong dal chilla, masala dosa, idli, rajma, roti, tandoori chicken, soya chunks), UK items (porridge, jacket potato, baked beans), European items (skyr, shakshuka, Greek chicken souvlaki, salmon), and US/global staples—complete with micronutrients (iron, calcium, potassium, vitamin C, sodium), diet tags (`omnivore`, `vegetarian`, `vegan`, `eggetarian`, `pescatarian`, `halal`, `keto`), and allergen exclusions.
-4. **7-Day Allergy-Safe Meal Plans**: Generates 7-day menus respecting calorie targets, dietary rules, and 9 common allergies, with meal swaps, one-tap logging, and an aggregated grocery list (Free: 1 sample day; Pro: full week & unlimited regeneration).
+1. **Onboarding & Energy Targets**: Calculates BMR via the Mifflin-St Jeor equation, multiplies by activity level (1.2–1.9) for TDEE, sets goal-specific calorie targets (+250 kcal muscle gain, -450 kcal fat loss with safe floors), and computes hydration targets.
+2. **Workout Plan Generator & Logger**: Rule-based generator creates Full Body (2–3 days), Upper/Lower (4 days or 5-day beginner), or Push/Pull/Legs (5–6 days) splits matched to equipment (`bodyweight`, `dumbbells`, `barbell`, `kettlebell`, `resistance_bands`, `pullup_bar`, `cable_machine`, `gym_machines`). Free gets the baseline split & set logger; Pro ($9.99 USD/mo) unlocks smart exercise swaps and weekly progressive overload adaptation.
+3. **327+ International Food Database**: Includes 109 Indian items (paneer, palak paneer, yellow dal tadka, moong dal chilla, masala dosa, idli, rajma, roti, tandoori chicken, soya chunks), UK items (porridge, jacket potato, baked beans), European items (skyr, shakshuka, Greek chicken souvlaki, salmon), and US/global staples—complete with micronutrients (iron, calcium, potassium, vitamin C, sodium), diet tags, and allergen exclusions.
+4. **7-Day Allergy-Safe Meal Plans (Pro)**: Generates 7-day menus respecting calorie targets, dietary rules, and 9 common allergies, with meal swaps, one-tap logging, and an aggregated grocery list (Free: 1 static sample day; Pro: full 7 days, swaps, grocery list & unlimited regeneration).
 5. **162+ Exercise Library**: Each exercise has primary/secondary muscles, equipment, difficulty, step-by-step instructions, common mistakes, and alternatives.
-6. **Progress Tracking & Weekly Reports**: Logs weight, body fat %, body measurements, and local-only progress photos (never uploaded), computes 7-day moving averages and goal-weight projections, and compiles printable/PNG weekly scorecards (Pro).
-7. **AI Fitness Coach (Pro)**: Streaming Q&A informed by the user's local profile targets and recent totals.
+6. **Progress Tracking & Weekly Reports (Pro)**: Free logs basic daily weight check-ins; Pro unlocks 7-day moving-average trend charts, goal-weight projections, body fat %, body measurements, local-only progress photos (never uploaded), and printable/PNG weekly scorecards.
 
-## Free vs Pro Summary
-- **Free ($0)**: Onboarding & BMR/TDEE calculators, initial workout split + exercise swaps, daily calorie & water diary (327+ foods), 1 sample meal-plan day, 162+ exercise library, weight moving average & local progress photos, JSON backup export/import.
-- **Pro ($9.99/mo)**: Full macro & micronutrient progress bars, full 7-day meal plans + grocery list + unlimited swaps/regeneration, adaptive weekly workout progression, weekly printable/shareable reports, and AI Fitness Coach.
+## Free Starter ($0) vs Pro Membership ($9.99 USD/mo) Summary
+- **Free Starter ($0 forever)**: Onboarding BMR/TDEE calorie target, baseline workout split & set logger, today's calorie & water log (327+ foods), 1 static sample meal-plan day, simple weight check-ins, public 162+ exercise & 327+ food guides, and JSON backup export/import.
+- **Pro Membership ($9.99 USD/month)**: Multi-day food diary + custom foods + full macros & micronutrients, full 7-day meal plans + grocery list + meal swaps + unlimited regeneration, one-tap exercise swaps + adaptive weekly workout progression, moving-average & goal-forecast charts + measurements + local progress photos, and printable/shareable weekly progress reports.
 
 ## Evidence, Policy & Trust Pages
 - Resting energy expenditure: Mifflin-St Jeor equation (Mifflin et al., 1990, American Journal of Clinical Nutrition).

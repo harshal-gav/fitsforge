@@ -683,8 +683,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         a: 'Yes. Open Settings → Export Data (JSON) to download a portable backup file, and import it anytime on another browser or device.',
       },
       {
-        q: 'What happens if I use the optional Pro AI Coach?',
-        a: 'Only when you explicitly send a chat question does your browser pass a brief text snapshot of targets and recent totals to /api/assistant. Progress photos are never sent.',
+        q: 'Are workout plans, meal plans, and weekly reports also computed offline without external AI?',
+        a: 'Yes. All workout splits, calorie targets, 7-day meal plans, moving averages, and weekly reports run using deterministic algorithms inside your browser—nothing personal is ever sent to third-party ad networks or external LLMs.',
       },
     ],
     citations: [
@@ -734,18 +734,26 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
           rows: [
             [
               '327+ Indian, UK, EU & US foods',
-              'Included (Calories + Water)',
-              'Full Macros + Micronutrients',
+              'Today only (Calories + Water)',
+              'Unlimited Dates + Macros + Micros + Custom Foods',
             ],
-            ['Personalized Workout Splits & Swaps', 'Included', 'Weekly Adaptive Regeneration'],
-            ['7-Day Allergy-Safe Meal Plan', '1 Sample Day', 'Full 7 Days + Grocery List'],
+            [
+              'Personalized Workout Splits',
+              'Baseline Split Only',
+              'One-Tap Swaps + Weekly Adaptive Regeneration',
+            ],
+            [
+              '7-Day Allergy-Safe Meal Plan',
+              '1 Static Sample Day',
+              'Full 7 Days + Swaps + Grocery List',
+            ],
             ['162 Exercise Form Guides', 'Included', 'Included'],
             [
-              'Weight Moving Average & Photos',
-              'Included (Local-Only)',
-              'Included + Weekly Reports',
+              'Weight Trend, Measurements & Photos',
+              'Simple Weight Check-In Only',
+              'Moving-Average Forecast + Measurements + Photos',
             ],
-            ['AI Fitness & Nutrition Coach', '—', 'Included (Context-Aware)'],
+            ['Printable Weekly Progress Reports', 'Blurred Preview', 'Full PDF & PNG Scorecards'],
           ],
         },
       },

@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { href: '/foods', label: 'Foods' },
   { href: '/exercises', label: 'Exercises' },
   { href: '/guides', label: 'Guides' },
-  { href: '/pricing', label: 'Pricing' },
+  { href: '/pricing', label: 'Pro · $9.99/mo' },
 ];
 
 export function MarketingHeader() {

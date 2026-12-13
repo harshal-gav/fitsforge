@@ -9,6 +9,7 @@ import { buildPageMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
+import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
@@ -231,6 +232,8 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
               </Link>
             ))}
           </div>
+
+          <ProPromoBanner compact />
         </article>
       </main>
 

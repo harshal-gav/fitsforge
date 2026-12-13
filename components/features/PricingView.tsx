@@ -19,17 +19,26 @@ const COMPARISON_ROWS: Array<{
   pro: string | boolean;
 }> = [
   { feature: 'BMR / TDEE & calorie target calculator', free: true, pro: true },
-  { feature: 'Personalized workout split & swaps', free: true, pro: true },
-  { feature: 'Adaptive weekly workout regeneration', free: false, pro: true },
-  { feature: 'Calorie diary (320+ US, UK, EU & Indian foods)', free: true, pro: true },
-  { feature: 'Full macro & micronutrient tracking', free: false, pro: true },
-  { feature: 'Personalized meal plan', free: '1 sample day', pro: 'Full 7 days + grocery list' },
-  { feature: 'Unlimited meal plan regeneration', free: false, pro: true },
-  { feature: 'Weight trend chart & local progress photos', free: true, pro: true },
-  { feature: '160+ exercise library & form guides', free: true, pro: true },
-  { feature: 'Weekly printable progress reports', free: 'Blurred preview', pro: true },
-  { feature: 'AI Fitness & Nutrition Coach', free: false, pro: true },
-  { feature: 'JSON backup export & import', free: true, pro: true },
+  { feature: 'Structured workout split & set logger', free: 'Baseline split', pro: true },
+  { feature: 'One-tap equipment exercise swaps', free: false, pro: true },
+  { feature: 'Adaptive weekly progression regeneration', free: false, pro: true },
+  {
+    feature: 'Daily food & water log (327+ regional foods)',
+    free: 'Today only',
+    pro: 'Unlimited dates',
+  },
+  { feature: 'Custom foods & full macro / micronutrient bars', free: false, pro: true },
+  {
+    feature: 'Personalized meal plan & grocery list',
+    free: '1 sample day',
+    pro: 'Full 7 days + grocery list',
+  },
+  { feature: 'Unlimited meal swaps & regeneration', free: false, pro: true },
+  { feature: 'Weight check-in tracking', free: 'Basic weight only', pro: true },
+  { feature: 'Moving-average chart, measurements & local photos', free: false, pro: true },
+  { feature: '162+ exercise form guides', free: true, pro: true },
+  { feature: 'Weekly printable PDF & shareable PNG reports', free: 'Blurred preview', pro: true },
+  { feature: 'Local IndexedDB storage & JSON backup export', free: true, pro: true },
 ];
 
 export function PricingView() {
@@ -40,14 +49,14 @@ export function PricingView() {
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="text-center">
         <Badge variant="accent" className="mb-3">
-          USD Pricing · Available Globally
+          Pro Membership · $9.99 USD / month
         </Badge>
         <h1 className="text-3xl font-extrabold text-ink sm:text-5xl">
-          Start free, upgrade when you want the full edge
+          Simple Free Essentials. Full Power for $9.99 USD/mo.
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-ink-muted">
-          No hidden fees. Manage billing in the portal or cancel anytime from our Refund &amp;
-          Cancellation Policy page.
+          Start with basic daily calorie and baseline workout logging, or unlock every nutrition,
+          meal-planning, progressive training, and report tool with FitsForge Pro.
         </p>
       </div>
 

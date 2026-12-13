@@ -15,10 +15,9 @@
    - `POST /api/checkout`: Verifies Firebase ID token via Firebase Admin SDK, creates a Dodo Payments hosted checkout session (`metadata.firebaseUid`), and returns `checkoutUrl`.
    - `POST /api/portal`: Verifies Firebase ID token, reads `dodoCustomerId` from Firestore, and returns a Dodo Customer Portal link.
    - `POST /api/webhooks/dodo`: Cryptographically verifies Dodo Standard Webhooks signatures, enforces idempotency via `webhook_events/{webhookId}`, and updates `users/{uid}/subscription/current` in Firestore.
-   - `POST /api/assistant`: Pro-gated, rate-limited streaming proxy for configurable LLM providers (`openai`, `openrouter`, `anthropic`, `gemini`), with a built-in graceful heuristic fallback if no API key is set.
 3. **Real-Time Subscription Gating**:
    - `useSubscription()` subscribes via `onSnapshot` to `users/{uid}/subscription/current` (Firestore requires an even number of path segments, so the single per-user subscription doc under `users/{uid}/subscription` lives at `current`).
-   - `<ProGate>` and `canUse(feature)` enforce Free vs Pro access across adaptive workout regeneration, full macros/micronutrients, 7-day meal plans, weekly reports, and AI Coach.
+   - `<ProGate>` and `canUse(feature)` enforce Free vs Pro access ($9.99 USD/month) across exercise swaps, adaptive workout regeneration, full macros/micronutrients, 7-day meal plans, progress forecasts, and weekly reports.
 
 ---
 

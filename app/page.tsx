@@ -5,14 +5,13 @@ import {
   ArrowRight,
   BarChart3,
   BookOpen,
-  Bot,
   Calculator,
   CalendarDays,
   Check,
+  Crown,
   Dumbbell,
   Globe2,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   Utensils,
 } from 'lucide-react';
@@ -31,9 +30,9 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'FitsForge — Workout Splits, Indian & Global Calorie Tracker',
+  title: 'FitsForge — Pro Fitness ($9.99/mo) & Global Calorie Tracker',
   description:
-    'Build muscle or lose weight with personalized workout splits, 327+ Indian/UK/EU/US foods, 7-day meal plans & local-first privacy.',
+    'Start free or unlock Pro ($9.99 USD/mo): full macros, 7-day meal plans, adaptive workout splits, 327+ Indian/UK/EU/US foods & reports.',
   path: '/',
   absoluteTitle: true,
 });
@@ -41,43 +40,51 @@ export const metadata: Metadata = buildPageMetadata({
 const FEATURES = [
   {
     icon: Dumbbell,
-    title: 'Personalized Workout Splits',
-    desc: 'Full Body, Upper/Lower, or Push/Pull/Legs matched to your goal, experience, and equipment—plus one-tap exercise swaps.',
+    pro: true,
+    title: 'Adaptive Splits & Exercise Swaps',
+    desc: 'Full Body, Upper/Lower, or Push/Pull/Legs matched to your gear—plus Pro weekly load progression and one-tap exercise swaps.',
   },
   {
     icon: Utensils,
-    title: '327+ Global Food Diary',
-    desc: 'Track calories, macros, and micronutrients across Indian (paneer, dal, dosa), UK, European, and US favorites.',
+    pro: true,
+    title: 'Full Macros & Micronutrient Diary',
+    desc: 'Free daily calories across 327+ Indian, UK, EU & US foods—or unlock Pro for protein/carbs/fat/fiber, iron, calcium & custom foods.',
   },
   {
     icon: CalendarDays,
+    pro: true,
     title: '7-Day Allergy-Safe Meal Plans',
-    desc: 'Automated menus respecting vegan, vegetarian, eggetarian, halal, keto, and allergies—with one-tap meal logging and grocery lists.',
+    desc: 'Preview 1 sample day Free, or upgrade to Pro ($9.99/mo) for full 7-day vegan, veg, eggetarian, halal & keto menus with grocery lists.',
   },
   {
     icon: TrendingUp,
+    pro: true,
     title: 'Moving Average & Goal Forecast',
-    desc: 'Log weight, measurements, and local-only photos. Smooth out daily water noise with a 7-day trend and target date projection.',
+    desc: 'Free basic weight check-ins, or unlock Pro 7-day trend charts, body measurements, goal-date forecasts & local check-in photos.',
   },
   {
     icon: BookOpen,
-    title: '162+ Exercise Library',
-    desc: 'Step-by-step form cues, common mistakes, and equipment alternatives filtered by muscle, gear, and difficulty.',
+    pro: false,
+    title: '162+ Exercise Form Library',
+    desc: 'Step-by-step form cues, common mistakes, and movement alternatives filtered by muscle, equipment, and difficulty.',
   },
   {
     icon: BarChart3,
+    pro: true,
     title: 'Weekly Progress Scorecards',
-    desc: 'Printable and shareable weekly reports summarizing volume lifted, calorie consistency, weight delta, and next-week focus.',
+    desc: 'Printable and shareable weekly Pro reports summarizing workouts lifted, calorie adherence, weight change & next-week targets.',
   },
   {
-    icon: Bot,
-    title: 'Context-Aware AI Coach',
-    desc: 'Ask nutrition and lifting questions informed by your actual targets, diet rules, and recent workout history.',
+    icon: Calculator,
+    pro: false,
+    title: 'Mifflin-St Jeor & Macro Calculators',
+    desc: 'Instant BMR, TDEE, protein, and macro split calculators supporting both metric (kg/cm) and imperial (lb/ft-in) units.',
   },
   {
     icon: ShieldCheck,
+    pro: false,
     title: 'Local-First Privacy & JSON Export',
-    desc: 'Your fitness logs and progress photos stay in your browser IndexedDB with instant JSON export and import anytime.',
+    desc: 'All fitness logs and progress photos stay in your browser IndexedDB with instant JSON backup export and import anytime.',
   },
 ];
 
@@ -135,18 +142,25 @@ export default function LandingPage() {
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
-                  href="/signup"
+                  href="/pricing"
                   className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-600 px-6 text-base font-semibold text-white shadow-soft transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950 dark:hover:bg-accent-400 sm:w-auto"
                 >
-                  Start Free in 60s
+                  <Crown className="h-4 w-4" />
+                  Get Pro · $9.99 USD/mo
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/calculators"
+                  href="/signup"
                   className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface-card px-6 text-base font-semibold text-ink transition hover:bg-surface-muted sm:w-auto"
                 >
+                  Start Free Tier
+                </Link>
+                <Link
+                  href="/calculators"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-ink-muted transition hover:text-ink sm:w-auto"
+                >
                   <Calculator className="h-4 w-4" />
-                  Free TDEE &amp; Macro Tools
+                  Free TDEE Tools
                 </Link>
               </div>
 
@@ -176,8 +190,8 @@ export default function LandingPage() {
                   <p className="text-lg font-extrabold text-ink">Upper Body Push · 2,350 kcal</p>
                 </div>
                 <Badge variant="pro">
-                  <Sparkles className="h-3 w-3" />
-                  Pro Ready
+                  <Crown className="h-3 w-3" />
+                  Pro · $9.99/mo
                 </Badge>
               </div>
 
@@ -240,8 +254,15 @@ export default function LandingPage() {
               const Icon = f.icon;
               return (
                 <Card key={f.title} padding="md">
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent-500/15 text-accent-600 dark:text-accent-400">
-                    <Icon className="h-5 w-5" />
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-500/15 text-accent-600 dark:text-accent-400">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    {f.pro && (
+                      <Badge variant="pro" className="text-[10px]">
+                        PRO · $9.99/mo
+                      </Badge>
+                    )}
                   </div>
                   <h3 className="text-base font-bold text-ink">{f.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{f.desc}</p>
@@ -275,7 +296,7 @@ export default function LandingPage() {
                 {
                   step: '03',
                   title: 'Adapt weekly & track momentum',
-                  desc: 'Review moving-average weight charts, weekly performance scorecards, and AI coach feedback to break plateaus smoothly.',
+                  desc: 'Unlock Pro ($9.99 USD/mo) for moving-average trend charts, goal-date forecasts, weekly performance scorecards, and adaptive progression.',
                 },
               ].map((item) => (
                 <div key={item.step} className="rounded-2xl border border-border bg-surface p-6">
@@ -358,17 +379,17 @@ export default function LandingPage() {
 
             <div className="mt-10 grid gap-6 md:grid-cols-2">
               <Card padding="lg">
-                <p className="text-sm font-bold text-ink-muted">FREE</p>
+                <p className="text-sm font-bold text-ink-muted">FREE STARTER</p>
                 <p className="mt-2 font-mono text-4xl font-extrabold text-ink">$0</p>
                 <p className="mt-1 text-sm text-ink-muted">
                   {BRAND_CONFIG.pricing.free.description}
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
                   {[
-                    'BMR/TDEE & custom calorie target',
-                    'Initial workout split + exercise swaps',
-                    'Daily calorie & water tracker (327+ foods)',
-                    '1 sample meal-plan day + 162 exercises',
+                    'BMR/TDEE & daily calorie target',
+                    'Baseline workout split + set logger',
+                    'Today-only calorie & water log (327+ foods)',
+                    '1 static sample meal day + simple weight log',
                   ].map((line) => (
                     <li key={line} className="flex items-center gap-2">
                       <Check className="h-4 w-4 shrink-0 text-accent-500" />
@@ -380,27 +401,29 @@ export default function LandingPage() {
                   href="/signup"
                   className="mt-7 inline-flex h-11 w-full items-center justify-center rounded-xl border border-border font-semibold text-ink transition hover:bg-surface-muted"
                 >
-                  Get Started Free
+                  Start Free
                 </Link>
               </Card>
 
               <Card padding="lg" className="border-2 border-accent-500 shadow-elevated">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-bold text-accent-600 dark:text-accent-400">PRO</p>
-                  <Badge variant="pro">Most Popular</Badge>
+                  <p className="text-sm font-bold text-accent-600 dark:text-accent-400">
+                    PRO MEMBERSHIP
+                  </p>
+                  <Badge variant="pro">Full Access</Badge>
                 </div>
                 <p className="mt-2 font-mono text-4xl font-extrabold text-ink">
-                  $9.99<span className="text-base font-normal text-ink-muted">/mo</span>
+                  $9.99 <span className="text-base font-normal text-ink-muted">USD / month</span>
                 </p>
                 <p className="mt-1 text-sm text-ink-muted">
                   {BRAND_CONFIG.pricing.pro.description}
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink">
                   {[
-                    'Full macro & micronutrient breakdowns',
-                    'Full 7-day meal plans + unlimited regeneration',
-                    'Adaptive weekly workout progression',
-                    'Weekly printable reports & AI Fitness Coach',
+                    'Full macro & micronutrient targets + multi-day diary + custom foods',
+                    'Full 7-day meal plans, grocery lists, meal swaps & unlimited regeneration',
+                    'One-tap exercise swaps & adaptive weekly workout progression',
+                    'Moving-average forecast charts, measurements, photos & PDF weekly reports',
                   ].map((line) => (
                     <li key={line} className="flex items-center gap-2">
                       <Check className="h-4 w-4 shrink-0 text-accent-500" />
@@ -412,7 +435,7 @@ export default function LandingPage() {
                   href="/pricing"
                   className="mt-7 inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent-600 font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
                 >
-                  See Full Plan Comparison
+                  Get Pro Membership · $9.99/mo
                 </Link>
               </Card>
             </div>

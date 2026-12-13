@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { createEmptyBundle, getFitnessStorage } from '@/lib/storage';
 import { setClientSessionCookies } from '@/lib/utils/cookies';
 import type {
-  AssistantMessage,
   BodyProgressEntry,
   FoodItem,
   FoodLogEntry,
@@ -42,8 +41,6 @@ interface AppState {
   toggleGroceryItem: (foodId: string) => Promise<void>;
   addProgressEntry: (entry: BodyProgressEntry) => Promise<void>;
   removeProgressEntry: (entryId: string) => Promise<void>;
-  appendAssistantMessages: (messages: AssistantMessage[]) => Promise<void>;
-  clearAssistantHistory: () => Promise<void>;
   importBundle: (bundle: UserFitnessBundle) => Promise<void>;
   clearAllUserData: () => Promise<void>;
 }
@@ -258,23 +255,6 @@ export const useAppStore = create<AppState>((set, get) => ({
       ...bundle,
       progressEntries: bundle.progressEntries.filter((e) => e.id !== entryId),
     };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
-  },
-
-  appendAssistantMessages: async (messages) => {
-    const { uid, bundle } = get();
-    const updated: UserFitnessBundle = {
-      ...bundle,
-      assistantHistory: [...bundle.assistantHistory, ...messages].slice(-60),
-    };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
-  },
-
-  clearAssistantHistory: async () => {
-    const { uid, bundle } = get();
-    const updated: UserFitnessBundle = { ...bundle, assistantHistory: [] };
     set({ bundle: updated });
     await persistBundle(uid, updated);
   },

@@ -6,10 +6,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
   BookOpen,
-  Bot,
   Calculator,
   CalendarDays,
   CreditCard,
+  Crown,
   Dumbbell,
   FileText,
   Flame,
@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { useAuth } from '@/hooks/useAuth';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useUnits } from '@/hooks/useUnits';
 import { useAppStore } from '@/store/useAppStore';
 import { PlanBadge } from '@/components/subscription/PlanBadge';
@@ -43,7 +44,6 @@ const PRIMARY_NAV = [
 const SECONDARY_NAV = [
   { href: '/nutrition/meal-plan', label: 'Meal Plan', icon: CalendarDays },
   { href: '/reports', label: 'Reports', icon: BarChart3 },
-  { href: '/assistant', label: 'AI Coach', icon: Bot },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -61,6 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, signOut } = useAuth();
+  const { plan } = useSubscription();
   const { unitSystem, setUnitSystem } = useUnits();
   const profile = useAppStore((s) => s.bundle.profile);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -139,6 +140,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="space-y-3 border-t border-border p-4">
+          {plan === 'free' && (
+            <Link
+              href="/pricing"
+              className="flex items-center justify-between rounded-xl bg-accent-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-soft transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Crown className="h-3.5 w-3.5" />
+                Upgrade to Pro
+              </span>
+              <span>{BRAND_CONFIG.pricing.pro.label}/mo</span>
+            </Link>
+          )}
           <div className="flex items-center justify-between gap-2">
             <UnitToggle value={unitSystem} onChange={setUnitSystem} />
             <ThemeToggle />
@@ -245,6 +258,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              {plan === 'free' && (
+                <Link
+                  href="/pricing"
+                  onClick={() => setMoreOpen(false)}
+                  className="flex w-full items-center justify-between rounded-xl bg-accent-600 px-4 py-2.5 text-xs font-bold text-white dark:bg-accent-500 dark:text-slate-950"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Crown className="h-3.5 w-3.5" />
+                    Unlock Pro Membership
+                  </span>
+                  <span>{BRAND_CONFIG.pricing.pro.label} USD/mo</span>
+                </Link>
+              )}
               <UnitToggle value={unitSystem} onChange={setUnitSystem} />
               <button
                 type="button"

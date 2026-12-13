@@ -8,7 +8,6 @@ const PROTECTED_PREFIXES = [
   '/nutrition',
   '/progress',
   '/reports',
-  '/assistant',
   '/settings',
 ];
 
@@ -57,7 +56,6 @@ export const config = {
     '/nutrition/:path*',
     '/progress/:path*',
     '/reports/:path*',
-    '/assistant/:path*',
     '/settings/:path*',
     '/login',
     '/signup',

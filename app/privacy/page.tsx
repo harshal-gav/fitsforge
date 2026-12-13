@@ -9,9 +9,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Privacy Policy — Local-First Storage',
+  title: 'Privacy Policy — 100% Local Storage',
   description:
-    'Read how FitsForge keeps fitness logs, nutrition diaries, and progress photos local in browser IndexedDB without selling your health data.',
+    'Read how FitsForge keeps every fitness log, food diary, measurement, and progress photo strictly local in browser IndexedDB without data selling.',
   path: '/privacy',
 });
 
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-ink">
-              2. Account, Subscription &amp; Optional AI Processing
+              2. Account &amp; Subscription Billing Only
             </h2>
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
@@ -58,10 +58,8 @@ export default function PrivacyPage() {
                 Card details are processed directly by Dodo Payments and never touch our servers.
               </li>
               <li>
-                <strong>Optional Pro AI Coach:</strong> Only when you actively send a prompt does
-                your browser transmit that prompt and a short summary of your calorie/macro targets
-                to <code className="font-mono text-xs">/api/assistant</code>. Progress photos are
-                never uploaded.
+                <strong>Zero Health Data Uploads:</strong> Workout sets, food entries, body
+                measurements, and progress photos are never uploaded to external AI or ad servers.
               </li>
             </ul>
           </section>

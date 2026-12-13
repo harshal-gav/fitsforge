@@ -12,7 +12,7 @@ import { Card } from '@/components/ui/Card';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Medical & Nutrition Disclaimer',
   description:
-    'Important health safety notice regarding FitsForge BMR/TDEE estimates, workout splits, meal plans, food allergens, and AI Coach outputs.',
+    'Important health safety notice regarding FitsForge BMR/TDEE estimates, workout splits, meal plans, and food allergen tags.',
   path: '/medical-disclaimer',
 });
 
@@ -47,9 +47,9 @@ export default function MedicalDisclaimerPage() {
             <h2 className="text-lg font-bold text-ink">1. General Educational Scope</h2>
             <p>
               All calculators (Mifflin-St Jeor BMR/TDEE, macro splits, protein ranges), exercise
-              guides, meal plans, weekly scorecards, and AI Coach responses on {BRAND_CONFIG.name}{' '}
-              are provided strictly for general fitness and nutritional education. Nothing on this
-              platform constitutes medical diagnosis, clinical dietetics, or physical therapy.
+              guides, meal plans, and weekly scorecards on {BRAND_CONFIG.name} are provided strictly
+              for general fitness and nutritional education. Nothing on this platform constitutes
+              medical diagnosis, clinical dietetics, or physical therapy.
             </p>
           </section>
 

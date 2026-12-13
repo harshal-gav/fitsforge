@@ -79,8 +79,9 @@ function CheckoutSuccessInner() {
               Welcome to {BRAND_CONFIG.name} Pro!
             </h1>
             <p className="mt-2 text-sm text-ink-muted">
-              Your subscription is active and synced in real time via Firestore. All Pro training,
-              meal planning, report, and AI coaching features are unlocked.
+              Your Pro membership ($9.99 USD/month) is active and synced in real time via Firestore.
+              Full macros, 7-day meal plans, adaptive training, trend forecasts, and weekly reports
+              are unlocked.
             </p>
             <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 p-4 text-left text-sm">
               <div className="flex items-center justify-between">

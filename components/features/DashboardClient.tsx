@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Bot,
+  BarChart3,
   CalendarDays,
   Droplets,
   Dumbbell,
@@ -144,10 +144,10 @@ export function DashboardClient() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-ink">
-                  Unlock Full Macros, 7-Day Meal Plans, Weekly Reports & AI Coach
+                  Unlock Full Macros, 7-Day Meal Plans, Adaptive Splits &amp; Weekly Reports
                 </h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Upgrade to Pro for $9.99/month. Cancel anytime on our Refund Policy page.
+                  Get Pro Membership for $9.99 USD/month. Cancel anytime on our Refund Policy page.
                 </p>
               </div>
             </div>
@@ -416,10 +416,10 @@ export function DashboardClient() {
             icon: Utensils,
           },
           {
-            href: '/assistant',
-            title: 'AI Fitness Coach',
-            desc: 'Context-aware Q&A',
-            icon: Bot,
+            href: '/reports',
+            title: 'Weekly Reports',
+            desc: 'Adherence & PDF scorecards',
+            icon: BarChart3,
           },
         ].map((item) => {
           const Icon = item.icon;

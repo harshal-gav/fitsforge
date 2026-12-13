@@ -18,6 +18,5 @@ export function createEmptyBundle(): UserFitnessBundle {
     waterLogs: [],
     mealPlan: null,
     progressEntries: [],
-    assistantHistory: [],
   };
 }

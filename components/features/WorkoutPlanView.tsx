@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { findAlternativeExercises, generateWorkoutPlan } from '@/lib/generators/workoutGenerator';
-import { canUse } from '@/lib/config/features';
+import { canUse, type GatedFeature } from '@/lib/config/features';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useToast } from '@/hooks/useToast';
 import { useUnits } from '@/hooks/useUnits';
@@ -41,7 +41,7 @@ export function WorkoutPlanView() {
     exercise: PlannedExercise;
     alternatives: Exercise[];
   } | null>(null);
-  const [showProUpgradeModal, setShowProUpgradeModal] = useState(false);
+  const [gatedFeatureModal, setGatedFeatureModal] = useState<GatedFeature | null>(null);
 
   if (!profile) return null;
 
@@ -53,7 +53,7 @@ export function WorkoutPlanView() {
 
   const handleAdaptiveRegen = async () => {
     if (!canUse(tier, 'adaptive_workout_regeneration')) {
-      setShowProUpgradeModal(true);
+      setGatedFeatureModal('adaptive_workout_regeneration');
       return;
     }
     const nextWeekNumber = (workoutPlan?.weekNumber ?? 1) + 1;
@@ -71,6 +71,10 @@ export function WorkoutPlanView() {
   };
 
   const openSwapModal = (dayId: string, exercise: PlannedExercise) => {
+    if (!canUse(tier, 'exercise_swaps')) {
+      setGatedFeatureModal('exercise_swaps');
+      return;
+    }
     const alts = findAlternativeExercises(
       exercise.exerciseSlug,
       exercise.primaryMuscle,
@@ -205,12 +209,15 @@ export function WorkoutPlanView() {
                         <button
                           type="button"
                           onClick={() => openSwapModal(day.id, ex)}
-                          title="Swap exercise"
+                          title="Swap exercise (Pro)"
                           aria-label={`Swap ${ex.name}`}
                           className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-ink-muted transition hover:bg-surface-muted hover:text-ink"
                         >
                           <ArrowLeftRight className="h-3.5 w-3.5" />
-                          Swap
+                          <span>Swap</span>
+                          {!canUse(tier, 'exercise_swaps') && (
+                            <Sparkles className="h-3 w-3 text-accent-500" />
+                          )}
                         </button>
                       </div>
                     ))}
@@ -292,13 +299,17 @@ export function WorkoutPlanView() {
         </div>
       </Modal>
 
-      {/* Pro Gate Modal for Weekly Adaptation */}
+      {/* Pro Gate Modal for Exercise Swaps & Weekly Adaptation */}
       <Modal
-        open={showProUpgradeModal}
-        onClose={() => setShowProUpgradeModal(false)}
-        title="Pro Feature: Adaptive Weekly Regeneration"
+        open={Boolean(gatedFeatureModal)}
+        onClose={() => setGatedFeatureModal(null)}
+        title={
+          gatedFeatureModal === 'exercise_swaps'
+            ? 'Pro Feature: Smart Exercise Swaps'
+            : 'Pro Feature: Adaptive Weekly Regeneration'
+        }
       >
-        <ProGate feature="adaptive_workout_regeneration">
+        <ProGate feature={gatedFeatureModal ?? 'adaptive_workout_regeneration'}>
           <div />
         </ProGate>
       </Modal>

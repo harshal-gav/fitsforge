@@ -7,6 +7,7 @@ import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld'
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { FitnessCalculatorClient } from '@/components/features/FitnessCalculatorClient';
+import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -85,6 +86,8 @@ export default function ProteinCalculatorPage() {
             </Card>
           ))}
         </div>
+
+        <ProPromoBanner />
       </main>
 
       <MarketingFooter />

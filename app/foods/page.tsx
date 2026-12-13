@@ -7,6 +7,7 @@ import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { PublicFoodDirectory } from '@/components/features/PublicFoodDirectory';
+import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 
 export const metadata: Metadata = buildPageMetadata({
   title: '327+ Indian, UK, EU & US Food Database',
@@ -43,6 +44,8 @@ export default function FoodsIndexPage() {
             .
           </p>
         </div>
+
+        <ProPromoBanner compact />
 
         <PublicFoodDirectory foods={foods} />
       </main>

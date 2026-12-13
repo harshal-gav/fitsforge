@@ -9,7 +9,6 @@ const DISALLOW_PRIVATE = [
   '/nutrition',
   '/progress',
   '/reports',
-  '/assistant',
   '/settings',
   '/checkout/',
 ];

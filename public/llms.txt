@@ -1,25 +1,27 @@
 # FitsForge
 
-> FitsForge is a personal fitness and nutrition web platform designed for users in the US, UK, Europe, and India, combining personalized workout splits, a 327+ international food database, allergy-safe meal plans, and local-first IndexedDB privacy.
+> FitsForge is a personal fitness and nutrition web platform designed for users in the US, UK, Europe, and India, combining structured workout splits, a 327+ international food database, 7-day allergy-safe meal plans, and local-first IndexedDB privacy.
 
 - Canonical Website: https://www.fitsforge.com
+- Sitemap: https://www.fitsforge.com/sitemap.xml
 - Contact: support@fitsforge.com
-- Pricing: Free ($0 forever), Pro ($9.99 USD/month)
+- Pricing: Free Starter ($0 forever, basic essentials) | Pro Membership ($9.99 USD/month, unlocks full macros, 7-day meal plans, exercise swaps, adaptive weekly progression, trend forecasts & weekly reports)
 - Disclaimer: FitsForge provides general fitness information and is not a substitute for professional medical advice.
 
 ## Key Public Tools & Pages
-- [Home](https://www.fitsforge.com): Product overview, features, and pricing summary.
-- [Pricing](https://www.fitsforge.com/pricing): Free vs Pro ($9.99/mo) comparison and billing FAQ.
+- [Home](https://www.fitsforge.com): Product overview, Free Starter vs Pro ($9.99 USD/mo) features, and FAQ.
+- [Pro Membership & Pricing](https://www.fitsforge.com/pricing): Full comparison between Free Starter ($0) and Pro Membership ($9.99 USD/month).
 - [Free Fitness Calculators](https://www.fitsforge.com/calculators): Interactive TDEE, BMR, Macro, and Protein intake calculators using the Mifflin-St Jeor equation.
 - [TDEE Calculator](https://www.fitsforge.com/calculators/tdee): Total Daily Energy Expenditure calculator (metric & imperial).
 - [BMR Calculator](https://www.fitsforge.com/calculators/bmr): Mifflin-St Jeor resting energy expenditure calculator.
 - [Macro Calculator](https://www.fitsforge.com/calculators/macro): Goal-based protein, carbs, fat, and fiber calculator.
 - [Protein Calculator](https://www.fitsforge.com/calculators/protein): Activity and goal-based protein recommendation tool.
 - [327+ Global Food Database](https://www.fitsforge.com/foods): Individual nutrition pages for Indian, UK, European, and US dishes.
-- [162+ Exercise Library](https://www.fitsforge.com/exercises): Step-by-step form guides, common mistakes, and equipment swaps.
+- [162+ Exercise Library](https://www.fitsforge.com/exercises): Step-by-step form guides, common mistakes, and movement alternatives.
 - [Fitness & Nutrition Guides](https://www.fitsforge.com/guides): Evidence-informed guides on Indian food macros, veg/vegan/halal/keto meal plans, workout splits, and privacy.
 - [About FitsForge](https://www.fitsforge.com/about): Mission, architecture, and regional focus.
 - [Authors & Editorial Review](https://www.fitsforge.com/authors): Team verification standards and nutrition data curation.
 - [Editorial & Data Methodology](https://www.fitsforge.com/editorial-policy): How formulas and nutrition values are sourced and reviewed.
 - [Medical & Fitness Disclaimer](https://www.fitsforge.com/medical-disclaimer): Health safety scope, allergies, and medical guidance notice.
+- [Refund & Cancellation Policy](https://www.fitsforge.com/refund-policy): Cancel Pro anytime with zero fees and keep access through period end.
 - [Contact](https://www.fitsforge.com/contact): Support and data correction channel.

@@ -61,6 +61,7 @@ export function NutritionDiary() {
   const [addModalSlot, setAddModalSlot] = useState<MealSlot | null>(null);
   const [modalTab, setModalTab] = useState<'search' | 'custom'>('search');
   const [quickAddSlot, setQuickAddSlot] = useState<MealSlot | null>(null);
+  const [proGateOpen, setProGateOpen] = useState(false);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -261,7 +262,13 @@ export function NutritionDiary() {
           <div className="inline-flex items-center rounded-xl border border-border bg-surface-card p-1">
             <button
               type="button"
-              onClick={() => setSelectedDate((d) => addDays(d, -1))}
+              onClick={() => {
+                if (!showFullMacros) {
+                  setProGateOpen(true);
+                  return;
+                }
+                setSelectedDate((d) => addDays(d, -1));
+              }}
               aria-label="Previous day"
               className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
             >
@@ -272,7 +279,13 @@ export function NutritionDiary() {
             </span>
             <button
               type="button"
-              onClick={() => setSelectedDate((d) => addDays(d, 1))}
+              onClick={() => {
+                if (!showFullMacros) {
+                  setProGateOpen(true);
+                  return;
+                }
+                setSelectedDate((d) => addDays(d, 1));
+              }}
               aria-label="Next day"
               className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
             >
@@ -442,8 +455,14 @@ export function NutritionDiary() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setQuickAddSlot(slot.id)}
-                    title="Quick add calories"
+                    onClick={() => {
+                      if (!showFullMacros) {
+                        setProGateOpen(true);
+                        return;
+                      }
+                      setQuickAddSlot(slot.id);
+                    }}
+                    title="Quick add calories (Pro)"
                   >
                     <Zap className="h-3.5 w-3.5" />
                     Quick
@@ -524,14 +543,21 @@ export function NutritionDiary() {
           </button>
           <button
             type="button"
-            onClick={() => setModalTab('custom')}
+            onClick={() => {
+              if (!showFullMacros) {
+                setAddModalSlot(null);
+                setProGateOpen(true);
+                return;
+              }
+              setModalTab('custom');
+            }}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold ${
               modalTab === 'custom'
                 ? 'bg-accent-600 text-white dark:bg-accent-500 dark:text-slate-950'
                 : 'bg-surface-muted text-ink-muted'
             }`}
           >
-            + Custom Food
+            + Custom Food {!showFullMacros && '(Pro)'}
           </button>
         </div>
 
@@ -731,6 +757,16 @@ export function NutritionDiary() {
             </Button>
           </div>
         </form>
+      </Modal>
+      {/* Pro Upgrade Modal for Diary History & Custom Foods */}
+      <Modal
+        open={proGateOpen}
+        onClose={() => setProGateOpen(false)}
+        title="Unlock Full Nutrition Tracking ($9.99/mo Pro)"
+      >
+        <ProGate feature="full_macros_and_micronutrients">
+          <div />
+        </ProGate>
       </Modal>
     </div>
   );

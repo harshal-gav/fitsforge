@@ -13,9 +13,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { PricingView } from '@/components/features/PricingView';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Pricing: Free ($0) vs Pro ($9.99/mo)',
+  title: 'Pro Membership ($9.99 USD/mo) vs Free',
   description:
-    'Compare FitsForge Free ($0 forever) and Pro ($9.99 USD/month). Unlock 7-day meal plans, adaptive splits, weekly reports & AI coach.',
+    'Start free with basic calorie & baseline split tracking, or get FitsForge Pro ($9.99 USD/month) for 7-day meal plans, full macros, swaps & reports.',
   path: '/pricing',
 });
 
