@@ -9,7 +9,7 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Editorial & Nutrition Data Methodology',
+  title: 'Editorial & Nutrition Methodology',
   description:
     'How FitsForge calculates BMR/TDEE, macro splits, protein ranges, and sources Indian, UK, European, and US food nutrition data.',
   path: '/editorial-policy',

@@ -17,6 +17,7 @@ import {
   isFirebaseClientConfigured,
 } from '@/lib/firebase/client';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { trackEvent } from '@/lib/analytics/ga';
 import { setClientSessionCookies } from '@/lib/utils/cookies';
 import { useAppStore } from '@/store/useAppStore';
 import { useToast } from '@/hooks/useToast';
@@ -102,12 +103,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           await updateProfile(cred.user, { displayName: displayName.trim() });
         }
         toast({ title: `Welcome to ${BRAND_CONFIG.name}!`, variant: 'success' });
+        void trackEvent('sign_up', { method: 'password' });
         await finishAuthRedirect(cred.user.uid);
         return;
       }
 
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
       toast({ title: 'Signed in successfully', variant: 'success' });
+      void trackEvent('login', { method: 'password' });
       await finishAuthRedirect(cred.user.uid);
     } catch (err) {
       setErrorMsg(mapFirebaseError(err));
@@ -127,6 +130,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     try {
       const cred = await signInWithPopup(auth, createGoogleAuthProvider());
       toast({ title: 'Signed in with Google', variant: 'success' });
+      void trackEvent(mode === 'signup' ? 'sign_up' : 'login', { method: 'google' });
       await finishAuthRedirect(cred.user.uid);
     } catch (err) {
       setErrorMsg(mapFirebaseError(err));

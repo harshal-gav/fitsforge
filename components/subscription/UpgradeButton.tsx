@@ -7,6 +7,7 @@ import { Button, type ButtonProps } from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { trackEvent } from '@/lib/analytics/ga';
 
 export interface UpgradeButtonProps extends Omit<ButtonProps, 'onClick'> {
   label?: string;
@@ -58,6 +59,11 @@ export function UpgradeButton({
         return;
       }
 
+      void trackEvent('begin_checkout', {
+        currency: 'USD',
+        value: BRAND_CONFIG.pricing.pro.priceUsd,
+        item_name: 'FitsForge Pro Monthly',
+      });
       window.location.href = data.checkoutUrl;
     } catch {
       toast({

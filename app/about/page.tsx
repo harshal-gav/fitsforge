@@ -9,7 +9,7 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'About FitsForge — Mission & Local-First Philosophy',
+  title: 'About Our Local-First Fitness Mission',
   description:
     'Learn why FitsForge builds culturally diverse calorie tracking and workout planning for the US, UK, Europe, and India with local-first privacy.',
   path: '/about',
@@ -52,11 +52,19 @@ export default function AboutPage() {
 
           <h2 className="pt-2 text-lg font-bold text-ink">Transparency &amp; Standards</h2>
           <p>
-            Read our{' '}
+            Meet our{' '}
+            <Link href="/authors" className="font-semibold text-accent-600 underline">
+              Editorial &amp; Review Team
+            </Link>
+            , read our{' '}
             <Link href="/editorial-policy" className="font-semibold text-accent-600 underline">
               Editorial &amp; Data Methodology
-            </Link>{' '}
-            to see the equations and public food composition datasets behind every calculation, or{' '}
+            </Link>
+            , review our{' '}
+            <Link href="/medical-disclaimer" className="font-semibold text-accent-600 underline">
+              Medical Disclaimer
+            </Link>
+            , or{' '}
             <Link href="/contact" className="font-semibold text-accent-600 underline">
               contact us
             </Link>{' '}

@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Dumbbell } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { getAllExercises, getExerciseBySlug } from '@/lib/generators/workoutGenerator';
-import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildPageMetadata, compactSeoTitle } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
@@ -34,7 +34,7 @@ export async function generateMetadata({
 
   const equipLabel = exercise.equipment.replace(/_/g, ' ');
   return buildPageMetadata({
-    title: `${exercise.name}: Form, Muscles & Alternatives`,
+    title: compactSeoTitle(exercise.name, ': Form & Muscles', 47),
     description: `How to do ${exercise.name} (${equipLabel}) for ${exercise.primaryMuscle}: step-by-step form cues, common mistakes, and ${exercise.defaultSets}x${exercise.defaultReps} rep guide.`,
     path: `/exercises/${exercise.slug}`,
   });
@@ -177,7 +177,11 @@ export default async function PublicExerciseDetailPage({
             <span>
               Last updated: December 13, 2026 ·{' '}
               <Link href="/editorial-policy" className="underline hover:text-ink">
-                Training &amp; Editorial Methodology
+                Training Methodology
+              </Link>{' '}
+              ·{' '}
+              <Link href="/medical-disclaimer" className="underline hover:text-ink">
+                Medical Disclaimer
               </Link>
             </span>
             <Link

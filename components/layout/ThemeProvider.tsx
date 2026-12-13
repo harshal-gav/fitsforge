@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { ConsentBanner } from '@/components/layout/ConsentBanner';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -27,7 +28,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const initial: ThemeMode = saved === 'dark' ? 'dark' : 'light';
     setThemeState(initial);
     document.documentElement.classList.toggle('dark', initial === 'dark');
-    void import('@/lib/firebase/client').then((m) => m.initFirebaseAnalytics());
+    void import('@/lib/analytics/ga').then((m) => m.syncAnalyticsConsentOnLoad());
   }, []);
 
   const setTheme = (mode: ThemeMode) => {
@@ -41,6 +42,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       {children}
+      <ConsentBanner />
     </ThemeContext.Provider>
   );
 }

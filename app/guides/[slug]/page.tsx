@@ -56,13 +56,14 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
     author: {
       '@type': 'Organization',
       name: `${BRAND_CONFIG.name} Editorial Team`,
-      url: `${BRAND_CONFIG.url}/about`,
+      url: `${BRAND_CONFIG.url}/authors`,
     },
     publisher: {
       '@type': 'Organization',
       name: BRAND_CONFIG.name,
       url: BRAND_CONFIG.url,
     },
+    citation: guide.citations.map((c) => c.url),
     mainEntityOfPage: `${BRAND_CONFIG.url}/guides/${guide.slug}`,
   };
 
@@ -104,12 +105,16 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
 
             <p className="mt-2 text-xs text-ink-muted">
               By{' '}
-              <Link href="/about" className="font-semibold text-ink underline">
+              <Link href="/authors" className="font-semibold text-ink underline">
                 {BRAND_CONFIG.name} Editorial Team
               </Link>{' '}
               ·{' '}
               <Link href="/editorial-policy" className="underline hover:text-ink">
                 Sources &amp; Nutrition Methodology
+              </Link>{' '}
+              ·{' '}
+              <Link href="/medical-disclaimer" className="underline hover:text-ink">
+                Medical Disclaimer
               </Link>
             </p>
 

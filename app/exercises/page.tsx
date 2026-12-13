@@ -9,7 +9,7 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { ExerciseLibrary } from '@/components/features/ExerciseLibrary';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: '162+ Exercise Library — Form Guides & Alternatives',
+  title: '162+ Exercise Form Library & Swaps',
   description:
     'Browse 162 strength, bodyweight, dumbbell, and barbell exercises with step-by-step instructions, mistakes to avoid, and swaps.',
   path: '/exercises',

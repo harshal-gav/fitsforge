@@ -1,7 +1,10 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { Dumbbell } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { openConsentPreferences } from '@/lib/analytics/ga';
 
 export function MarketingFooter() {
   return (
@@ -63,6 +66,11 @@ export function MarketingFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/authors" className="hover:text-ink">
+                  Editorial Team
+                </Link>
+              </li>
+              <li>
                 <Link href="/editorial-policy" className="hover:text-ink">
                   Data &amp; Methodology
                 </Link>
@@ -97,6 +105,20 @@ export function MarketingFooter() {
                 <Link href="/refund-policy" className="hover:text-ink">
                   Refund Policy
                 </Link>
+              </li>
+              <li>
+                <Link href="/medical-disclaimer" className="hover:text-ink">
+                  Medical Disclaimer
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openConsentPreferences}
+                  className="text-left hover:text-ink"
+                >
+                  Analytics Preferences
+                </button>
               </li>
             </ul>
           </div>

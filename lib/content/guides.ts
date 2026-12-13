@@ -36,7 +36,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'indian-food-calorie-tracker',
     title: 'Calorie Counter for Indian Food: Paneer, Dal, Dosa & Roti Guide',
-    metaTitle: 'Indian Food Calorie Tracker & Nutrition Guide (2026)',
+    metaTitle: 'Indian Food Calorie Tracker (2026)',
     metaDescription:
       'Track accurate calories and macros for Indian meals including paneer, dal tadka, masala dosa, idli, and roti with local-first privacy.',
     category: 'Nutrition',
@@ -123,14 +123,14 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'macros-for-paneer-dal-dosa-idli-roti',
     title: 'Macros for Paneer, Dal, Dosa, Idli & Roti (2026 Nutrition Breakdown)',
-    metaTitle: 'Macros for Paneer, Dal, Dosa, Idli & Roti | FitsForge',
+    metaTitle: 'Macros for Paneer, Dal, Dosa & Roti',
     metaDescription:
       'Complete calorie, protein, carb, fat, and fiber macro tables for paneer, dal tadka, masala dosa, idli, and chapati/roti.',
     category: 'Nutrition',
     readMinutes: 5,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'Per standard cooked serving, 100 g paneer delivers 265 kcal (18 g protein, 3 g carbs, 21 g fat), 200 g yellow dal tadka gives 195 kcal (11 g protein, 26 g carbs, 5 g fat), 2 idlis provide 155 kcal (5 g protein), 1 masala dosa has 345 kcal (8 g protein), and 1 whole wheat roti has 105 kcal (3.5 g protein).',
+      'Per standard cooked serving, 100 g paneer delivers 265 kcal (18 g protein, 3 g carbs, 21 g fat), 200 g yellow dal tadka gives 195 kcal (11 g protein), 2 steamed idlis supply 155 kcal (5 g protein), 1 masala dosa has 345 kcal, and 1 roti provides 105 kcal.',
     sections: [
       {
         heading: 'What Are the Exact Macros for Paneer, Dal, Dosa, Idli, and Roti?',
@@ -195,7 +195,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'high-protein-vegetarian-vegan-eggetarian-meal-plan',
     title: 'High-Protein Vegetarian, Vegan & Eggetarian Meal Plan Guide',
-    metaTitle: 'High-Protein Veg, Vegan & Eggetarian Meal Plan (2026)',
+    metaTitle: 'High-Protein Veg & Vegan Meal Plan',
     metaDescription:
       'Hit 110–150g protein daily without meat using paneer, soya chunks, tofu, Greek yogurt, skyr, lentils, and eggs.',
     category: 'Nutrition',
@@ -280,7 +280,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'halal-meal-plan-for-muscle-gain',
     title: 'Halal Meal Plan for Muscle Gain: Macros & Weekly Framework',
-    metaTitle: 'Halal Meal Plan for Muscle Gain (High Protein) | FitsForge',
+    metaTitle: 'Halal Meal Plan for Muscle Gain',
     metaDescription:
       'Build lean muscle on a halal diet with high-protein chicken, lamb, fish, eggs, and dairy meals across Indian, UK, EU, and US cuisines.',
     category: 'Nutrition',
@@ -344,7 +344,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'keto-indian-diet-plan',
     title: 'Keto Indian Diet Plan: Low-Carb Veg & Non-Veg Foods with Macros',
-    metaTitle: 'Keto Indian Diet Plan & Low-Carb Food List | FitsForge',
+    metaTitle: 'Keto Indian Diet Plan & Foods List',
     metaDescription:
       'Follow a low-carb ketogenic Indian diet using paneer, eggs, tandoori chicken, palak, and coconut fish curry while keeping net carbs under 40g.',
     category: 'Nutrition',
@@ -410,7 +410,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'upper-lower-vs-push-pull-legs',
     title: 'Upper/Lower vs Push Pull Legs: Which Split Builds More Muscle?',
-    metaTitle: 'Upper/Lower vs Push Pull Legs (PPL) Workout Split',
+    metaTitle: 'Upper/Lower vs Push Pull Legs Split',
     metaDescription:
       'Compare Upper/Lower (4 days/week) vs Push Pull Legs (5–6 days/week) on muscle hypertrophy, recovery, weekly volume, and schedule fit.',
     category: 'Workouts',
@@ -480,14 +480,14 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: '4-day-workout-split-guide',
     title: '4-Day Workout Split Guide: Upper/Lower Schedule & Progression',
-    metaTitle: '4-Day Workout Split (Upper/Lower Schedule & Sets)',
+    metaTitle: '4-Day Workout Split (Upper/Lower)',
     metaDescription:
       'A complete 4-day Upper/Lower workout split with sample exercises, rep ranges, rest times, and weekly progressive overload rules.',
     category: 'Workouts',
     readMinutes: 6,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'The most effective 4-day workout split is an Upper/Lower routine—training Upper Body on Monday and Thursday and Lower Body on Tuesday and Friday. Each muscle gets trained twice per week with 10–14 total sets, leaving 3 full recovery days.',
+      'The most effective 4-day workout split is an Upper/Lower routine, training Upper Body on Monday and Thursday and Lower Body on Tuesday and Friday. Every major muscle group gets trained twice weekly with 10–14 working sets while keeping three full days for recovery and progression.',
     sections: [
       {
         heading: 'What Is the Ideal Weekly Schedule for a 4-Day Split?',
@@ -563,14 +563,14 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'best-workout-split-for-beginners',
     title: 'Best Workout Split for Beginners (2, 3, or 4 Days a Week)',
-    metaTitle: 'Best Workout Split for Beginners (2–4 Days/Week)',
+    metaTitle: 'Best Beginner Workout Split (2–4 Days)',
     metaDescription:
       'Learn the best beginner workout splits for 2, 3, or 4 days per week with compound lifts, recovery tips, and realistic progression.',
     category: 'Workouts',
     readMinutes: 5,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'A 3-day Full Body workout split (Monday, Wednesday, Friday) is the best starting routine for most beginners. Practicing foundational squat, hinge, push, pull, and core movements three times a week accelerates skill mastery and strength gains without overwhelming recovery.',
+      'A 3-day Full Body workout split (Monday, Wednesday, and Friday) is the best starting routine for most beginners. Practicing foundational squat, hip hinge, push, pull, and core movements three times weekly builds lifting skill and measurable strength gains quickly without overwhelming recovery capacity.',
     sections: [
       {
         heading: 'Why Do Beginners Grow Fastest on Full Body Splits?',
@@ -635,7 +635,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'private-offline-fitness-tracker-no-data-selling',
     title: 'Private Fitness Tracker With No Data Selling: Local-First Storage',
-    metaTitle: 'Private Offline Fitness Tracker (No Data Selling) | FitsForge',
+    metaTitle: 'Private Fitness Tracker (Local-First)',
     metaDescription:
       'Why storing calorie logs, weight trends, and progress photos locally in IndexedDB keeps your health data private with JSON portability.',
     category: 'Privacy',
@@ -703,7 +703,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: 'myfitnesspal-alternative-india-uk',
     title: 'Best MyFitnessPal Alternative for India & the UK (2026)',
-    metaTitle: 'Best MyFitnessPal Alternative for India & UK (2026)',
+    metaTitle: 'MyFitnessPal Alternative (India & UK)',
     metaDescription:
       'Compare FitsForge vs generic calorie apps for India and UK users: regional foods, no banner ads, workout splits, and $9.99/mo Pro.',
     category: 'Comparisons',

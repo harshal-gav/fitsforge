@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Check, Crown, Minus } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { PRICING_FAQS } from '@/lib/content/pricing';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { formatReadableDate } from '@/lib/utils/date';
@@ -151,24 +152,7 @@ export function PricingView() {
       <div className="mt-16">
         <h2 className="text-center text-2xl font-bold text-ink">Pricing &amp; Billing FAQ</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {[
-            {
-              q: 'How do payments and taxes work globally?',
-              a: 'All plans are priced in USD ($9.99/month) and processed securely via Dodo Payments, supporting major international cards and regional payment methods.',
-            },
-            {
-              q: 'What happens if I cancel Pro?',
-              a: 'You retain full Pro access until the end of your current paid billing period. After that, your account gracefully reverts to Free without deleting any of your local logs.',
-            },
-            {
-              q: 'How fast does Pro unlock after checkout?',
-              a: 'Immediately after checkout, Dodo sends a signed webhook to update your Firestore subscription document, unlocking all Pro features in real time.',
-            },
-            {
-              q: 'Can I switch units or diet preferences later?',
-              a: 'Yes! Toggle metric/imperial (kg/lb, cm/ft-in) or edit dietary preferences and allergies anytime in Settings.',
-            },
-          ].map((faq) => (
+          {PRICING_FAQS.map((faq) => (
             <Card key={faq.q} padding="md">
               <h3 className="text-sm font-bold text-ink">{faq.q}</h3>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{faq.a}</p>

@@ -7,6 +7,14 @@ export interface BuildPageMetadataOptions {
   path: string;
   noindex?: boolean;
   type?: 'website' | 'article';
+  absoluteTitle?: boolean;
+}
+
+export function compactSeoTitle(base: string, suffix: string, maxUnbrandedChars = 47): string {
+  const full = `${base}${suffix}`;
+  if (full.length <= maxUnbrandedChars) return full;
+  if (base.length <= maxUnbrandedChars) return base;
+  return `${base.slice(0, maxUnbrandedChars - 1).trimEnd()}…`;
 }
 
 export function buildPageMetadata({
@@ -15,18 +23,21 @@ export function buildPageMetadata({
   path,
   noindex = false,
   type = 'website',
+  absoluteTitle = false,
 }: BuildPageMetadataOptions): Metadata {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const canonicalUrl = `${BRAND_CONFIG.url}${normalizedPath === '/' ? '' : normalizedPath}`;
+  const resolvedTitle = absoluteTitle ? { absolute: title } : title;
 
   return {
-    title,
+    title: resolvedTitle,
     description,
     alternates: noindex
       ? undefined
       : {
           canonical: canonicalUrl,
           languages: {
+            en: canonicalUrl,
             'en-US': canonicalUrl,
             'en-GB': canonicalUrl,
             'en-IN': canonicalUrl,

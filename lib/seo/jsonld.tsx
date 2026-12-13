@@ -20,6 +20,15 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
     email: BRAND_CONFIG.supportEmail,
     logo: `${BRAND_CONFIG.url}/opengraph-image`,
     description: BRAND_CONFIG.description,
+    publishingPrinciples: `${BRAND_CONFIG.url}/editorial-policy`,
+    areaServed: ['US', 'GB', 'EU', 'IN'],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: BRAND_CONFIG.supportEmail,
+      url: `${BRAND_CONFIG.url}/contact`,
+      availableLanguage: ['English'],
+    },
   };
 }
 

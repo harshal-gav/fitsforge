@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { trackEvent } from '@/lib/analytics/ga';
 import { computeBmr, computeCalorieTarget, computeTdee } from '@/lib/calculators/bmr';
 import { computeMacroTargets, computeWaterTargetMl } from '@/lib/calculators/macros';
 import { cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@/lib/calculators/units';
@@ -28,6 +29,18 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>('moderate');
   const [goal, setGoal] = useState<FitnessGoal>('build_muscle');
   const [dietPreference, setDietPreference] = useState<DietPreference>('omnivore');
+  const isInitialRender = useRef(true);
+
+  useEffect(() => {
+    if (isInitialRender.current) {
+      isInitialRender.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void trackEvent('calculator_used', { calculator_mode: mode });
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [mode, unitSystem, sex, age, heightCm, weightKg, activityLevel, goal, dietPreference]);
 
   const imperialHeight = useMemo(() => cmToFtIn(heightCm), [heightCm]);
 

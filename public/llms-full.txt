@@ -21,8 +21,9 @@ FitsForge is a frontend-heavy personal fitness and nutrition platform where core
 - **Free ($0)**: Onboarding & BMR/TDEE calculators, initial workout split + exercise swaps, daily calorie & water diary (327+ foods), 1 sample meal-plan day, 162+ exercise library, weight moving average & local progress photos, JSON backup export/import.
 - **Pro ($9.99/mo)**: Full macro & micronutrient progress bars, full 7-day meal plans + grocery list + unlimited swaps/regeneration, adaptive weekly workout progression, weekly printable/shareable reports, and AI Fitness Coach.
 
-## Evidence & Formulas Used
+## Evidence, Policy & Trust Pages
 - Resting energy expenditure: Mifflin-St Jeor equation (Mifflin et al., 1990, American Journal of Clinical Nutrition).
 - Protein recommendations: Informed by the International Society of Sports Nutrition (Jäger et al., 2017) and ICMR-NIN (2020) baselines.
 - Nutrition datasets: Cross-referenced against USDA FoodData Central, ICMR-NIN Indian Food Composition Tables (IFCT), and UK CoFID (McCance and Widdowson).
+- Trust & Compliance: See `/about`, `/authors`, `/editorial-policy`, `/medical-disclaimer`, `/privacy`, `/terms`, and `/refund-policy`.
 - Disclaimer: FitsForge provides general fitness information and is not a substitute for professional medical advice.

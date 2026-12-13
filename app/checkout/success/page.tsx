@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Crown, Loader2, RefreshCw } from 'lucide-react';
 import { AuthGuard } from '@/components/layout/AuthGuard';
@@ -9,10 +9,22 @@ import { Card } from '@/components/ui/Card';
 import { useSubscription } from '@/hooks/useSubscription';
 import { formatReadableDate } from '@/lib/utils/date';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { trackEvent } from '@/lib/analytics/ga';
 
 function CheckoutSuccessInner() {
   const { plan, status, renewsAt, loading } = useSubscription();
   const isUnlocked = plan === 'pro';
+
+  useEffect(() => {
+    if (!isUnlocked || typeof window === 'undefined') return;
+    if (window.sessionStorage.getItem('fitsforge_tracked_pro_purchase')) return;
+    window.sessionStorage.setItem('fitsforge_tracked_pro_purchase', '1');
+    void trackEvent('purchase', {
+      currency: 'USD',
+      value: BRAND_CONFIG.pricing.pro.priceUsd,
+      item_name: 'FitsForge Pro Monthly',
+    });
+  }, [isUnlocked]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4 py-12">

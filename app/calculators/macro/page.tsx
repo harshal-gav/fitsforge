@@ -10,7 +10,7 @@ import { FitnessCalculatorClient } from '@/components/features/FitnessCalculator
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Macro Calculator — Protein, Carbs, Fat & Keto Split',
+  title: 'Macro & Keto Split Calculator',
   description:
     'Calculate your daily protein, carbs, fat, and fiber grams for fat loss, muscle gain, or ketogenic diets in metric or imperial units.',
   path: '/calculators/macro',

@@ -10,7 +10,7 @@ import { FitnessCalculatorClient } from '@/components/features/FitnessCalculator
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'BMR Calculator — Mifflin-St Jeor Resting Calories',
+  title: 'BMR Calculator — Mifflin-St Jeor',
   description:
     'Calculate your Basal Metabolic Rate (BMR) using the validated Mifflin-St Jeor formula in kg/cm or lb/ft-in.',
   path: '/calculators/bmr',

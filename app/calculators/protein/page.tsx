@@ -10,7 +10,7 @@ import { FitnessCalculatorClient } from '@/components/features/FitnessCalculator
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Protein Intake Calculator — Grams Per Day (kg & lb)',
+  title: 'Daily Protein Intake Calculator',
   description:
     'Find your optimal daily protein intake in grams based on body weight, activity, and muscle-gain or fat-loss goals.',
   path: '/calculators/protein',

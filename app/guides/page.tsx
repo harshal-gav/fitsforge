@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Fitness, Indian Nutrition & Workout Split Guides',
+  title: 'Indian Nutrition & Workout Guides',
   description:
     'Evidence-based guides on Indian food calorie tracking, veg/vegan/halal/keto meal plans, workout splits, and private local-first tracking.',
   path: '/guides',

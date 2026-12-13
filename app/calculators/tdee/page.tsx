@@ -10,7 +10,7 @@ import { FitnessCalculatorClient } from '@/components/features/FitnessCalculator
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Free TDEE Calculator — Daily Calorie Target (kg & lb)',
+  title: 'Free TDEE Calculator (kg & lb)',
   description:
     'Calculate your Total Daily Energy Expenditure (TDEE) using the Mifflin-St Jeor equation for fat loss, muscle gain, or maintenance.',
   path: '/calculators/tdee',

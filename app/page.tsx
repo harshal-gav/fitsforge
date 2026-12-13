@@ -35,6 +35,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     'Build muscle or lose weight with personalized workout splits, 327+ Indian/UK/EU/US foods, 7-day meal plans & local-first privacy.',
   path: '/',
+  absoluteTitle: true,
 });
 
 const FEATURES = [
@@ -126,9 +127,10 @@ export default function LandingPage() {
                 <span className="text-accent-600 dark:text-accent-400">Fuel globally.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-                {BRAND_CONFIG.name} pairs smart workout splits, culturally diverse calorie &amp;
-                macro tracking, and private browser-first analytics—so you build muscle or lean out
-                without spreadsheet friction.
+                {BRAND_CONFIG.name} is a personal fitness and nutrition platform combining
+                rule-based workout splits, a 327+ Indian, UK, European, and US calorie database,
+                allergy-safe 7-day meal plans, and local-first IndexedDB storage—so you keep every
+                health log private in your browser.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">

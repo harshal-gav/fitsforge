@@ -9,7 +9,7 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { PublicFoodDirectory } from '@/components/features/PublicFoodDirectory';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: '327+ Food Calories & Macros Database (Indian, UK, EU, US)',
+  title: '327+ Indian, UK, EU & US Food Database',
   description:
     'Search calories, protein, carbs, fat, fiber, and micronutrients for 327+ Indian, UK, European, and US foods.',
   path: '/foods',

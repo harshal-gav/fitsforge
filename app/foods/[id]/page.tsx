@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { getAllFoods } from '@/lib/generators/mealPlanner';
-import { buildPageMetadata } from '@/lib/seo/metadata';
+import { buildPageMetadata, compactSeoTitle } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
@@ -34,7 +34,7 @@ export async function generateMetadata({
   }
 
   return buildPageMetadata({
-    title: `${food.name}: Calories, Protein & Macros`,
+    title: compactSeoTitle(food.name, ': Calories & Macros', 47),
     description: `${food.name} (${food.servingLabel}) has ${food.calories} kcal, ${food.proteinG}g protein, ${food.carbsG}g carbs, ${food.fatG}g fat & ${food.fiberG}g fiber.`,
     path: `/foods/${food.id}`,
   });

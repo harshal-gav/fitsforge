@@ -10,7 +10,7 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Contact FitsForge — Support & Data Corrections',
+  title: 'Contact Support & Data Corrections',
   description:
     'Get in touch with FitsForge support for billing questions, food database corrections, or account assistance.',
   path: '/contact',

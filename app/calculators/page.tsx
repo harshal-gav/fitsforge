@@ -9,7 +9,7 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Free TDEE, BMR, Macro & Protein Calculators',
+  title: 'Free TDEE, BMR, Macro & Protein Tools',
   description:
     'Evidence-based Mifflin-St Jeor TDEE, BMR, macro split, and daily protein calculators supporting kg/cm and lb/ft-in units.',
   path: '/calculators',
