@@ -73,7 +73,7 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ fontSize: '25px', color: '#334155', lineHeight: 1.4, fontWeight: 500 }}>
           7-day allergy-safe meal plans, adaptive workout splits, 327+ Indian/UK/EU/US foods,
-          progress forecasts &amp; printable reports—with local-first privacy.
+          progress forecasts &amp; printable reports—synced across your devices.
         </div>
       </div>
 

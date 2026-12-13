@@ -32,7 +32,7 @@ export function MealPlanView() {
   const setMealPlan = useAppStore((s) => s.setMealPlan);
   const swapPlannedMeal = useAppStore((s) => s.swapPlannedMeal);
   const toggleGroceryItem = useAppStore((s) => s.toggleGroceryItem);
-  const addFoodLog = useAppStore((s) => s.addFoodLog);
+  const addFoodLogs = useAppStore((s) => s.addFoodLogs);
   const { plan: tier } = useSubscription();
   const { toast } = useToast();
 
@@ -73,8 +73,9 @@ export function MealPlanView() {
 
   const handleOneTapLogMeal = async (meal: PlannedMeal) => {
     const todayKey = toDateKey();
-    for (const item of meal.items) {
-      await addFoodLog({
+    const nowIso = new Date().toISOString();
+    await addFoodLogs(
+      meal.items.map((item) => ({
         id: `mp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         date: todayKey,
         slot: meal.slot,
@@ -87,9 +88,9 @@ export function MealPlanView() {
         fatG: item.fatG,
         fiberG: item.fiberG,
         micronutrients: {},
-        loggedAt: new Date().toISOString(),
-      });
-    }
+        loggedAt: nowIso,
+      })),
+    );
     toast({
       title: `Logged ${meal.title}`,
       description: `${meal.calories} kcal added to today's ${meal.slot}`,

@@ -60,10 +60,7 @@ export function OnboardingWizard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const existingProfile = useAppStore((s) => s.bundle.profile);
-  const saveProfile = useAppStore((s) => s.saveProfile);
-  const setWorkoutPlan = useAppStore((s) => s.setWorkoutPlan);
-  const setMealPlan = useAppStore((s) => s.setMealPlan);
-  const addProgressEntry = useAppStore((s) => s.addProgressEntry);
+  const completeOnboarding = useAppStore((s) => s.completeOnboarding);
 
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
@@ -184,17 +181,19 @@ export function OnboardingWizard() {
         updatedAt: now,
       };
 
-      await saveProfile(profile);
       const workoutPlan = generateWorkoutPlan(profile);
-      await setWorkoutPlan(workoutPlan);
       const mealPlan = generateMealPlan(profile);
-      await setMealPlan(mealPlan);
-      await addProgressEntry({
-        id: `init-${toDateKey()}`,
-        date: toDateKey(),
-        weightKg: profile.weightKg,
-        notes: 'Initial onboarding baseline',
-        createdAt: now,
+      await completeOnboarding({
+        profile,
+        workoutPlan,
+        mealPlan,
+        initialProgress: {
+          id: `init-${toDateKey()}`,
+          date: toDateKey(),
+          weightKg: profile.weightKg,
+          notes: 'Initial onboarding baseline',
+          createdAt: now,
+        },
       });
 
       toast({
@@ -204,7 +203,7 @@ export function OnboardingWizard() {
       });
       router.replace('/dashboard');
     } catch {
-      setFormError('Failed to save profile locally. Please try again.');
+      setFormError('Failed to save profile to your cloud account. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -253,7 +252,8 @@ export function OnboardingWizard() {
               <div>
                 <h1 className="text-xl font-bold text-ink">Goals & Body Metrics</h1>
                 <p className="mt-1 text-sm text-ink-muted">
-                  We calculate your BMR, TDEE, and calorie targets directly in your browser.
+                  We calculate your BMR, TDEE, and calorie targets and sync them to your account
+                  across devices.
                 </p>
               </div>
 

@@ -1,6 +1,6 @@
 # FitsForge
 
-> FitsForge is a personal fitness and nutrition web platform designed for users in the US, UK, Europe, and India, combining structured workout splits, a 327+ international food database, 7-day allergy-safe meal plans, and local-first IndexedDB privacy.
+> FitsForge is a personal fitness and nutrition web platform designed for users in the US, UK, Europe, and India, combining structured workout splits, a 327+ international food database, 7-day allergy-safe meal plans, and private cross-device Cloud Firestore account sync.
 
 - Canonical Website: https://www.fitsforge.com
 - Sitemap: https://www.fitsforge.com/sitemap.xml

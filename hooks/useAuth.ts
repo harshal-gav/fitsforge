@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from 'firebase/auth';
 import { getFirebaseAuth, isFirebaseClientConfigured } from '@/lib/firebase/client';
 import { clearClientSessionCookies, setClientSessionCookies } from '@/lib/utils/cookies';
@@ -14,12 +14,16 @@ export interface UseAuthResult {
   getIdToken: () => Promise<string | null>;
 }
 
+const REFRESH_THROTTLE_MS = 15_000;
+
 export function useAuth(): UseAuthResult {
   const configured = isFirebaseClientConfigured();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(configured);
   const hydrateForUser = useAppStore((s) => s.hydrateForUser);
+  const refreshFromCloud = useAppStore((s) => s.refreshFromCloud);
   const resetState = useAppStore((s) => s.resetState);
+  const lastSyncRef = useRef<number>(0);
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -32,8 +36,11 @@ export function useAuth(): UseAuthResult {
       setUser(firebaseUser);
       if (firebaseUser) {
         await hydrateForUser(firebaseUser.uid);
-        const onboarded = Boolean(useAppStore.getState().bundle.profile?.onboarded);
-        setClientSessionCookies(true, onboarded);
+        lastSyncRef.current = Date.now();
+        const { bundle, syncError } = useAppStore.getState();
+        if (!syncError) {
+          setClientSessionCookies(true, Boolean(bundle.profile?.onboarded));
+        }
       } else {
         clearClientSessionCookies();
         resetState();
@@ -43,6 +50,25 @@ export function useAuth(): UseAuthResult {
 
     return () => unsubscribe();
   }, [hydrateForUser, resetState]);
+
+  useEffect(() => {
+    if (!user || typeof document === 'undefined') return;
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - lastSyncRef.current < REFRESH_THROTTLE_MS) return;
+      lastSyncRef.current = now;
+      void refreshFromCloud();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+    };
+  }, [user, refreshFromCloud]);
 
   const signOut = async () => {
     const auth = getFirebaseAuth();

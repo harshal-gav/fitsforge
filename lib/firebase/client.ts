@@ -7,7 +7,12 @@ import {
   initializeAuth,
   type Auth,
 } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  memoryLocalCache,
+  type Firestore,
+} from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -72,7 +77,14 @@ export function getFirebaseDb(): Firestore | null {
   const app = getFirebaseApp();
   if (!app) return null;
   if (!cachedDb) {
-    cachedDb = getFirestore(app);
+    try {
+      // Use in-memory cache so user fitness data stays strictly in Cloud Firestore (not local IndexedDB).
+      cachedDb = initializeFirestore(app, {
+        localCache: memoryLocalCache(),
+      });
+    } catch {
+      cachedDb = getFirestore(app);
+    }
   }
   return cachedDb;
 }

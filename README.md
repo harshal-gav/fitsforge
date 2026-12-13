@@ -10,7 +10,7 @@
 
 1. **Frontend-Heavy Product Engine**:
    - BMR/TDEE calculations (Mifflin-St Jeor), macro splits, adaptive workout split generation, 7-day meal planning, weight moving-average & goal projections, and weekly progress scorecards run entirely in the browser.
-   - All user fitness logs, custom foods, meal plans, and private progress photos persist locally in **IndexedDB** (with `localStorage` fallback) via `/lib/storage`, ready to swap for another adapter without UI changes. Includes full JSON export & import.
+   - All user profile metrics, fitness logs, custom foods, meal plans, and progress check-ins persist in **Cloud Firestore** under `users/{uid}` (with modular subcollections `fitness_data/*` and `progress_entries/*`) via `/lib/storage` so logging in on any device auto-populates all data automatically. Includes full JSON export & import.
 2. **Minimal Secret-Keeping Backend (`/app/api/*`)**:
    - `POST /api/checkout`: Verifies Firebase ID token via Firebase Admin SDK, creates a Dodo Payments hosted checkout session (`metadata.firebaseUid`), and returns `checkoutUrl`.
    - `POST /api/portal`: Verifies Firebase ID token, reads `dodoCustomerId` from Firestore, and returns a Dodo Customer Portal link.
@@ -57,8 +57,8 @@ npm run build
 5. **Cloud Firestore & Security Rules**:
    - Enable **Firestore Database** in Native mode.
    - Deploy `firestore.rules` (using Firebase CLI `firebase deploy --only firestore:rules` or pasting into the Rules editor):
-     - Users can read their own `users/{uid}/subscription/{docId}` document.
-     - Users can **never** write to subscription documents; only Firebase Admin SDK in `/api/webhooks/dodo` writes them.
+     - Authenticated users (`request.auth.uid == uid`) can read and write their own `users/{uid}`, `users/{uid}/fitness_data/{docId}`, and `users/{uid}/progress_entries/{entryId}` documents for cross-device sync.
+     - Users can read their own `users/{uid}/subscription/{docId}` document, and can **never** write to subscription documents; only Firebase Admin SDK in `/api/webhooks/dodo` (or `/api/checkout` sync) writes them.
 
 ---
 

@@ -83,8 +83,8 @@ const FEATURES = [
   {
     icon: ShieldCheck,
     pro: false,
-    title: 'Local-First Privacy & JSON Export',
-    desc: 'All fitness logs and progress photos stay in your browser IndexedDB with instant JSON backup export and import anytime.',
+    title: 'Cross-Device Cloud Sync & JSON Export',
+    desc: 'Profile, workout logs, food diaries, and body progress sync automatically to Cloud Firestore across devices, with JSON backup anytime.',
   },
 ];
 
@@ -99,7 +99,7 @@ const FAQS = [
   },
   {
     q: 'Where are my logs and progress photos stored?',
-    a: 'All workout logs, food diaries, weight check-ins, and progress photos stay locally in your browser via IndexedDB. Only your account authentication and Pro subscription status use Firebase.',
+    a: 'All profile metrics, workout logs, food diaries, meal plans, weight check-ins, and progress photos are stored privately under your Firebase user account in Cloud Firestore so logging in on another device auto-populates everything—never sold to advertisers.',
   },
   {
     q: `Can I cancel ${BRAND_CONFIG.name} Pro anytime?`,
@@ -136,8 +136,8 @@ export default function LandingPage() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
                 {BRAND_CONFIG.name} is a personal fitness and nutrition platform combining
                 rule-based workout splits, a 327+ Indian, UK, European, and US calorie database,
-                allergy-safe 7-day meal plans, and local-first IndexedDB storage—so you keep every
-                health log private in your browser.
+                allergy-safe 7-day meal plans, and automatic Cloud Firestore sync—so your entire
+                plan auto-populates across every device without ad tracking.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -245,7 +245,8 @@ export default function LandingPage() {
               Everything you need to train &amp; eat with clarity
             </h2>
             <p className="mt-3 text-base text-ink-muted">
-              Fast, offline-resilient browser calculators paired with seamless cloud Pro unlocks.
+              Fast browser calculators paired with automatic cross-device cloud sync and Pro
+              unlocks.
             </p>
           </div>
 

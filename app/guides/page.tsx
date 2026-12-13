@@ -14,7 +14,7 @@ import { Card } from '@/components/ui/Card';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Indian Nutrition & Workout Guides',
   description:
-    'Evidence-based guides on Indian food calorie tracking, veg/vegan/halal/keto meal plans, workout splits, and private local-first tracking.',
+    'Evidence-based guides on Indian food calorie tracking, veg/vegan/halal/keto meal plans, workout splits, and private account tracking.',
   path: '/guides',
 });
 

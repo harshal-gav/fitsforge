@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createEmptyBundle, getFitnessStorage } from '@/lib/storage';
 import { setClientSessionCookies } from '@/lib/utils/cookies';
+import { useToastStore } from '@/store/useToastStore';
 import type {
   BodyProgressEntry,
   FoodItem,
@@ -16,13 +17,24 @@ import type {
   WorkoutPlan,
 } from '@/types';
 
+interface CompleteOnboardingPayload {
+  profile: UserProfile;
+  workoutPlan: WorkoutPlan;
+  mealPlan: MealPlan;
+  initialProgress: BodyProgressEntry;
+}
+
 interface AppState {
   uid: string | null;
   hydrated: boolean;
   hydrating: boolean;
+  pendingWrites: number;
+  syncError: string | null;
   bundle: UserFitnessBundle;
-  hydrateForUser: (uid: string) => Promise<void>;
+  hydrateForUser: (uid: string, force?: boolean) => Promise<void>;
+  refreshFromCloud: () => Promise<void>;
   resetState: () => void;
+  completeOnboarding: (payload: CompleteOnboardingPayload) => Promise<void>;
   saveProfile: (profile: UserProfile) => Promise<void>;
   updateUnits: (unitSystem: UnitSystem) => Promise<void>;
   setWorkoutPlan: (plan: WorkoutPlan) => Promise<void>;
@@ -33,6 +45,7 @@ interface AppState {
   ) => Promise<void>;
   addWorkoutLog: (log: WorkoutLog) => Promise<void>;
   addFoodLog: (entry: FoodLogEntry) => Promise<void>;
+  addFoodLogs: (entries: FoodLogEntry[]) => Promise<void>;
   removeFoodLog: (entryId: string) => Promise<void>;
   addCustomFood: (food: FoodItem) => Promise<void>;
   addWaterMl: (dateKey: string, deltaMl: number) => Promise<void>;
@@ -45,31 +58,106 @@ interface AppState {
   clearAllUserData: () => Promise<void>;
 }
 
-async function persistBundle(uid: string | null, bundle: UserFitnessBundle): Promise<void> {
-  if (!uid) return;
-  await getFitnessStorage().saveBundle(uid, bundle);
+function formatFirestoreError(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code: unknown }).code)
+      : '';
+  if (code === 'permission-denied') {
+    return 'Firestore access denied. Please publish the latest firestore.rules in Firebase Console.';
+  }
+  if (code === 'unavailable') {
+    return 'Unable to reach Cloud Firestore. Check your connection and try again.';
+  }
+  if (error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
+  return 'Could not sync data with Cloud Firestore.';
+}
+
+async function runCloudMutation(
+  get: () => AppState,
+  set: (partial: Partial<AppState> | ((state: AppState) => Partial<AppState>)) => void,
+  nextBundle: UserFitnessBundle,
+  persistFn: (uid: string, updated: UserFitnessBundle) => Promise<void>,
+): Promise<void> {
+  const { uid, bundle: prevBundle } = get();
+  if (!uid) {
+    throw new Error('You must be signed in to save fitness data.');
+  }
+
+  set((s) => ({
+    bundle: nextBundle,
+    pendingWrites: s.pendingWrites + 1,
+    syncError: null,
+  }));
+  setClientSessionCookies(true, Boolean(nextBundle.profile?.onboarded));
+
+  try {
+    await persistFn(uid, nextBundle);
+  } catch (error) {
+    set({ bundle: prevBundle });
+    setClientSessionCookies(true, Boolean(prevBundle.profile?.onboarded));
+    const message = formatFirestoreError(error);
+    useToastStore.getState().pushToast({
+      title: 'Cloud sync failed',
+      description: message,
+      variant: 'error',
+    });
+    throw error;
+  } finally {
+    set((s) => ({ pendingWrites: Math.max(0, s.pendingWrites - 1) }));
+  }
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
   uid: null,
   hydrated: false,
   hydrating: false,
+  pendingWrites: 0,
+  syncError: null,
   bundle: createEmptyBundle(),
 
-  hydrateForUser: async (uid: string) => {
+  hydrateForUser: async (uid: string, force = false) => {
     const state = get();
-    if (state.uid === uid && state.hydrated) {
+    if (!force && state.uid === uid && state.hydrated && !state.syncError) {
       return;
     }
-    set({ hydrating: true, uid });
-    const bundle = await getFitnessStorage().getBundle(uid);
-    setClientSessionCookies(true, Boolean(bundle.profile?.onboarded));
-    set({
-      uid,
-      bundle,
-      hydrated: true,
-      hydrating: false,
-    });
+
+    set({ hydrating: true, uid, syncError: null });
+    try {
+      const bundle = await getFitnessStorage().getBundle(uid);
+      setClientSessionCookies(true, Boolean(bundle.profile?.onboarded));
+      set({
+        uid,
+        bundle,
+        hydrated: true,
+        hydrating: false,
+        syncError: null,
+      });
+    } catch (error) {
+      set({
+        uid,
+        hydrated: false,
+        hydrating: false,
+        syncError: formatFirestoreError(error),
+      });
+    }
+  },
+
+  refreshFromCloud: async () => {
+    const { uid, hydrated, hydrating, pendingWrites } = get();
+    if (!uid || !hydrated || hydrating || pendingWrites > 0) {
+      return;
+    }
+    try {
+      const bundle = await getFitnessStorage().getBundle(uid);
+      if (get().uid !== uid || get().pendingWrites > 0) return;
+      setClientSessionCookies(true, Boolean(bundle.profile?.onboarded));
+      set({ bundle, syncError: null });
+    } catch {
+      // Preserve in-memory state on background focus sync failures
+    }
   },
 
   resetState: () => {
@@ -77,20 +165,46 @@ export const useAppStore = create<AppState>((set, get) => ({
       uid: null,
       hydrated: false,
       hydrating: false,
+      pendingWrites: 0,
+      syncError: null,
       bundle: createEmptyBundle(),
     });
   },
 
+  completeOnboarding: async ({ profile, workoutPlan, mealPlan, initialProgress }) => {
+    const { bundle } = get();
+    const filtered = bundle.progressEntries.filter((p) => p.id !== initialProgress.id);
+    const nextEntries = [initialProgress, ...filtered].sort((a, b) => b.date.localeCompare(a.date));
+    const updated: UserFitnessBundle = {
+      ...bundle,
+      profile,
+      workoutPlan,
+      mealPlan,
+      progressEntries: nextEntries,
+    };
+
+    await runCloudMutation(get, set, updated, async (uid) => {
+      const storage = getFitnessStorage();
+      await Promise.all([
+        storage.saveWorkoutPlan(uid, workoutPlan),
+        storage.saveMealPlan(uid, mealPlan),
+        storage.upsertProgressEntry(uid, initialProgress),
+      ]);
+      // Mark profile onboarded last once initial plans are safely stored in Firestore
+      await storage.saveProfile(uid, profile);
+    });
+  },
+
   saveProfile: async (profile) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     const updated: UserFitnessBundle = { ...bundle, profile };
-    set({ bundle: updated });
-    setClientSessionCookies(Boolean(uid), Boolean(profile.onboarded));
-    await persistBundle(uid, updated);
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveProfile(uid, profile),
+    );
   },
 
   updateUnits: async (unitSystem) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     if (!bundle.profile) return;
     const updatedProfile: UserProfile = {
       ...bundle.profile,
@@ -98,19 +212,21 @@ export const useAppStore = create<AppState>((set, get) => ({
       updatedAt: new Date().toISOString(),
     };
     const updated: UserFitnessBundle = { ...bundle, profile: updatedProfile };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveProfile(uid, updatedProfile),
+    );
   },
 
   setWorkoutPlan: async (workoutPlan) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     const updated: UserFitnessBundle = { ...bundle, workoutPlan };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveWorkoutPlan(uid, workoutPlan),
+    );
   },
 
   swapPlannedExercise: async (dayId, plannedExerciseId, replacement) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     if (!bundle.workoutPlan) return;
     const updatedPlan: WorkoutPlan = {
       ...bundle.workoutPlan,
@@ -123,71 +239,100 @@ export const useAppStore = create<AppState>((set, get) => ({
       }),
     };
     const updated: UserFitnessBundle = { ...bundle, workoutPlan: updatedPlan };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveWorkoutPlan(uid, updatedPlan),
+    );
   },
 
   addWorkoutLog: async (log) => {
-    const { uid, bundle } = get();
-    const updated: UserFitnessBundle = {
-      ...bundle,
-      workoutLogs: [log, ...bundle.workoutLogs],
-    };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    const { bundle } = get();
+    const nextLogs = [log, ...bundle.workoutLogs];
+    const updated: UserFitnessBundle = { ...bundle, workoutLogs: nextLogs };
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveWorkoutLogs(uid, nextLogs),
+    );
   },
 
   addFoodLog: async (entry) => {
-    const { uid, bundle } = get();
-    const updated: UserFitnessBundle = {
-      ...bundle,
-      foodLogs: [entry, ...bundle.foodLogs],
-    };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    const { bundle } = get();
+    const nextFoodLogs = [entry, ...bundle.foodLogs];
+    const updated: UserFitnessBundle = { ...bundle, foodLogs: nextFoodLogs };
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveNutrition(uid, {
+        customFoods: updated.customFoods,
+        foodLogs: nextFoodLogs,
+        waterLogs: updated.waterLogs,
+      }),
+    );
+  },
+
+  addFoodLogs: async (entries) => {
+    if (entries.length === 0) return;
+    const { bundle } = get();
+    const nextFoodLogs = [...entries, ...bundle.foodLogs];
+    const updated: UserFitnessBundle = { ...bundle, foodLogs: nextFoodLogs };
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveNutrition(uid, {
+        customFoods: updated.customFoods,
+        foodLogs: nextFoodLogs,
+        waterLogs: updated.waterLogs,
+      }),
+    );
   },
 
   removeFoodLog: async (entryId) => {
-    const { uid, bundle } = get();
-    const updated: UserFitnessBundle = {
-      ...bundle,
-      foodLogs: bundle.foodLogs.filter((item) => item.id !== entryId),
-    };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    const { bundle } = get();
+    const nextFoodLogs = bundle.foodLogs.filter((item) => item.id !== entryId);
+    const updated: UserFitnessBundle = { ...bundle, foodLogs: nextFoodLogs };
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveNutrition(uid, {
+        customFoods: updated.customFoods,
+        foodLogs: nextFoodLogs,
+        waterLogs: updated.waterLogs,
+      }),
+    );
   },
 
   addCustomFood: async (food) => {
-    const { uid, bundle } = get();
-    const updated: UserFitnessBundle = {
-      ...bundle,
-      customFoods: [food, ...bundle.customFoods],
-    };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    const { bundle } = get();
+    const nextCustomFoods = [food, ...bundle.customFoods];
+    const updated: UserFitnessBundle = { ...bundle, customFoods: nextCustomFoods };
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveNutrition(uid, {
+        customFoods: nextCustomFoods,
+        foodLogs: updated.foodLogs,
+        waterLogs: updated.waterLogs,
+      }),
+    );
   },
 
   addWaterMl: async (dateKey, deltaMl) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     const existing = bundle.waterLogs.find((w) => w.date === dateKey);
     const nextMl = Math.max(0, (existing?.ml ?? 0) + deltaMl);
     const waterLogs = existing
       ? bundle.waterLogs.map((w) => (w.date === dateKey ? { ...w, ml: nextMl } : w))
       : [{ date: dateKey, ml: nextMl }, ...bundle.waterLogs];
     const updated: UserFitnessBundle = { ...bundle, waterLogs };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveNutrition(uid, {
+        customFoods: updated.customFoods,
+        foodLogs: updated.foodLogs,
+        waterLogs,
+      }),
+    );
   },
 
   setMealPlan: async (mealPlan) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     const updated: UserFitnessBundle = { ...bundle, mealPlan };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveMealPlan(uid, mealPlan),
+    );
   },
 
   swapPlannedMeal: async (dayIndex, slot, meal) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     if (!bundle.mealPlan) return;
     const updatedDays = bundle.mealPlan.days.map((day) => {
       if (day.dayIndex !== dayIndex) return day;
@@ -204,33 +349,30 @@ export const useAppStore = create<AppState>((set, get) => ({
       );
       return { ...day, meals: nextMeals, totals };
     });
-    const updated: UserFitnessBundle = {
-      ...bundle,
-      mealPlan: {
-        ...bundle.mealPlan,
-        days: updatedDays,
-      },
-    };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    const nextPlan: MealPlan = { ...bundle.mealPlan, days: updatedDays };
+    const updated: UserFitnessBundle = { ...bundle, mealPlan: nextPlan };
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveMealPlan(uid, nextPlan),
+    );
   },
 
   toggleGroceryItem: async (foodId) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     if (!bundle.mealPlan) return;
-    const updatedPlan: MealPlan = {
+    const nextPlan: MealPlan = {
       ...bundle.mealPlan,
       groceryList: bundle.mealPlan.groceryList.map((item) =>
         item.foodId === foodId ? { ...item, checked: !item.checked } : item,
       ),
     };
-    const updated: UserFitnessBundle = { ...bundle, mealPlan: updatedPlan };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    const updated: UserFitnessBundle = { ...bundle, mealPlan: nextPlan };
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().saveMealPlan(uid, nextPlan),
+    );
   },
 
   addProgressEntry: async (entry) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     const filtered = bundle.progressEntries.filter((p) => p.id !== entry.id);
     const nextEntries = [entry, ...filtered].sort((a, b) => b.date.localeCompare(a.date));
     const nextProfile = bundle.profile
@@ -245,34 +387,35 @@ export const useAppStore = create<AppState>((set, get) => ({
       profile: nextProfile,
       progressEntries: nextEntries,
     };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+
+    await runCloudMutation(get, set, updated, async (uid) => {
+      const storage = getFitnessStorage();
+      await storage.upsertProgressEntry(uid, entry);
+      if (nextProfile) {
+        await storage.saveProfile(uid, nextProfile);
+      }
+    });
   },
 
   removeProgressEntry: async (entryId) => {
-    const { uid, bundle } = get();
+    const { bundle } = get();
     const updated: UserFitnessBundle = {
       ...bundle,
       progressEntries: bundle.progressEntries.filter((e) => e.id !== entryId),
     };
-    set({ bundle: updated });
-    await persistBundle(uid, updated);
+    await runCloudMutation(get, set, updated, (uid) =>
+      getFitnessStorage().deleteProgressEntry(uid, entryId),
+    );
   },
 
   importBundle: async (imported) => {
-    const { uid } = get();
-    set({ bundle: imported });
-    setClientSessionCookies(Boolean(uid), Boolean(imported.profile?.onboarded));
-    await persistBundle(uid, imported);
+    await runCloudMutation(get, set, imported, (uid) =>
+      getFitnessStorage().saveBundle(uid, imported),
+    );
   },
 
   clearAllUserData: async () => {
-    const { uid } = get();
     const empty = createEmptyBundle();
-    set({ bundle: empty });
-    setClientSessionCookies(Boolean(uid), false);
-    if (uid) {
-      await getFitnessStorage().clearBundle(uid);
-    }
+    await runCloudMutation(get, set, empty, (uid) => getFitnessStorage().clearBundle(uid));
   },
 }));

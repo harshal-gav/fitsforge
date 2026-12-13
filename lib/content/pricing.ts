@@ -10,7 +10,7 @@ export const PRICING_FAQS: PricingFaqItem[] = [
   },
   {
     q: 'What happens if I cancel Pro?',
-    a: 'You can cancel anytime from our Refund & Cancellation Policy page and keep full Pro access until the end of your current paid billing period. After that, your account reverts to Free without deleting any local logs.',
+    a: 'You can cancel anytime from our Refund & Cancellation Policy page and keep full Pro access until the end of your current paid billing period. After that, your account reverts to Free without deleting your stored workout or nutrition logs.',
   },
   {
     q: 'How fast does Pro unlock after checkout?',

@@ -35,10 +35,10 @@ const COMPARISON_ROWS: Array<{
   },
   { feature: 'Unlimited meal swaps & regeneration', free: false, pro: true },
   { feature: 'Weight check-in tracking', free: 'Basic weight only', pro: true },
-  { feature: 'Moving-average chart, measurements & local photos', free: false, pro: true },
+  { feature: 'Moving-average chart, measurements & check-in photos', free: false, pro: true },
   { feature: '162+ exercise form guides', free: true, pro: true },
   { feature: 'Weekly printable PDF & shareable PNG reports', free: 'Blurred preview', pro: true },
-  { feature: 'Local IndexedDB storage & JSON backup export', free: true, pro: true },
+  { feature: 'Automatic cross-device cloud sync & JSON backup', free: true, pro: true },
 ];
 
 export function PricingView() {

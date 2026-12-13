@@ -24,13 +24,13 @@ const DynamicWeightTrendChart = dynamic(
   { ssr: false, loading: () => <Skeleton className="h-[260px] w-full" /> },
 );
 
-async function compressLocalPhoto(file: File): Promise<string> {
+async function compressProgressPhoto(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxDim = 900;
+        const maxDim = 720;
         const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
@@ -41,7 +41,11 @@ async function compressLocalPhoto(file: File): Promise<string> {
           return;
         }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
+        let compressed = canvas.toDataURL('image/jpeg', 0.72);
+        if (compressed.length > 850_000) {
+          compressed = canvas.toDataURL('image/jpeg', 0.55);
+        }
+        resolve(compressed);
       };
       img.onerror = () => reject(new Error('Invalid image'));
       img.src = String(reader.result);
@@ -91,11 +95,19 @@ export function ProgressTracker() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressLocalPhoto(file);
+      const compressed = await compressProgressPhoto(file);
+      if (compressed.length > 900_000) {
+        toast({
+          title: 'Photo file too large',
+          description: 'Please pick a smaller image so it fits cleanly in your cloud backup.',
+          variant: 'warning',
+        });
+        return;
+      }
       setPhotoDataUrl(compressed);
       toast({
-        title: 'Photo attached locally',
-        description: 'Saved in browser IndexedDB only — never uploaded.',
+        title: 'Photo attached',
+        description: 'Ready to sync privately to your FitsForge account.',
         variant: 'info',
       });
     } catch {
@@ -165,8 +177,8 @@ export function ProgressTracker() {
       <div>
         <h1 className="text-2xl font-extrabold text-ink">Weight & Body Progress</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Track weight moving averages, goal-weight projections, measurements, and private local
-          check-in photos.
+          Track weight moving averages, goal-weight projections, measurements, and private cloud
+          check-in photos across all devices.
         </p>
       </div>
 
@@ -237,7 +249,9 @@ export function ProgressTracker() {
 
             <div className="flex items-start gap-2 rounded-xl bg-surface-muted/70 p-3 text-xs text-ink-muted">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />
-              <span>Progress photos and measurements stay strictly in your browser storage.</span>
+              <span>
+                Progress photos and measurements sync privately to your FitsForge account.
+              </span>
             </div>
           </Card>
         </div>
@@ -316,12 +330,12 @@ export function ProgressTracker() {
                 />
                 <div>
                   <label className="block text-sm font-medium text-ink">
-                    Local Progress Photo (optional, never uploaded)
+                    Progress Photo (optional, private to your account)
                   </label>
                   <label className="mt-1.5 flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-surface-muted/40 px-3 text-xs font-medium text-ink-muted hover:border-accent-500">
                     <Camera className="h-4 w-4 text-accent-500" />
                     <span>
-                      {photoDataUrl ? 'Photo ready (click to replace)' : 'Attach local photo'}
+                      {photoDataUrl ? 'Photo ready (click to replace)' : 'Attach progress photo'}
                     </span>
                     <input
                       type="file"
@@ -368,7 +382,7 @@ export function ProgressTracker() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={entry.photoDataUrl}
-                      alt={`Local check-in ${entry.date}`}
+                      alt={`Check-in ${entry.date}`}
                       className="h-12 w-12 rounded-xl border border-border object-cover"
                     />
                   )}

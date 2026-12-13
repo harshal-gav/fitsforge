@@ -9,9 +9,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Privacy Policy — 100% Local Storage',
+  title: 'Privacy Policy — Account Cloud Sync',
   description:
-    'Read how FitsForge keeps every fitness log, food diary, measurement, and progress photo strictly local in browser IndexedDB without data selling.',
+    'Read how FitsForge stores fitness logs, meal plans, and check-in photos privately per account in Cloud Firestore without ad-network selling.',
   path: '/privacy',
 });
 
@@ -33,19 +33,23 @@ export default function PrivacyPage() {
 
         <Card padding="lg" className="space-y-5 text-sm leading-relaxed text-ink-muted">
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink">1. Local-First Health Data Storage</h2>
+            <h2 className="text-lg font-bold text-ink">
+              1. Private Account-Synced Health Data Storage
+            </h2>
             <p>
-              {BRAND_CONFIG.legalEntity} (&ldquo;{BRAND_CONFIG.name}&rdquo;) runs core workout,
-              calorie, meal-plan, and body-tracking logic directly inside your web browser. Your
-              profile metrics, food diary, workout logs, body measurements, and progress photos are
-              stored locally in browser IndexedDB / localStorage and are never uploaded to
-              advertising brokers or sold to third parties.
+              {BRAND_CONFIG.legalEntity} (&ldquo;{BRAND_CONFIG.name}&rdquo;) computes workout
+              splits, BMR/TDEE calories, and meal plans inside your browser and stores your profile
+              metrics, food diary, workout logs, body measurements, and progress photos privately
+              under your Firebase user account in Google Cloud Firestore (
+              <code className="font-mono text-xs">users/&#123;uid&#125;</code> and its private
+              subcollections) so your data auto-populates whenever you sign in on another device.
+              Health logs are never sold to data brokers or shared with advertising networks.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-ink">
-              2. Account &amp; Subscription Billing Only
+              2. Authentication, Security Rules &amp; Billing
             </h2>
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
@@ -53,13 +57,19 @@ export default function PrivacyPage() {
                 email and unique user identifier (UID).
               </li>
               <li>
-                <strong>Subscriptions:</strong> Cloud Firestore stores only your subscription status
-                at <code className="font-mono text-xs">users/&#123;uid&#125;/subscription</code>.
-                Card details are processed directly by Dodo Payments and never touch our servers.
+                <strong>Strict Per-User Access:</strong> Firestore security rules restrict profile,
+                fitness, nutrition, and progress records so only your signed-in UID can read or
+                write them.
               </li>
               <li>
-                <strong>Zero Health Data Uploads:</strong> Workout sets, food entries, body
-                measurements, and progress photos are never uploaded to external AI or ad servers.
+                <strong>Subscriptions:</strong> Your billing tier is stored at{' '}
+                <code className="font-mono text-xs">users/&#123;uid&#125;/subscription</code>{' '}
+                (written solely by verified server webhooks). Card details are processed directly by
+                Dodo Payments and never touch our servers.
+              </li>
+              <li>
+                <strong>Zero Third-Party AI or Ad Sharing:</strong> Workout sets, food entries, body
+                measurements, and progress photos are never sent to external LLMs or ad servers.
               </li>
             </ul>
           </section>
@@ -87,8 +97,9 @@ export default function PrivacyPage() {
             </h2>
             <p>
               Regardless of whether you use {BRAND_CONFIG.name} under GDPR / UK GDPR, CCPA/CPRA, or
-              India&apos;s DPDP framework, you can export a portable JSON copy of all local data,
-              wipe browser logs, or permanently delete your account anytime inside{' '}
+              India&apos;s DPDP framework, you can export a portable JSON copy of all cloud data,
+              clear your stored logs, or permanently delete your Firebase account and Firestore data
+              anytime inside{' '}
               <Link href="/settings" className="font-semibold text-accent-600 underline">
                 Settings
               </Link>

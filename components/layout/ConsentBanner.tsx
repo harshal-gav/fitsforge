@@ -63,8 +63,8 @@ export function ConsentBanner() {
       </div>
 
       <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-        Your fitness logs stay locally in your browser. Allow optional privacy-first analytics (no
-        ads) to help us improve calculators and regional food accuracy?{' '}
+        Your fitness logs stay private under your account (never sold to ad networks). Allow
+        optional privacy-first analytics (no ads) to help us improve calculators and food accuracy?{' '}
         <Link href="/privacy" className="font-semibold text-accent-600 underline">
           Privacy Policy
         </Link>

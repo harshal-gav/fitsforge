@@ -99,7 +99,7 @@ export const progressEntryInputSchema = z.object({
       thighsCm: z.number().min(25).max(120).optional(),
     })
     .optional(),
-  photoDataUrl: z.string().max(2_500_000).optional(),
+  photoDataUrl: z.string().max(900_000).optional(),
   notes: z.string().max(400).optional(),
 });
 

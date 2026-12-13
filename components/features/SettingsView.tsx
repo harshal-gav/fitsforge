@@ -153,13 +153,28 @@ export function SettingsView() {
   const handleClearData = async () => {
     await clearAllUserData();
     setConfirmClearModal(false);
-    toast({ title: 'Local fitness data cleared', variant: 'info' });
+    toast({ title: 'Account fitness data cleared', variant: 'info' });
     router.replace('/onboarding');
   };
 
   const handleDeleteAccount = async () => {
     setDeletingAccount(true);
     try {
+      const lastSignInMs = user.metadata.lastSignInTime
+        ? new Date(user.metadata.lastSignInTime).getTime()
+        : 0;
+      if (!lastSignInMs || Date.now() - lastSignInMs > 4.5 * 60 * 1000) {
+        toast({
+          title: 'Please sign in again first',
+          description:
+            'For security, Firebase requires a fresh login before permanently deleting your account.',
+          variant: 'warning',
+        });
+        await signOut();
+        router.replace('/login');
+        return;
+      }
+
       await clearAllUserData();
       await deleteUser(user);
       clearClientSessionCookies();
@@ -220,7 +235,7 @@ export function SettingsView() {
       <div>
         <h1 className="text-2xl font-extrabold text-ink">Settings</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Manage your profile, regional units, appearance, subscription, and local data backup.
+          Manage your profile, regional units, appearance, subscription, and cloud data backup.
         </p>
       </div>
 
@@ -398,8 +413,8 @@ export function SettingsView() {
       <Card>
         <h2 className="text-base font-bold text-ink">Data Export, Import & Privacy</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Your workouts, food logs, meal plans, and body progress live locally in IndexedDB. Export
-          anytime for backup or device transfer.
+          Your workouts, food logs, meal plans, and body progress sync automatically to Cloud
+          Firestore across every device. Export anytime for a personal JSON backup.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-3">
@@ -424,14 +439,14 @@ export function SettingsView() {
           <div>
             <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">Danger Zone</p>
             <p className="text-xs text-ink-muted">
-              Permanently wipe local logs or delete your Firebase account.
+              Permanently reset your stored fitness logs or delete your Firebase account.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => setConfirmClearModal(true)}>
               <Trash2 className="h-4 w-4" />
-              Clear Local Data
+              Clear Fitness Data
             </Button>
             <Button variant="danger" size="sm" onClick={() => setConfirmDeleteModal(true)}>
               Delete Account
@@ -444,15 +459,15 @@ export function SettingsView() {
       <Modal
         open={confirmClearModal}
         onClose={() => setConfirmClearModal(false)}
-        title="Clear all local fitness data?"
-        description="This removes your local workouts, food logs, meal plans, and measurements from this browser. Export a JSON backup first if needed."
+        title="Clear all cloud fitness data?"
+        description="This deletes your stored workouts, food logs, meal plans, and measurements from your Firestore account across all devices. Export a JSON backup first if needed."
       >
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => setConfirmClearModal(false)}>
             Cancel
           </Button>
           <Button variant="danger" onClick={handleClearData}>
-            Yes, Clear Local Data
+            Yes, Clear Fitness Data
           </Button>
         </div>
       </Modal>
@@ -462,7 +477,7 @@ export function SettingsView() {
         open={confirmDeleteModal}
         onClose={() => setConfirmDeleteModal(false)}
         title={`Delete your ${BRAND_CONFIG.name} account?`}
-        description="This deletes your Firebase login and wipes local data in this browser. Any active Pro subscription should be cancelled in the billing portal first."
+        description="This deletes your Firebase login and wipes all stored fitness data from Cloud Firestore. Any active Pro subscription should be cancelled from the refund policy page first."
       >
         <div className="mb-4 flex items-start gap-2 rounded-xl bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

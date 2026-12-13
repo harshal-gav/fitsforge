@@ -1,19 +1,19 @@
 import type { StorageAdapter } from './adapter';
-import { IndexedDBAdapter } from './indexeddb';
+import { FirestoreStorageAdapter } from './firestore';
 
 let singletonAdapter: StorageAdapter | null = null;
 
 /**
- * Storage abstraction entrypoint.
- * Currently backed by IndexedDB (with localStorage fallback).
- * Can later be swapped to a Firestore adapter with zero UI changes.
+ * Storage abstraction entrypoint backed by Cloud Firestore so all user
+ * fitness, nutrition, and progress data syncs across devices automatically.
  */
 export function getFitnessStorage(): StorageAdapter {
   if (!singletonAdapter) {
-    singletonAdapter = new IndexedDBAdapter();
+    singletonAdapter = new FirestoreStorageAdapter();
   }
   return singletonAdapter;
 }
 
-export { createEmptyBundle, type StorageAdapter } from './adapter';
+export { createEmptyBundle, type NutritionSlice, type StorageAdapter } from './adapter';
 export { exportBundleToJson, importBundleFromJson } from './exportImport';
+export { purgeLegacyLocalFitnessData, stripUndefinedDeep } from './firestore';

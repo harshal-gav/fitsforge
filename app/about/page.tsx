@@ -9,9 +9,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'About Our Local-First Fitness Mission',
+  title: 'About Cross-Device Fitness Mission',
   description:
-    'Learn why FitsForge builds culturally diverse calorie tracking and workout planning for the US, UK, Europe, and India with local-first privacy.',
+    'Learn why FitsForge builds calorie tracking and workout splits for the US, UK, Europe, and India with private cross-device Firestore sync.',
   path: '/about',
 });
 
@@ -40,14 +40,15 @@ export default function AboutPage() {
             monetize user health logs through intrusive ad networks. {BRAND_CONFIG.name} combines
             327+ curated regional foods (Indian, UK, European, and US dishes), 162 exercise form
             guides, rule-based training splits, and 7-day allergy-safe meal plans inside an ad-free,
-            local-first browser architecture.
+            cloud-synced web architecture.
           </p>
 
-          <h2 className="pt-2 text-lg font-bold text-ink">How Local-First Privacy Works</h2>
+          <h2 className="pt-2 text-lg font-bold text-ink">How Private Cross-Device Sync Works</h2>
           <p>
             Your workouts, daily food logs, measurements, and optional progress photos are stored
-            strictly inside your browser using IndexedDB—never sold or uploaded to ad servers. You
-            can export a full JSON backup anytime from Settings.
+            privately under your authenticated account in Google Cloud Firestore—so logging in on
+            another phone or laptop auto-populates your entire plan while remaining never sold or
+            shared with ad servers. You can export a full JSON backup anytime from Settings.
           </p>
 
           <h2 className="pt-2 text-lg font-bold text-ink">Transparency &amp; Standards</h2>

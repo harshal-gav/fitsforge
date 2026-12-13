@@ -68,8 +68,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const configured = isFirebaseClientConfigured();
 
   const finishAuthRedirect = async (uid: string) => {
-    await hydrateForUser(uid);
-    const onboarded = Boolean(useAppStore.getState().bundle.profile?.onboarded);
+    await hydrateForUser(uid, true);
+    const { bundle, syncError } = useAppStore.getState();
+    if (syncError) {
+      throw new Error(syncError);
+    }
+    const onboarded = Boolean(bundle.profile?.onboarded);
     setClientSessionCookies(true, onboarded);
     if (nextParam && nextParam.startsWith('/')) {
       const bypassOnboarding =

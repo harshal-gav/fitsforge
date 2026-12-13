@@ -38,7 +38,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     title: 'Calorie Counter for Indian Food: Paneer, Dal, Dosa & Roti Guide',
     metaTitle: 'Indian Food Calorie Tracker (2026)',
     metaDescription:
-      'Track accurate calories and macros for Indian meals including paneer, dal tadka, masala dosa, idli, and roti with local-first privacy.',
+      'Track accurate calories and macros for Indian meals including paneer, dal tadka, masala dosa, idli, and roti with cross-device cloud sync.',
     category: 'Nutrition',
     readMinutes: 6,
     lastUpdated: '2026-12-13',
@@ -634,15 +634,15 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: 'private-offline-fitness-tracker-no-data-selling',
-    title: 'Private Fitness Tracker With No Data Selling: Local-First Storage',
-    metaTitle: 'Private Fitness Tracker (Local-First)',
+    title: 'Private Fitness Tracker With No Data Selling: Zero Ad Tracking',
+    metaTitle: 'Private Fitness Tracker (Zero Ad Tracking)',
     metaDescription:
-      'Why storing calorie logs, weight trends, and progress photos locally in IndexedDB keeps your health data private with JSON portability.',
+      'Why storing calorie logs, weight trends, and progress photos privately per UID in Cloud Firestore keeps your health data safe with zero ad selling.',
     category: 'Privacy',
     readMinutes: 4,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'Most free calorie apps monetize user food logs, body weights, and behavioral profiles through ad networks or data brokers. A local-first fitness tracker stores workouts, nutrition diaries, measurements, and progress photos strictly inside your browser IndexedDB with instant JSON export—never uploading health logs to advertising servers.',
+      'Most free calorie apps monetize user food logs, body weights, and behavioral profiles through ad networks or data brokers. FitsForge keeps workouts, nutrition diaries, measurements, and progress photos strictly scoped to your authenticated UID inside Google Cloud Firestore with cross-device auto-sync, JSON export, and zero ad-network sharing.',
     sections: [
       {
         heading: 'What Data Do Traditional Fitness Apps Collect?',
@@ -651,26 +651,34 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         ],
         bullets: [
           'Third-party ad SDKs and cross-app behavioral profiling',
-          'Cloud photo uploads of body progress images',
+          'Commercial resale of anonymized diet and weight trends',
           'Vendor lock-in with paywalled data exports',
         ],
       },
       {
         heading: 'How Does FitsForge Protect Your Fitness and Nutrition Logs?',
         paragraphs: [
-          'FitsForge runs all product math—BMR/TDEE, workout splits, meal planning, moving averages, and weekly reports—directly in your browser.',
+          'FitsForge computes all product math—BMR/TDEE, workout splits, meal planning, moving averages, and weekly reports—client-side in TypeScript and stores your records privately per Firebase UID in Cloud Firestore so logging in on another device auto-populates everything.',
         ],
         table: {
           caption: 'Where each piece of FitsForge data lives',
-          headers: ['Data Type', 'Storage Location', 'Uploaded to Server?'],
+          headers: ['Data Type', 'Storage Location', 'Sold or Shared With Ads?'],
           rows: [
-            ['Workouts, sets, reps & volume', 'Browser IndexedDB', 'No'],
-            ['Food diary, custom foods & water', 'Browser IndexedDB', 'No'],
-            ['Weight check-ins & progress photos', 'Browser IndexedDB', 'Never'],
+            ['Profile, goals & calorie targets', 'Cloud Firestore (users/{uid})', 'Never'],
+            [
+              'Workouts, food diary & meal plans',
+              'Cloud Firestore (users/{uid}/fitness_data/*)',
+              'Never',
+            ],
+            [
+              'Weight check-ins & progress photos',
+              'Cloud Firestore (users/{uid}/progress_entries/*)',
+              'Never',
+            ],
             ['Account login UID & email', 'Firebase Auth', 'Auth only'],
             [
               'Pro billing state',
-              'Firestore (users/{uid}/subscription)',
+              'Cloud Firestore (users/{uid}/subscription/current)',
               'Subscription status only',
             ],
           ],
@@ -679,19 +687,23 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     ],
     faqs: [
       {
-        q: 'Can I back up or transfer my local FitsForge data to another device?',
-        a: 'Yes. Open Settings → Export Data (JSON) to download a portable backup file, and import it anytime on another browser or device.',
+        q: 'Does my FitsForge data auto-populate when I log in on another device?',
+        a: 'Yes. Because your profile, workout plan, food diary, meal plan, and body check-ins are stored privately in Cloud Firestore under your account UID, signing in on a new phone, tablet, or computer restores everything immediately.',
       },
       {
-        q: 'Are workout plans, meal plans, and weekly reports also computed offline without external AI?',
-        a: 'Yes. All workout splits, calorie targets, 7-day meal plans, moving averages, and weekly reports run using deterministic algorithms inside your browser—nothing personal is ever sent to third-party ad networks or external LLMs.',
+        q: 'Can I still export a full portable copy of my data?',
+        a: 'Yes. Open Settings → Export Data (JSON) anytime to download a complete portable backup file, or wipe/delete your account and Firestore records with one click.',
+      },
+      {
+        q: 'Are workout plans, meal plans, and weekly reports shared with external LLMs?',
+        a: 'No. All workout splits, calorie targets, 7-day meal plans, moving averages, and weekly reports run using deterministic algorithms inside your browser—nothing personal is ever sent to external LLMs or ad networks.',
       },
     ],
     citations: [
       {
-        label: 'MDN Web Docs: IndexedDB Browser Storage Specification',
-        source: 'Mozilla Developer Network',
-        url: 'https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API',
+        label: 'Google Cloud Firestore Security Rules Overview',
+        source: 'Firebase Documentation',
+        url: 'https://firebase.google.com/docs/firestore/security/get-started',
       },
     ],
     relatedLinks: [
@@ -710,7 +722,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     readMinutes: 5,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'For users in India, the UK, and Europe, the biggest pain point in legacy calorie trackers is cluttered crowdsourced US food databases, banner ads, and high annual paywalls. FitsForge combines 327+ verified regional foods (Indian, UK, European, US), built-in workout splits, and local-first privacy—Free forever or $9.99/mo Pro.',
+      'For users in India, the UK, and Europe, the biggest pain point in legacy calorie trackers is cluttered crowdsourced US food databases, banner ads, and high annual paywalls. FitsForge combines 327+ verified regional foods (Indian, UK, European, US), built-in workout splits, and private cross-device cloud sync—Free forever or $9.99/mo Pro.',
     sections: [
       {
         heading: 'Why Look for a MyFitnessPal Alternative in India or the UK?',
