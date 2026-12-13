@@ -18,12 +18,18 @@ const DEFAULT_SUBSCRIPTION: SubscriptionState = {
   updatedAt: null,
 };
 
+function hasValidPeriod(renewsAt: string | null): boolean {
+  if (!renewsAt) return true;
+  const endTime = new Date(renewsAt).getTime();
+  return !Number.isNaN(endTime) && endTime > Date.now();
+}
+
 function resolvePlanFromDoc(data: Partial<SubscriptionState>): PlanTier {
   const status = data.status ?? 'free';
   const renewsAt = data.renewsAt ?? null;
 
   if (status === 'active' || status === 'renewed') {
-    return 'pro';
+    return hasValidPeriod(renewsAt) ? 'pro' : 'free';
   }
   // Cancelled subscriptions keep Pro access until the end of the paid billing period
   if (status === 'cancelled' && renewsAt) {
@@ -32,10 +38,14 @@ function resolvePlanFromDoc(data: Partial<SubscriptionState>): PlanTier {
       return 'pro';
     }
   }
-  if (data.plan === 'pro' && status !== 'expired' && status !== 'failed' && status !== 'on_hold') {
-    if (!renewsAt || new Date(renewsAt).getTime() > Date.now()) {
-      return 'pro';
-    }
+  if (
+    data.plan === 'pro' &&
+    status !== 'expired' &&
+    status !== 'failed' &&
+    status !== 'on_hold' &&
+    status !== 'past_due'
+  ) {
+    return hasValidPeriod(renewsAt) ? 'pro' : 'free';
   }
   return 'free';
 }
@@ -46,6 +56,7 @@ export interface UseSubscriptionResult {
   renewsAt: string | null;
   cancelAtPeriodEnd: boolean;
   dodoCustomerId: string | null;
+  dodoSubscriptionId: string | null;
   loading: boolean;
   subscription: SubscriptionState;
 }
@@ -108,6 +119,7 @@ export function useSubscription(): UseSubscriptionResult {
     renewsAt: subscription.renewsAt,
     cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
     dodoCustomerId: subscription.dodoCustomerId,
+    dodoSubscriptionId: subscription.dodoSubscriptionId,
     loading: authLoading || loading,
     subscription,
   };

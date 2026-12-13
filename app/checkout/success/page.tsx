@@ -1,19 +1,44 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Crown, Loader2, RefreshCw } from 'lucide-react';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { formatReadableDate } from '@/lib/utils/date';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { trackEvent } from '@/lib/analytics/ga';
 
 function CheckoutSuccessInner() {
+  const { user, getIdToken } = useAuth();
   const { plan, status, renewsAt, loading } = useSubscription();
   const isUnlocked = plan === 'pro';
+  const [syncing, setSyncing] = useState(false);
+  const autoSyncedRef = useRef(false);
+
+  const syncWithDodo = useCallback(async () => {
+    if (!user || syncing) return;
+    setSyncing(true);
+    try {
+      const token = await getIdToken();
+      if (!token) return;
+      await fetch('/api/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: 'sync' }),
+      });
+    } catch {
+      // Realtime Firestore listener still catches webhook updates
+    } finally {
+      setSyncing(false);
+    }
+  }, [user, syncing, getIdToken]);
 
   useEffect(() => {
     if (!isUnlocked || typeof window === 'undefined') return;
@@ -25,6 +50,22 @@ function CheckoutSuccessInner() {
       item_name: 'FitsForge Pro Monthly',
     });
   }, [isUnlocked]);
+
+  // Fallback sync against Dodo API in case the webhook is delayed
+  useEffect(() => {
+    if (loading || isUnlocked || !user || autoSyncedRef.current) return;
+    autoSyncedRef.current = true;
+    const t1 = window.setTimeout(() => {
+      void syncWithDodo();
+    }, 1200);
+    const t2 = window.setTimeout(() => {
+      void syncWithDodo();
+    }, 5000);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [loading, isUnlocked, user, syncWithDodo]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4 py-12">
@@ -72,7 +113,7 @@ function CheckoutSuccessInner() {
         ) : (
           <>
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
-              {loading ? (
+              {loading || syncing ? (
                 <Loader2 className="h-7 w-7 animate-spin" />
               ) : (
                 <RefreshCw className="h-7 w-7 animate-spin" />
@@ -80,15 +121,20 @@ function CheckoutSuccessInner() {
             </div>
             <h1 className="text-2xl font-bold text-ink">Confirming your payment...</h1>
             <p className="mt-2 text-sm text-ink-muted">
-              We are listening for the Dodo Payments webhook confirmation in Firestore. This page
-              updates automatically as soon as the event arrives (typically 2–5 seconds).
+              We are verifying your Dodo Payments transaction and syncing your Firestore
+              subscription. This usually unlocks within a few seconds.
             </p>
             <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 px-4 py-3 text-xs text-ink-muted">
               Current live subscription status: <strong className="uppercase">{status}</strong>
             </div>
-            <div className="mt-6 flex justify-center gap-3">
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button onClick={() => void syncWithDodo()} loading={syncing}>
+                Verify Payment Now
+              </Button>
               <Link href="/dashboard">
-                <Button variant="outline">Continue to Dashboard</Button>
+                <Button variant="outline" className="w-full sm:w-auto">
+                  Continue to Dashboard
+                </Button>
               </Link>
             </div>
           </>

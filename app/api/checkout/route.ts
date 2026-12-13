@@ -1,12 +1,23 @@
 import { NextResponse } from 'next/server';
 import { BRAND_CONFIG } from '@/lib/config/brand';
-import { getAppBaseUrl, getDodoClient, isDodoConfigured } from '@/lib/dodo/client';
 import {
+  getAppBaseUrl,
+  getDodoClient,
+  getDodoProProductId,
+  isDodoConfigured,
+} from '@/lib/dodo/client';
+import { syncSubscriptionFromDodo } from '@/lib/dodo/sync';
+import { hasActiveExpiry } from '@/lib/dodo/webhook';
+import {
+  getAdminAuth,
+  getAdminDb,
   isFirebaseAdminConfigured,
   UnauthorizedError,
   verifyFirebaseBearerToken,
 } from '@/lib/firebase/admin';
+import { subscriptionDocPath } from '@/lib/firebase/paths';
 import { checkoutRequestSchema } from '@/lib/validation/schemas';
+import type { SubscriptionState } from '@/types';
 
 export const runtime = 'nodejs';
 
@@ -36,7 +47,42 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const baseUrl = getAppBaseUrl(request.url);
+    // Fetch authoritative Auth user record so Google and fresh Email/Password users
+    // both get up-to-date email + displayName reliably.
+    const authUser = await getAdminAuth()
+      .getUser(decoded.uid)
+      .catch(() => null);
+    const customerEmail =
+      decoded.email ?? authUser?.email ?? `${decoded.uid}@${BRAND_CONFIG.domain}`;
+
+    if (parsedBody.data.action === 'sync') {
+      const syncResult = await syncSubscriptionFromDodo(decoded.uid, customerEmail);
+      return NextResponse.json(syncResult);
+    }
+
+    // Prevent accidental duplicate Pro checkouts for an active non-cancelled subscriber
+    const subSnap = await getAdminDb().doc(subscriptionDocPath(decoded.uid)).get();
+    if (subSnap.exists) {
+      const existing = subSnap.data() as Partial<SubscriptionState>;
+      const activeNotCancelled =
+        existing.plan === 'pro' &&
+        !existing.cancelAtPeriodEnd &&
+        (existing.status === 'active' || existing.status === 'renewed') &&
+        hasActiveExpiry(existing.renewsAt ?? null, new Date());
+
+      if (activeNotCancelled) {
+        return NextResponse.json(
+          {
+            error:
+              'You already have an active Pro subscription. Open Manage Subscription to update billing.',
+            alreadyPro: true,
+          },
+          { status: 409 },
+        );
+      }
+    }
+
+    const baseUrl = getAppBaseUrl(request);
     const returnPath = parsedBody.data.returnPath?.startsWith('/')
       ? parsedBody.data.returnPath
       : '/checkout/success';
@@ -44,13 +90,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       ? parsedBody.data.cancelPath
       : '/checkout/cancel';
 
-    const productId = process.env.DODO_PRO_PRODUCT_ID!;
+    const productId = getDodoProProductId()!;
     const client = getDodoClient();
 
-    const customerEmail = decoded.email ?? `${decoded.uid}@${BRAND_CONFIG.domain}`;
+    const rawName = decoded.name ?? authUser?.displayName ?? '';
     const customerName =
-      typeof decoded.name === 'string' && decoded.name.trim().length > 0
-        ? decoded.name
+      typeof rawName === 'string' && rawName.trim().length > 0
+        ? rawName.trim()
         : (customerEmail.split('@')[0] ?? `${BRAND_CONFIG.name} Member`);
 
     const session = await client.checkoutSessions.create({
@@ -59,8 +105,17 @@ export async function POST(request: Request): Promise<NextResponse> {
         email: customerEmail,
         name: customerName,
       },
+      minimal_address: true,
+      feature_flags: {
+        allow_customer_editing_name: false,
+        allow_customer_editing_email: false,
+        allow_phone_number_collection: false,
+        redirect_immediately: true,
+      },
       metadata: {
         firebaseUid: decoded.uid,
+        uid: decoded.uid,
+        email: customerEmail,
         plan: 'pro',
       },
       return_url: `${baseUrl}${returnPath}`,

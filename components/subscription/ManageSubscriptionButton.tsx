@@ -6,11 +6,16 @@ import { Button, type ButtonProps } from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 
+export interface ManageSubscriptionButtonProps extends ButtonProps {
+  returnPath?: string;
+}
+
 export function ManageSubscriptionButton({
   children = 'Manage subscription',
   variant = 'outline',
+  returnPath = '/settings',
   ...props
-}: ButtonProps) {
+}: ManageSubscriptionButtonProps) {
   const { getIdToken } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -26,7 +31,11 @@ export function ManageSubscriptionButton({
 
       const res = await fetch('/api/portal', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: 'portal', returnPath }),
       });
       const data = (await res.json()) as { portalUrl?: string; error?: string };
 

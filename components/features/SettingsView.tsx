@@ -27,12 +27,14 @@ import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
 import { ManageSubscriptionButton } from '@/components/subscription/ManageSubscriptionButton';
+import { CancelSubscriptionButton } from '@/components/subscription/CancelSubscriptionButton';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 export function SettingsView() {
   const router = useRouter();
-  const { user, signOut } = useAuth();
+  const { user, signOut, getIdToken } = useAuth();
   const { plan, status, renewsAt, cancelAtPeriodEnd, dodoCustomerId } = useSubscription();
+  const [syncingBilling, setSyncingBilling] = useState(false);
   const { unitSystem, setUnitSystem } = useUnits();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
@@ -186,6 +188,34 @@ export function SettingsView() {
     }
   };
 
+  const handleSyncBilling = async () => {
+    setSyncingBilling(true);
+    try {
+      const token = await getIdToken();
+      if (!token) return;
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: 'sync' }),
+      });
+      const data = (await res.json()) as { synced?: boolean; isPro?: boolean };
+      toast({
+        title: data.isPro ? 'Pro subscription synced' : 'Billing status checked',
+        description: data.isPro
+          ? 'Your Pro access is active.'
+          : 'No active recurring Pro charge was found in Dodo Payments.',
+        variant: data.isPro ? 'success' : 'info',
+      });
+    } catch {
+      toast({ title: 'Unable to verify billing right now', variant: 'error' });
+    } finally {
+      setSyncingBilling(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
@@ -213,15 +243,38 @@ export function SettingsView() {
               </Badge>
             </div>
             <p className="mt-1 text-sm text-ink-muted">
-              Status: <span className="font-semibold capitalize text-ink">{status}</span>
+              Status:{' '}
+              <span className="font-semibold capitalize text-ink">
+                {cancelAtPeriodEnd || status === 'cancelled'
+                  ? 'Cancelled (Active Until Period End)'
+                  : status}
+              </span>
               {renewsAt &&
-                ` · ${cancelAtPeriodEnd ? 'Access ends' : 'Renews'} ${formatReadableDate(renewsAt)}`}
+                ` · ${cancelAtPeriodEnd || status === 'cancelled' ? 'Access ends' : 'Renews'} ${formatReadableDate(renewsAt)}`}
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {dodoCustomerId && <ManageSubscriptionButton />}
-            {plan === 'free' && <UpgradeButton size="md" />}
+          <div className="flex flex-wrap items-center gap-2">
+            {(plan === 'pro' || dodoCustomerId) && (
+              <ManageSubscriptionButton returnPath="/settings" />
+            )}
+            {plan === 'pro' && !cancelAtPeriodEnd && status !== 'cancelled' && (
+              <CancelSubscriptionButton size="md" variant="outline" />
+            )}
+            {plan === 'free' && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  loading={syncingBilling}
+                  onClick={handleSyncBilling}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Sync Payment
+                </Button>
+                <UpgradeButton size="md" />
+              </>
+            )}
           </div>
         </div>
       </Card>

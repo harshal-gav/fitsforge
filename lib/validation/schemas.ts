@@ -104,8 +104,14 @@ export const progressEntryInputSchema = z.object({
 });
 
 export const checkoutRequestSchema = z.object({
+  action: z.enum(['create', 'sync']).default('create'),
   returnPath: z.string().optional(),
   cancelPath: z.string().optional(),
+});
+
+export const portalRequestSchema = z.object({
+  action: z.enum(['portal', 'cancel']).default('portal'),
+  returnPath: z.string().optional(),
 });
 
 export const assistantRequestSchema = z.object({

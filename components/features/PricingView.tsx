@@ -11,6 +11,7 @@ import { formatReadableDate } from '@/lib/utils/date';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ManageSubscriptionButton } from '@/components/subscription/ManageSubscriptionButton';
+import { CancelSubscriptionButton } from '@/components/subscription/CancelSubscriptionButton';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 const COMPARISON_ROWS: Array<{
@@ -34,7 +35,7 @@ const COMPARISON_ROWS: Array<{
 
 export function PricingView() {
   const { user } = useAuth();
-  const { plan, status, renewsAt, dodoCustomerId } = useSubscription();
+  const { plan, status, renewsAt, cancelAtPeriodEnd, dodoCustomerId } = useSubscription();
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
@@ -117,7 +118,9 @@ export function PricingView() {
             <p className="mt-2 text-sm text-ink-muted">{BRAND_CONFIG.pricing.pro.description}</p>
             {user && plan === 'pro' && renewsAt && (
               <p className="mt-2 text-xs font-semibold text-accent-600 dark:text-accent-400">
-                {status === 'cancelled' ? 'Access active until ' : 'Next renewal: '}
+                {status === 'cancelled' || cancelAtPeriodEnd
+                  ? 'Access active until '
+                  : 'Next renewal: '}
                 {formatReadableDate(renewsAt)}
               </p>
             )}
@@ -139,8 +142,13 @@ export function PricingView() {
           </div>
 
           <div className="mt-8 space-y-2.5">
-            {plan === 'pro' && dodoCustomerId ? (
-              <ManageSubscriptionButton className="w-full" size="lg" />
+            {plan === 'pro' || dodoCustomerId ? (
+              <>
+                <ManageSubscriptionButton returnPath="/pricing" className="w-full" size="lg" />
+                {plan === 'pro' && !cancelAtPeriodEnd && status !== 'cancelled' && (
+                  <CancelSubscriptionButton className="w-full" size="sm" />
+                )}
+              </>
             ) : (
               <UpgradeButton className="w-full" size="lg" />
             )}

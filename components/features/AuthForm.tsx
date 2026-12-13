@@ -72,7 +72,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     const onboarded = Boolean(useAppStore.getState().bundle.profile?.onboarded);
     setClientSessionCookies(true, onboarded);
     if (nextParam && nextParam.startsWith('/')) {
-      router.replace(onboarded || nextParam.startsWith('/checkout') ? nextParam : '/onboarding');
+      const bypassOnboarding =
+        onboarded || nextParam.startsWith('/checkout') || nextParam.startsWith('/pricing');
+      router.replace(bypassOnboarding ? nextParam : '/onboarding');
       return;
     }
     router.replace(onboarded ? '/dashboard' : '/onboarding');
@@ -101,6 +103,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         if (displayName.trim()) {
           await updateProfile(cred.user, { displayName: displayName.trim() });
+          await cred.user.getIdToken(true);
         }
         toast({ title: `Welcome to ${BRAND_CONFIG.name}!`, variant: 'success' });
         void trackEvent('sign_up', { method: 'password' });

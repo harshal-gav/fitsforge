@@ -10,7 +10,6 @@ const PROTECTED_PREFIXES = [
   '/reports',
   '/assistant',
   '/settings',
-  '/checkout',
 ];
 
 const AUTH_PAGES = ['/login', '/signup', '/forgot-password'];
@@ -36,7 +35,7 @@ export function middleware(request: NextRequest): NextResponse {
       return NextResponse.redirect(loginUrl);
     }
 
-    const requiresOnboarding = pathname !== '/onboarding' && !pathname.startsWith('/checkout');
+    const requiresOnboarding = pathname !== '/onboarding';
 
     if (requiresOnboarding && !isOnboarded) {
       return NextResponse.redirect(new URL('/onboarding', request.url));
@@ -60,7 +59,6 @@ export const config = {
     '/reports/:path*',
     '/assistant/:path*',
     '/settings/:path*',
-    '/checkout/:path*',
     '/login',
     '/signup',
     '/forgot-password',
