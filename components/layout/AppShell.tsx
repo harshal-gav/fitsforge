@@ -1,0 +1,231 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  BarChart3,
+  BookOpen,
+  Bot,
+  CalendarDays,
+  Dumbbell,
+  Flame,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MoreHorizontal,
+  Settings,
+  TrendingUp,
+  Utensils,
+  X,
+} from 'lucide-react';
+import { BRAND_CONFIG } from '@/lib/config/brand';
+import { useAuth } from '@/hooks/useAuth';
+import { useUnits } from '@/hooks/useUnits';
+import { useAppStore } from '@/store/useAppStore';
+import { PlanBadge } from '@/components/subscription/PlanBadge';
+import { UnitToggle } from '@/components/ui/UnitToggle';
+import { ThemeToggle } from './ThemeProvider';
+import { cn } from '@/lib/utils/cn';
+
+const PRIMARY_NAV = [
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/workouts', label: 'Workouts', icon: Dumbbell },
+  { href: '/nutrition', label: 'Nutrition', icon: Utensils },
+  { href: '/progress', label: 'Progress', icon: TrendingUp },
+];
+
+const SECONDARY_NAV = [
+  { href: '/nutrition/meal-plan', label: 'Meal Plan', icon: CalendarDays },
+  { href: '/exercises', label: 'Exercises', icon: BookOpen },
+  { href: '/reports', label: 'Reports', icon: BarChart3 },
+  { href: '/assistant', label: 'AI Coach', icon: Bot },
+  { href: '/settings', label: 'Settings', icon: Settings },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, signOut } = useAuth();
+  const { unitSystem, setUnitSystem } = useUnits();
+  const profile = useAppStore((s) => s.bundle.profile);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const isActive = (href: string) => {
+    if (href === '/nutrition') {
+      return pathname === '/nutrition';
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    router.replace('/login');
+  };
+
+  return (
+    <div className="flex min-h-screen bg-surface">
+      {/* Desktop Sidebar */}
+      <aside className="no-print hidden w-64 shrink-0 flex-col border-r border-border bg-surface-card lg:flex">
+        <div className="flex h-16 items-center justify-between border-b border-border px-5">
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-600 text-white shadow-soft dark:bg-accent-500 dark:text-slate-950">
+              <Flame className="h-5 w-5" />
+            </div>
+            <span className="text-lg font-extrabold tracking-tight text-ink">
+              {BRAND_CONFIG.name}
+            </span>
+          </Link>
+          <PlanBadge />
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+          {[...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+                  active
+                    ? 'bg-accent-500/15 font-semibold text-accent-700 dark:text-accent-300'
+                    : 'text-ink-muted hover:bg-surface-muted hover:text-ink',
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="space-y-3 border-t border-border p-4">
+          <div className="flex items-center justify-between">
+            <UnitToggle value={unitSystem} onChange={setUnitSystem} />
+            <ThemeToggle />
+          </div>
+          <div className="flex items-center justify-between rounded-xl bg-surface-muted/70 px-3 py-2">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-ink">
+                {profile?.displayName ?? user?.displayName ?? 'Member'}
+              </p>
+              <p className="truncate text-[11px] text-ink-muted">{user?.email}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Log out"
+              className="rounded-lg p-1.5 text-ink-muted transition hover:bg-surface-card hover:text-ink"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Mobile Top Bar */}
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface-card/90 px-4 backdrop-blur-md lg:hidden">
+          <Link href="/dashboard" className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600 text-white dark:bg-accent-500 dark:text-slate-950">
+              <Flame className="h-4 w-4" />
+            </div>
+            <span className="font-extrabold text-ink">{BRAND_CONFIG.name}</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <PlanBadge />
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setMoreOpen((v) => !v)}
+              aria-label="Toggle menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border text-ink"
+            >
+              {moreOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </header>
+
+        {/* Mobile Drawer for Secondary Routes */}
+        {moreOpen && (
+          <div className="no-print fixed inset-0 top-14 z-40 bg-surface p-4 lg:hidden">
+            <div className="space-y-1.5">
+              {[...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMoreOpen(false)}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium',
+                      isActive(item.href)
+                        ? 'bg-accent-500/15 text-accent-700 dark:text-accent-300'
+                        : 'text-ink-muted hover:bg-surface-muted',
+                    )}
+                  >
+                    <Icon className="h-5 w-5" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+              <UnitToggle value={unitSystem} onChange={setUnitSystem} />
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-2 rounded-xl border border-border px-3.5 py-2 text-sm font-semibold text-rose-600"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign out
+              </button>
+            </div>
+          </div>
+        )}
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:py-8 lg:pb-10">
+          {children}
+          <p className="mt-12 border-t border-border pt-4 text-center text-xs text-ink-muted">
+            {BRAND_CONFIG.disclaimer}
+          </p>
+        </main>
+
+        {/* Mobile Bottom Tab Bar */}
+        <nav
+          aria-label="Mobile navigation"
+          className="no-print fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-border bg-surface-card/95 py-2 backdrop-blur-md lg:hidden"
+        >
+          {PRIMARY_NAV.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-medium',
+                  active ? 'text-accent-600 dark:text-accent-400' : 'text-ink-muted',
+                )}
+              >
+                <Icon className="h-5 w-5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            className="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-medium text-ink-muted"
+          >
+            <MoreHorizontal className="h-5 w-5" />
+            <span>More</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Subscription document stored per user at users/{uid}/subscription/current
+    // Users may read their own subscription state in real time,
+    // and can NEVER write to it (only Firebase Admin SDK inside the Dodo webhook writes).
+    match /users/{uid}/subscription/{docId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Also lock down parent user doc and all other collections by default
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

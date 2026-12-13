@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-surface: 248 250 252;
+  --color-surface-muted: 241 245 249;
+  --color-surface-card: 255 255 255;
+  --color-ink: 15 23 42;
+  --color-ink-muted: 100 116 139;
+  --color-border: 226 232 240;
+}
+
+.dark {
+  --color-surface: 9 12 18;
+  --color-surface-muted: 17 24 39;
+  --color-surface-card: 15 20 30;
+  --color-ink: 241 245 249;
+  --color-ink-muted: 148 163 184;
+  --color-border: 30 41 59;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--color-surface));
+  color: rgb(var(--color-ink));
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

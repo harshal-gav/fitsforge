@@ -1,0 +1,313 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  updateProfile,
+} from 'firebase/auth';
+import { Dumbbell, Mail } from 'lucide-react';
+import {
+  createGoogleAuthProvider,
+  getFirebaseAuth,
+  isFirebaseClientConfigured,
+} from '@/lib/firebase/client';
+import { BRAND_CONFIG } from '@/lib/config/brand';
+import { setClientSessionCookies } from '@/lib/utils/cookies';
+import { useAppStore } from '@/store/useAppStore';
+import { useToast } from '@/hooks/useToast';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+
+export type AuthMode = 'login' | 'signup' | 'forgot';
+
+function mapFirebaseError(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code: unknown }).code)
+      : '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Invalid email or password.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists.';
+    case 'auth/weak-password':
+      return 'Password should be at least 6 characters.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a minute and try again.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in popup was closed before completing.';
+    default:
+      return err instanceof Error ? err.message : 'Authentication failed. Please try again.';
+  }
+}
+
+export function AuthForm({ mode }: { mode: AuthMode }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get('next');
+  const { toast } = useToast();
+  const hydrateForUser = useAppStore((s) => s.hydrateForUser);
+
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [resetSent, setResetSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const configured = isFirebaseClientConfigured();
+
+  const finishAuthRedirect = async (uid: string) => {
+    await hydrateForUser(uid);
+    const onboarded = Boolean(useAppStore.getState().bundle.profile?.onboarded);
+    setClientSessionCookies(true, onboarded);
+    if (nextParam && nextParam.startsWith('/')) {
+      router.replace(onboarded || nextParam.startsWith('/checkout') ? nextParam : '/onboarding');
+      return;
+    }
+    router.replace(onboarded ? '/dashboard' : '/onboarding');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    const auth = getFirebaseAuth();
+    if (!auth) {
+      setErrorMsg('Firebase is not configured. Check your NEXT_PUBLIC_FIREBASE_* env variables.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      if (mode === 'forgot') {
+        await sendPasswordResetEmail(auth, email.trim());
+        setResetSent(true);
+        toast({ title: 'Reset link sent', description: 'Check your inbox.', variant: 'success' });
+        return;
+      }
+
+      if (mode === 'signup') {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        if (displayName.trim()) {
+          await updateProfile(cred.user, { displayName: displayName.trim() });
+        }
+        toast({ title: `Welcome to ${BRAND_CONFIG.name}!`, variant: 'success' });
+        await finishAuthRedirect(cred.user.uid);
+        return;
+      }
+
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      toast({ title: 'Signed in successfully', variant: 'success' });
+      await finishAuthRedirect(cred.user.uid);
+    } catch (err) {
+      setErrorMsg(mapFirebaseError(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setErrorMsg(null);
+    const auth = getFirebaseAuth();
+    if (!auth) {
+      setErrorMsg('Firebase is not configured. Check your NEXT_PUBLIC_FIREBASE_* env variables.');
+      return;
+    }
+    setGoogleLoading(true);
+    try {
+      const cred = await signInWithPopup(auth, createGoogleAuthProvider());
+      toast({ title: 'Signed in with Google', variant: 'success' });
+      await finishAuthRedirect(cred.user.uid);
+    } catch (err) {
+      setErrorMsg(mapFirebaseError(err));
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-12">
+      <Link href="/" className="mb-8 flex items-center gap-2.5">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-600 text-white shadow-soft dark:bg-accent-500 dark:text-slate-950">
+          <Dumbbell className="h-5 w-5" />
+        </div>
+        <span className="text-xl font-extrabold tracking-tight text-ink">{BRAND_CONFIG.name}</span>
+      </Link>
+
+      <Card className="w-full max-w-md" padding="lg">
+        <h1 className="text-2xl font-bold text-ink">
+          {mode === 'login' && 'Welcome back'}
+          {mode === 'signup' && `Create your ${BRAND_CONFIG.name} account`}
+          {mode === 'forgot' && 'Reset your password'}
+        </h1>
+        <p className="mt-1.5 text-sm text-ink-muted">
+          {mode === 'login' && 'Sign in to access your workouts, nutrition diary, and progress.'}
+          {mode === 'signup' && 'Start free — takes 60 seconds to build your personalized plan.'}
+          {mode === 'forgot' && 'Enter your account email and we will send a reset link.'}
+        </p>
+
+        {!configured && (
+          <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+            Firebase client env vars are not configured yet. Add them in{' '}
+            <code className="font-mono">.env.local</code> to test live authentication.
+          </div>
+        )}
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300"
+          >
+            {errorMsg}
+          </div>
+        )}
+
+        {resetSent && mode === 'forgot' && (
+          <div className="mt-4 rounded-xl border border-accent-500/40 bg-accent-500/10 p-3 text-xs font-medium text-accent-800 dark:text-accent-200">
+            Password reset email sent to <strong>{email}</strong>. Check your inbox and return to
+            log in.
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {mode === 'signup' && (
+            <Input
+              label="Full name"
+              type="text"
+              required
+              autoComplete="name"
+              placeholder="e.g. Aarav / Sarah"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+            />
+          )}
+
+          <Input
+            label="Email address"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          {mode !== 'forgot' && (
+            <Input
+              label="Password"
+              type="password"
+              required
+              minLength={6}
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              placeholder="Minimum 6 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
+
+          {mode === 'login' && (
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
+              >
+                Forgot password?
+              </Link>
+            </div>
+          )}
+
+          <Button type="submit" className="w-full" size="lg" loading={submitting}>
+            <Mail className="h-4 w-4" />
+            {mode === 'login' && 'Sign in'}
+            {mode === 'signup' && 'Create free account'}
+            {mode === 'forgot' && 'Send reset email'}
+          </Button>
+        </form>
+
+        {mode !== 'forgot' && (
+          <>
+            <div className="my-5 flex items-center gap-3">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs font-medium text-ink-muted">or</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              size="lg"
+              loading={googleLoading}
+              onClick={handleGoogleSignIn}
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                />
+              </svg>
+              Continue with Google
+            </Button>
+          </>
+        )}
+
+        <p className="mt-6 text-center text-sm text-ink-muted">
+          {mode === 'login' && (
+            <>
+              New to {BRAND_CONFIG.name}?{' '}
+              <Link
+                href="/signup"
+                className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
+              >
+                Sign up free
+              </Link>
+            </>
+          )}
+          {mode === 'signup' && (
+            <>
+              Already have an account?{' '}
+              <Link
+                href="/login"
+                className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
+              >
+                Log in
+              </Link>
+            </>
+          )}
+          {mode === 'forgot' && (
+            <Link
+              href="/login"
+              className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
+            >
+              Back to login
+            </Link>
+          )}
+        </p>
+      </Card>
+
+      <p className="mt-6 max-w-md text-center text-xs text-ink-muted">{BRAND_CONFIG.disclaimer}</p>
+    </div>
+  );
+}
