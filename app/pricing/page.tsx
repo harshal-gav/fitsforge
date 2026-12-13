@@ -15,7 +15,7 @@ import { PricingView } from '@/components/features/PricingView';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Pro Membership ($9.99 USD/mo) vs Free',
   description:
-    'Start free with basic calorie & baseline split tracking, or get FitsForge Pro ($9.99 USD/month) for 7-day meal plans, full macros, swaps & reports.',
+    'Start free with login, BMR/TDEE calculators & food/exercise guides, or get Pro ($9.99 USD/mo) to save workouts, meal plans, food logs & reports in Firestore.',
   path: '/pricing',
 });
 

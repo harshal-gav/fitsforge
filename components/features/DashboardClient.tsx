@@ -6,16 +6,19 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BarChart3,
+  BookOpen,
+  Calculator,
   CalendarDays,
+  Crown,
   Droplets,
   Dumbbell,
   Flame,
   Plus,
   Scale,
-  Sparkles,
   Utensils,
 } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
+import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useToast } from '@/hooks/useToast';
 import { useUnits } from '@/hooks/useUnits';
@@ -36,9 +39,10 @@ const DynamicWeightTrendChart = dynamic(
 );
 
 export function DashboardClient() {
+  const { user } = useAuth();
   const bundle = useAppStore((s) => s.bundle);
   const addWaterMl = useAppStore((s) => s.addWaterMl);
-  const { plan } = useSubscription();
+  const { plan, loading: subLoading } = useSubscription();
   const { unitSystem, formatWeight } = useUnits();
   const { toast } = useToast();
 
@@ -92,8 +96,126 @@ export function DashboardClient() {
     [bundle.progressEntries],
   );
 
-  if (!profile) {
+  if (subLoading) {
     return <Skeleton className="h-96 w-full" />;
+  }
+
+  if (plan !== 'pro' || !profile) {
+    const memberName =
+      profile?.displayName ?? user?.displayName ?? user?.email?.split('@')[0] ?? 'there';
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                Hey {memberName}
+              </h1>
+              <Badge variant={plan === 'pro' ? 'pro' : 'default'}>
+                {plan === 'pro' ? 'Pro' : 'Free Account'}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-ink-muted">
+              {plan === 'pro'
+                ? 'Complete your onboarding blueprint to unlock your personalized training & meal plan.'
+                : 'Your account status is synced in Cloud Firestore. Upgrade to Pro ($9.99 USD/mo) to save workouts, meals, and progress in the database.'}
+            </p>
+          </div>
+
+          {plan === 'pro' ? (
+            <Link href="/onboarding">
+              <Button size="md">
+                Complete Blueprint Setup
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          ) : (
+            <UpgradeButton size="md" label="Upgrade to Pro · $9.99/mo" />
+          )}
+        </div>
+
+        <Card className="border-2 border-accent-500/35 bg-gradient-to-r from-accent-500/10 via-surface-card to-teal-500/10">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-pill bg-accent-600 px-2.5 py-0.5 text-[11px] font-bold text-white dark:bg-accent-500 dark:text-slate-950">
+                <Crown className="h-3 w-3" />
+                PRO MEMBERSHIP · $9.99 USD/month
+              </div>
+              <h2 className="text-lg font-extrabold text-ink">
+                Unlock Full Cloud-Synced Fitness &amp; Nutrition Storage
+              </h2>
+              <p className="max-w-2xl text-sm text-ink-muted">
+                Pro saves your personalized onboarding profile, workout splits &amp; set logs, food
+                &amp; water diary, 7-day meal plans, weight check-ins, progress photos, and weekly
+                reports directly in Cloud Firestore across all your devices.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+              <UpgradeButton size="md" />
+              <Link
+                href="/pricing"
+                className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
+              >
+                Compare Free vs Pro →
+              </Link>
+            </div>
+          </div>
+        </Card>
+
+        <div>
+          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-ink-muted">
+            Included Free Without Database Saving
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                href: '/calculators',
+                title: 'BMR, TDEE & Macro Calculators',
+                desc: 'Run Mifflin-St Jeor & protein calculations in metric or imperial units.',
+                icon: Calculator,
+              },
+              {
+                href: '/foods',
+                title: '327+ Global Foods Database',
+                desc: 'Browse calories, macros & micronutrients across Indian, UK, EU & US foods.',
+                icon: Utensils,
+              },
+              {
+                href: '/exercises',
+                title: '162+ Exercise Form Library',
+                desc: 'Step-by-step instructions, common mistakes & alternatives by muscle.',
+                icon: BookOpen,
+              },
+              {
+                href: '/guides',
+                title: 'Nutrition & Split Guides',
+                desc: 'Read meal-plan guides, Indian food calorie breakdowns & split comparisons.',
+                icon: BarChart3,
+              },
+            ].map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <Link key={tool.href} href={tool.href}>
+                  <Card className="flex h-full flex-col justify-between transition hover:border-accent-500/50">
+                    <div>
+                      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-accent-500/15 text-accent-600 dark:text-accent-400">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <h3 className="text-sm font-bold text-ink">{tool.title}</h3>
+                      <p className="mt-1 text-xs text-ink-muted">{tool.desc}</p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent-600 dark:text-accent-400">
+                      Open tool
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const nextWorkoutDay =
@@ -148,28 +270,6 @@ export function DashboardClient() {
           )}
         </div>
       </div>
-
-      {/* Upgrade Teaser for Free Tier */}
-      {plan === 'free' && (
-        <Card className="border-accent-500/30 bg-gradient-to-r from-accent-500/10 via-surface-card to-teal-500/10">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-600 text-white dark:bg-accent-500 dark:text-slate-950">
-                <Sparkles className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-ink">
-                  Unlock Full Macros, 7-Day Meal Plans, Adaptive Splits &amp; Weekly Reports
-                </h2>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Get Pro Membership for $9.99 USD/month. Cancel anytime on our Refund Policy page.
-                </p>
-              </div>
-            </div>
-            <UpgradeButton size="sm" className="w-full sm:w-auto shrink-0" />
-          </div>
-        </Card>
-      )}
 
       {/* Primary KPI Grid */}
       <div className="grid gap-5 md:grid-cols-3">

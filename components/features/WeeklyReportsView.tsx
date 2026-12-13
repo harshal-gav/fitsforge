@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Award, CheckCircle2, Download, Lightbulb, Printer } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { generateWeeklyReport } from '@/lib/generators/weeklyReport';
 import { addDays, formatReadableDate, formatShortDay, getStartOfWeekKey } from '@/lib/utils/date';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useToast } from '@/hooks/useToast';
 import { useUnits } from '@/hooks/useUnits';
 import { useAppStore } from '@/store/useAppStore';
@@ -26,6 +28,7 @@ export function WeeklyReportsView() {
   const workoutLogs = useAppStore((s) => s.bundle.workoutLogs);
   const foodLogs = useAppStore((s) => s.bundle.foodLogs);
   const progressEntries = useAppStore((s) => s.bundle.progressEntries);
+  const { plan, loading: subLoading } = useSubscription();
   const { formatVolume, formatWeight } = useUnits();
   const { toast } = useToast();
 
@@ -56,6 +59,33 @@ export function WeeklyReportsView() {
       };
     });
   }, [foodLogs, weekStart]);
+
+  if (subLoading) {
+    return <Skeleton className="h-72 w-full" />;
+  }
+
+  if (plan !== 'pro') {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-ink">Weekly Progress Reports</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            Auto-generated performance scorecards use your Cloud Firestore logs and require Pro
+            Membership.
+          </p>
+        </div>
+        <ProGate feature="weekly_reports">
+          <div />
+        </ProGate>
+        <Link
+          href="/dashboard"
+          className="inline-block text-xs font-semibold text-accent-600 underline"
+        >
+          ← Back to Dashboard
+        </Link>
+      </div>
+    );
+  }
 
   if (!profile || !report) return null;
 

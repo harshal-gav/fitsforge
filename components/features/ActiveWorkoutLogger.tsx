@@ -18,6 +18,7 @@ import {
 import { kgToLb, lbToKg } from '@/lib/calculators/units';
 import { toDateKey } from '@/lib/utils/date';
 import { sanitizeNumericDraft } from '@/components/ui/NumberInput';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useToast } from '@/hooks/useToast';
 import { useUnits } from '@/hooks/useUnits';
 import { useAppStore } from '@/store/useAppStore';
@@ -27,6 +28,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { ProGate } from '@/components/subscription/ProGate';
 
 function SetNumericCell({
   value,
@@ -101,6 +104,7 @@ function playTimerBeep(): void {
 
 export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
   const router = useRouter();
+  const { plan: tier, loading: subLoading } = useSubscription();
   const workoutPlan = useAppStore((s) => s.bundle.workoutPlan);
   const addWorkoutLog = useAppStore((s) => s.addWorkoutLog);
   const { unitSystem, formatVolume } = useUnits();
@@ -174,6 +178,26 @@ export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
     () => loggedExercises.reduce((sum, ex) => sum + ex.sets.length, 0),
     [loggedExercises],
   );
+
+  if (subLoading) {
+    return <Skeleton className="h-72 w-full" />;
+  }
+
+  if (tier !== 'pro') {
+    return (
+      <div className="space-y-4">
+        <ProGate feature="workout_tracker">
+          <div />
+        </ProGate>
+        <Link
+          href="/workouts"
+          className="inline-block text-xs font-semibold text-accent-600 underline"
+        >
+          ← Back to Workouts
+        </Link>
+      </div>
+    );
+  }
 
   if (!day || !workoutPlan) {
     return (

@@ -25,7 +25,12 @@ import type {
   WorkoutLog,
   WorkoutPlan,
 } from '@/types';
-import { createEmptyBundle, type NutritionSlice, type StorageAdapter } from './adapter';
+import {
+  createEmptyBundle,
+  type EnsureUserDocInput,
+  type NutritionSlice,
+  type StorageAdapter,
+} from './adapter';
 
 const LEGACY_LOCALSTORAGE_PREFIX = 'fitsforge_bundle_v1_';
 const LEGACY_INDEXEDDB_NAME = 'fitsforge_local_db';
@@ -93,6 +98,31 @@ function requireFirestoreDb(): Firestore {
 }
 
 export class FirestoreStorageAdapter implements StorageAdapter {
+  async ensureUserDocument(user: EnsureUserDocInput): Promise<void> {
+    const db = requireFirestoreDb();
+    const userRef = doc(db, ...userDocSegments(user.uid));
+    const snap = await getDoc(userRef);
+    if (snap.exists()) return;
+
+    const nowIso = new Date().toISOString();
+    const fallbackName = user.displayName?.trim() || user.email?.split('@')[0] || 'Athlete';
+    await setDoc(
+      userRef,
+      stripUndefinedDeep({
+        version: 1,
+        uid: user.uid,
+        email: user.email ?? '',
+        displayName: fallbackName,
+        plan: 'free',
+        isPro: false,
+        subscriptionStatus: 'free',
+        onboarded: false,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      }),
+    );
+  }
+
   async getBundle(uid: string): Promise<UserFitnessBundle> {
     purgeLegacyLocalFitnessData();
     const db = requireFirestoreDb();

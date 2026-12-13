@@ -9,7 +9,7 @@ import {
   UnauthorizedError,
   verifyFirebaseBearerToken,
 } from '@/lib/firebase/admin';
-import { subscriptionDocPath } from '@/lib/firebase/paths';
+import { subscriptionDocPath, userDocPath } from '@/lib/firebase/paths';
 import { portalRequestSchema } from '@/lib/validation/schemas';
 import type { SubscriptionState } from '@/types';
 
@@ -42,6 +42,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const db = getAdminDb();
     const subRef = db.doc(subscriptionDocPath(decoded.uid));
+    const userRef = db.doc(userDocPath(decoded.uid));
     const subSnap = await subRef.get();
     const existing = subSnap.exists ? (subSnap.data() as Partial<SubscriptionState>) : {};
 
@@ -121,10 +122,25 @@ export async function POST(request: Request): Promise<NextResponse> {
       const keepUntilEnd = !revokeImmediately && hasActiveExpiry(upstreamNextBilling, now);
       const nowIso = now.toISOString();
 
-      await subRef.set(
+      const nextPlan = keepUntilEnd ? 'pro' : 'free';
+      const nextStatus = keepUntilEnd ? 'cancelled' : revokeImmediately ? 'expired' : 'cancelled';
+      const nextPayload = {
+        plan: nextPlan,
+        status: nextStatus,
+        renewsAt: keepUntilEnd ? upstreamNextBilling : null,
+        cancelAtPeriodEnd: keepUntilEnd,
+        ...(customerId && { dodoCustomerId: customerId }),
+        dodoSubscriptionId: subscriptionId,
+        updatedAt: nowIso,
+      };
+
+      await subRef.set(nextPayload, { merge: true });
+      await userRef.set(
         {
-          plan: keepUntilEnd ? 'pro' : 'free',
-          status: keepUntilEnd ? 'cancelled' : revokeImmediately ? 'expired' : 'cancelled',
+          uid: decoded.uid,
+          plan: nextPlan,
+          isPro: keepUntilEnd,
+          subscriptionStatus: nextStatus,
           renewsAt: keepUntilEnd ? upstreamNextBilling : null,
           cancelAtPeriodEnd: keepUntilEnd,
           ...(customerId && { dodoCustomerId: customerId }),

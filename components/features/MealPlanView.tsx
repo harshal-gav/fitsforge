@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   ArrowLeftRight,
   Check,
@@ -23,6 +24,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { ProGate } from '@/components/subscription/ProGate';
 
 export function MealPlanView() {
@@ -33,12 +35,39 @@ export function MealPlanView() {
   const swapPlannedMeal = useAppStore((s) => s.swapPlannedMeal);
   const toggleGroceryItem = useAppStore((s) => s.toggleGroceryItem);
   const addFoodLogs = useAppStore((s) => s.addFoodLogs);
-  const { plan: tier } = useSubscription();
+  const { plan: tier, loading: subLoading } = useSubscription();
   const { toast } = useToast();
 
   const [selectedDayIdx, setSelectedDayIdx] = useState(0);
   const [viewMode, setViewMode] = useState<'plan' | 'grocery'>('plan');
   const [proModalOpen, setProModalOpen] = useState(false);
+
+  if (subLoading) {
+    return <Skeleton className="h-72 w-full" />;
+  }
+
+  if (tier !== 'pro') {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-ink">Personalized 7-Day Meal Plan</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            Generating and saving personalized weekly meal plans and grocery lists in Cloud
+            Firestore requires Pro Membership.
+          </p>
+        </div>
+        <ProGate feature="full_week_meal_plan">
+          <div />
+        </ProGate>
+        <p className="text-xs text-ink-muted">
+          Want free nutrition lookup?{' '}
+          <Link href="/foods" className="font-semibold text-accent-600 underline">
+            Browse all 327+ regional foods →
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   if (!profile) return null;
 

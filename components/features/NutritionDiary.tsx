@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { ProgressRing } from '@/components/ui/ProgressRing';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { ProGate } from '@/components/subscription/ProGate';
 
 const MEAL_SLOTS: Array<{ id: MealSlot; label: string }> = [
@@ -55,7 +56,7 @@ export function NutritionDiary() {
   const removeFoodLog = useAppStore((s) => s.removeFoodLog);
   const addCustomFood = useAppStore((s) => s.addCustomFood);
   const addWaterMl = useAppStore((s) => s.addWaterMl);
-  const { plan } = useSubscription();
+  const { plan, loading: subLoading } = useSubscription();
   const { toast } = useToast();
 
   const [selectedDate, setSelectedDate] = useState(toDateKey());
@@ -139,6 +140,33 @@ export function NutritionDiary() {
     () => waterLogs.find((w) => w.date === selectedDate)?.ml ?? 0,
     [waterLogs, selectedDate],
   );
+
+  if (subLoading) {
+    return <Skeleton className="h-72 w-full" />;
+  }
+
+  if (plan !== 'pro') {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-ink">Cloud Nutrition &amp; Water Diary</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            Saving daily food logs, custom foods, water tracking, full macros, and micronutrients in
+            Cloud Firestore requires Pro Membership.
+          </p>
+        </div>
+        <ProGate feature="nutrition_diary">
+          <div />
+        </ProGate>
+        <p className="text-xs text-ink-muted">
+          Want to check food calories for free?{' '}
+          <Link href="/foods" className="font-semibold text-accent-600 underline">
+            Search the 327+ Global Foods Database →
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   if (!profile) return null;
 

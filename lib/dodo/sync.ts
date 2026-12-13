@@ -2,7 +2,7 @@ import type { SubscriptionListResponse } from 'dodopayments/resources/subscripti
 import { getDodoClient, getDodoProProductId } from '@/lib/dodo/client';
 import { computeExpiresAt, hasActiveExpiry } from '@/lib/dodo/webhook';
 import { getAdminDb } from '@/lib/firebase/admin';
-import { subscriptionDocPath } from '@/lib/firebase/paths';
+import { subscriptionDocPath, userDocPath } from '@/lib/firebase/paths';
 import type { SubscriptionState } from '@/types';
 
 export interface SyncSubscriptionResult {
@@ -95,6 +95,7 @@ export async function syncSubscriptionFromDodo(
   const db = getAdminDb();
   const now = new Date();
   const subRef = db.doc(subscriptionDocPath(uid));
+  const userRef = db.doc(userDocPath(uid));
   const existingSnap = await subRef.get();
   const existingData = existingSnap.exists
     ? (existingSnap.data() as Partial<SubscriptionState>)
@@ -105,6 +106,21 @@ export async function syncSubscriptionFromDodo(
     (existingData.status === 'active' || existingData.status === 'renewed') &&
     hasActiveExpiry(existingData.renewsAt ?? null, now)
   ) {
+    await userRef.set(
+      {
+        uid,
+        ...(email ? { email } : {}),
+        plan: 'pro',
+        isPro: true,
+        subscriptionStatus: existingData.status,
+        renewsAt: existingData.renewsAt ?? null,
+        cancelAtPeriodEnd: Boolean(existingData.cancelAtPeriodEnd),
+        dodoCustomerId: existingData.dodoCustomerId ?? null,
+        dodoSubscriptionId: existingData.dodoSubscriptionId ?? null,
+        updatedAt: now.toISOString(),
+      },
+      { merge: true },
+    );
     return {
       synced: true,
       isPro: true,
@@ -142,6 +158,22 @@ export async function syncSubscriptionFromDodo(
   };
 
   await subRef.set(update, { merge: true });
+  await userRef.set(
+    {
+      uid,
+      ...(email ? { email } : {}),
+      plan: update.plan,
+      isPro: true,
+      subscriptionStatus: update.status,
+      renewsAt: update.renewsAt,
+      cancelAtPeriodEnd: update.cancelAtPeriodEnd,
+      dodoCustomerId: update.dodoCustomerId,
+      dodoSubscriptionId: update.dodoSubscriptionId,
+      lastEventId: update.lastEventId,
+      updatedAt: nowIso,
+    },
+    { merge: true },
+  );
   if (resolvedCustomerId) {
     await db
       .doc(`dodo_customers/${resolvedCustomerId}`)

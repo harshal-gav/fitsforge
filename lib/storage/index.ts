@@ -14,6 +14,11 @@ export function getFitnessStorage(): StorageAdapter {
   return singletonAdapter;
 }
 
-export { createEmptyBundle, type NutritionSlice, type StorageAdapter } from './adapter';
+export {
+  createEmptyBundle,
+  type EnsureUserDocInput,
+  type NutritionSlice,
+  type StorageAdapter,
+} from './adapter';
 export { exportBundleToJson, importBundleFromJson } from './exportImport';
 export { purgeLegacyLocalFitnessData, stripUndefinedDeep } from './firestore';

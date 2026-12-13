@@ -2,15 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeftRight,
-  CalendarCheck2,
-  Clock,
-  Dumbbell,
-  Play,
-  RefreshCw,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowLeftRight, CalendarCheck2, Clock, Dumbbell, Play, RefreshCw } from 'lucide-react';
 import { findAlternativeExercises, generateWorkoutPlan } from '@/lib/generators/workoutGenerator';
 import { canUse, type GatedFeature } from '@/lib/config/features';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -24,6 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { ProGate } from '@/components/subscription/ProGate';
 
 export function WorkoutPlanView() {
@@ -32,7 +25,7 @@ export function WorkoutPlanView() {
   const workoutLogs = useAppStore((s) => s.bundle.workoutLogs);
   const setWorkoutPlan = useAppStore((s) => s.setWorkoutPlan);
   const swapPlannedExercise = useAppStore((s) => s.swapPlannedExercise);
-  const { plan: tier } = useSubscription();
+  const { plan: tier, loading: subLoading } = useSubscription();
   const { formatWeight, formatVolume } = useUnits();
   const { toast } = useToast();
 
@@ -42,6 +35,33 @@ export function WorkoutPlanView() {
     alternatives: Exercise[];
   } | null>(null);
   const [gatedFeatureModal, setGatedFeatureModal] = useState<GatedFeature | null>(null);
+
+  if (subLoading) {
+    return <Skeleton className="h-72 w-full" />;
+  }
+
+  if (tier !== 'pro') {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-ink">Workout Plan &amp; Session Logger</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            Saving custom splits, workout logs, swaps, and adaptive progression in Cloud Firestore
+            requires Pro Membership.
+          </p>
+        </div>
+        <ProGate feature="workout_tracker">
+          <div />
+        </ProGate>
+        <p className="text-xs text-ink-muted">
+          Want to browse movements for free without saving to DB?{' '}
+          <Link href="/exercises" className="font-semibold text-accent-600 underline">
+            Open the 162+ Exercise Library →
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   if (!profile) return null;
 
@@ -122,7 +142,6 @@ export function WorkoutPlanView() {
           <Button variant="outline" onClick={handleAdaptiveRegen}>
             <RefreshCw className="h-4 w-4" />
             Adaptive Next Week
-            {tier === 'free' && <Sparkles className="h-3.5 w-3.5 text-accent-500" />}
           </Button>
           {!workoutPlan && <Button onClick={handleGenerateInitial}>Generate Plan</Button>}
         </div>
@@ -215,9 +234,6 @@ export function WorkoutPlanView() {
                         >
                           <ArrowLeftRight className="h-3.5 w-3.5" />
                           <span>Swap</span>
-                          {!canUse(tier, 'exercise_swaps') && (
-                            <Sparkles className="h-3 w-3 text-accent-500" />
-                          )}
                         </button>
                       </div>
                     ))}

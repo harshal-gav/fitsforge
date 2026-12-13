@@ -25,7 +25,6 @@ export function middleware(request: NextRequest): NextResponse {
   }
 
   const isAuthenticated = request.cookies.get(AUTH_COOKIE_NAME)?.value === '1';
-  const isOnboarded = request.cookies.get(ONBOARDED_COOKIE_NAME)?.value === '1';
 
   if (matchesPrefix(pathname, PROTECTED_PREFIXES)) {
     if (!isAuthenticated) {
@@ -35,20 +34,10 @@ export function middleware(request: NextRequest): NextResponse {
       res.headers.set('Cache-Control', 'no-store');
       return res;
     }
-
-    const requiresOnboarding = pathname !== '/onboarding';
-
-    if (requiresOnboarding && !isOnboarded) {
-      const res = NextResponse.redirect(new URL('/onboarding', request.url));
-      res.headers.set('Cache-Control', 'no-store');
-      return res;
-    }
   }
 
   if (AUTH_PAGES.includes(pathname) && isAuthenticated) {
-    const res = NextResponse.redirect(
-      new URL(isOnboarded ? '/dashboard' : '/onboarding', request.url),
-    );
+    const res = NextResponse.redirect(new URL('/dashboard', request.url));
     res.headers.set('Cache-Control', 'no-store');
     return res;
   }

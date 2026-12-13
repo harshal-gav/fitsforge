@@ -1,6 +1,6 @@
 import type { firestore } from 'firebase-admin';
 import type { UnwrapWebhookEvent } from 'dodopayments/resources/webhooks/webhooks';
-import { subscriptionDocPath, webhookIdempotencyDocPath } from '@/lib/firebase/paths';
+import { subscriptionDocPath, userDocPath, webhookIdempotencyDocPath } from '@/lib/firebase/paths';
 import type { PlanTier, SubscriptionState, SubscriptionStatus } from '@/types';
 
 export interface DodoWebhookDeps {
@@ -426,6 +426,7 @@ export async function processDodoWebhookEvent(
     }
 
     const userSubRef = deps.db.doc(subscriptionDocPath(uid));
+    const userDocRef = deps.db.doc(userDocPath(uid));
     const existingSnap = await tx.get(userSubRef);
     const existingData = (
       existingSnap.exists ? existingSnap.data() : {}
@@ -434,6 +435,28 @@ export async function processDodoWebhookEvent(
     const mapped = buildUpdateFromEvent(event, existingData, webhookId, now);
     if (mapped) {
       tx.set(userSubRef, mapped.update, { merge: true });
+      const mirroredEmail =
+        rawPayload.customer?.email ??
+        rawPayload.metadata?.email ??
+        rawPayload.metadata?.metadata_email ??
+        undefined;
+      tx.set(
+        userDocRef,
+        {
+          uid,
+          ...(mirroredEmail ? { email: mirroredEmail } : {}),
+          plan: mapped.update.plan,
+          isPro: mapped.update.plan === 'pro',
+          subscriptionStatus: mapped.update.status,
+          renewsAt: mapped.update.renewsAt,
+          cancelAtPeriodEnd: mapped.update.cancelAtPeriodEnd,
+          dodoCustomerId: mapped.update.dodoCustomerId,
+          dodoSubscriptionId: mapped.update.dodoSubscriptionId,
+          lastEventId: mapped.update.lastEventId,
+          updatedAt: now.toISOString(),
+        },
+        { merge: true },
+      );
       if (mapped.customerId) {
         tx.set(
           deps.db.doc(`dodo_customers/${mapped.customerId}`),

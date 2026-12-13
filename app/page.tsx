@@ -32,7 +32,7 @@ import { Card } from '@/components/ui/Card';
 export const metadata: Metadata = buildPageMetadata({
   title: 'FitsForge — Pro Fitness ($9.99/mo) & Global Calorie Tracker',
   description:
-    'Start free or unlock Pro ($9.99 USD/mo): full macros, 7-day meal plans, adaptive workout splits, 327+ Indian/UK/EU/US foods & reports.',
+    'Free TDEE calculators and 327+ food/162+ exercise guides, or get Pro ($9.99 USD/mo) to save workouts, meal plans, food logs & progress in Cloud Firestore.',
   path: '/',
   absoluteTitle: true,
 });
@@ -41,50 +41,50 @@ const FEATURES = [
   {
     icon: Dumbbell,
     pro: true,
-    title: 'Adaptive Splits & Exercise Swaps',
-    desc: 'Full Body, Upper/Lower, or Push/Pull/Legs matched to your gear—plus Pro weekly load progression and one-tap exercise swaps.',
+    title: 'Cloud Splits, Logger & Swaps',
+    desc: 'Save tailored Full Body, Upper/Lower, or PPL workouts in Firestore with set tracking, swaps & weekly load progression.',
   },
   {
     icon: Utensils,
     pro: true,
-    title: 'Full Macros & Micronutrient Diary',
-    desc: 'Free daily calories across 327+ Indian, UK, EU & US foods—or unlock Pro for protein/carbs/fat/fiber, iron, calcium & custom foods.',
+    title: 'Saved Food, Water & Macro Diary',
+    desc: 'Log Indian, UK, EU & US foods across any date with protein/carbs/fat/fiber, iron, calcium, water & custom foods saved in DB.',
   },
   {
     icon: CalendarDays,
     pro: true,
     title: '7-Day Allergy-Safe Meal Plans',
-    desc: 'Preview 1 sample day Free, or upgrade to Pro ($9.99/mo) for full 7-day vegan, veg, eggetarian, halal & keto menus with grocery lists.',
+    desc: 'Pro ($9.99/mo) generates and saves 7-day vegan, veg, eggetarian, halal & keto menus with meal swaps & grocery checklists.',
   },
   {
     icon: TrendingUp,
     pro: true,
-    title: 'Moving Average & Goal Forecast',
-    desc: 'Free basic weight check-ins, or unlock Pro 7-day trend charts, body measurements, goal-date forecasts & local check-in photos.',
+    title: 'Weight Trend, Measurements & Photos',
+    desc: 'Log weigh-ins, 7-day moving averages, goal-date forecasts, body measurements & private cloud check-in photos across devices.',
   },
   {
     icon: BookOpen,
     pro: false,
     title: '162+ Exercise Form Library',
-    desc: 'Step-by-step form cues, common mistakes, and movement alternatives filtered by muscle, equipment, and difficulty.',
+    desc: 'Free forever without DB storage: step-by-step form cues, common mistakes, and movement alternatives by muscle.',
   },
   {
     icon: BarChart3,
     pro: true,
     title: 'Weekly Progress Scorecards',
-    desc: 'Printable and shareable weekly Pro reports summarizing workouts lifted, calorie adherence, weight change & next-week targets.',
+    desc: 'Printable PDF and shareable PNG Pro reports summarizing workouts lifted, calorie adherence, weight change & next-week targets.',
   },
   {
     icon: Calculator,
     pro: false,
     title: 'Mifflin-St Jeor & Macro Calculators',
-    desc: 'Instant BMR, TDEE, protein, and macro split calculators supporting both metric (kg/cm) and imperial (lb/ft-in) units.',
+    desc: 'Free interactive BMR, TDEE, protein, and macro split calculators supporting both metric (kg/cm) and imperial (lb/ft-in) units.',
   },
   {
     icon: ShieldCheck,
-    pro: false,
+    pro: true,
     title: 'Cross-Device Cloud Sync & JSON Export',
-    desc: 'Profile, workout logs, food diaries, and body progress sync automatically to Cloud Firestore across devices, with JSON backup anytime.',
+    desc: 'All Pro fitness, nutrition, and body logs persist securely in Cloud Firestore per account—auto-populating on every device.',
   },
 ];
 
@@ -387,10 +387,10 @@ export default function LandingPage() {
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
                   {[
-                    'BMR/TDEE & daily calorie target',
-                    'Baseline workout split + set logger',
-                    'Today-only calorie & water log (327+ foods)',
-                    '1 static sample meal day + simple weight log',
+                    'Free account login & subscription sync in Firestore',
+                    'Interactive BMR, TDEE, Macro & Protein calculators',
+                    'Read-only 327+ Indian/UK/EU/US food nutrition database',
+                    'Read-only 162+ exercise form guides & training articles',
                   ].map((line) => (
                     <li key={line} className="flex items-center gap-2">
                       <Check className="h-4 w-4 shrink-0 text-accent-500" />
@@ -421,10 +421,10 @@ export default function LandingPage() {
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink">
                   {[
-                    'Full macro & micronutrient targets + multi-day diary + custom foods',
-                    'Full 7-day meal plans, grocery lists, meal swaps & unlimited regeneration',
-                    'One-tap exercise swaps & adaptive weekly workout progression',
-                    'Moving-average forecast charts, measurements, photos & PDF weekly reports',
+                    'Onboarding targets, workouts & set/rep logger saved in Cloud Firestore',
+                    'Food diary, water tracker, custom foods, full macros & micros saved in DB',
+                    'Full 7-day allergy-safe meal plans, swaps & grocery checklist saved in DB',
+                    'Weight forecast charts, measurements, photos, JSON backup & weekly reports',
                   ].map((line) => (
                     <li key={line} className="flex items-center gap-2">
                       <Check className="h-4 w-4 shrink-0 text-accent-500" />

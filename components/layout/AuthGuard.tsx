@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useAppStore } from '@/store/useAppStore';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -17,6 +18,7 @@ export function AuthGuard({ children, requireOnboarding = true }: AuthGuardProps
   const router = useRouter();
   const pathname = usePathname();
   const { user, loading: authLoading, configured, signOut } = useAuth();
+  const { plan, loading: subLoading } = useSubscription();
   const hydrated = useAppStore((s) => s.hydrated);
   const hydrating = useAppStore((s) => s.hydrating);
   const syncError = useAppStore((s) => s.syncError);
@@ -24,7 +26,7 @@ export function AuthGuard({ children, requireOnboarding = true }: AuthGuardProps
   const profile = useAppStore((s) => s.bundle.profile);
 
   useEffect(() => {
-    if (authLoading || hydrating || syncError) return;
+    if (authLoading || subLoading || hydrating || syncError) return;
 
     if (!user) {
       const next = pathname ? `?next=${encodeURIComponent(pathname)}` : '';
@@ -32,15 +34,24 @@ export function AuthGuard({ children, requireOnboarding = true }: AuthGuardProps
       return;
     }
 
-    if (hydrated && requireOnboarding && !profile?.onboarded && pathname !== '/onboarding') {
+    // Only Pro subscribers persist personalized onboarding & training data in Firestore
+    if (
+      plan === 'pro' &&
+      hydrated &&
+      requireOnboarding &&
+      !profile?.onboarded &&
+      pathname !== '/onboarding'
+    ) {
       router.replace('/onboarding');
     }
   }, [
     authLoading,
+    subLoading,
     hydrating,
     hydrated,
     syncError,
     user,
+    plan,
     profile,
     requireOnboarding,
     pathname,
@@ -90,7 +101,10 @@ export function AuthGuard({ children, requireOnboarding = true }: AuthGuardProps
     );
   }
 
-  if (authLoading || !user || !hydrated || (requireOnboarding && !profile?.onboarded)) {
+  const awaitingProOnboardingRedirect =
+    plan === 'pro' && requireOnboarding && !profile?.onboarded && pathname !== '/onboarding';
+
+  if (authLoading || subLoading || !user || !hydrated || awaitingProOnboardingRedirect) {
     return (
       <div className="mx-auto max-w-5xl space-y-4 p-6">
         <Skeleton className="h-10 w-56" />

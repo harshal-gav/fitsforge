@@ -2,27 +2,79 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Subscription document stored per user at users/{uid}/subscription/current
-    // Users may read their own subscription state in real time,
-    // and can NEVER write to it (only Firebase Admin SDK inside the Dodo webhook writes).
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Verified Pro status stored on users/{uid} or users/{uid}/subscription/current
+    function isProOnUserDoc(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && (
+          get(/databases/$(database)/documents/users/$(uid)).data.isPro == true
+          || get(/databases/$(database)/documents/users/$(uid)).data.plan == 'pro'
+        );
+    }
+
+    function isProOnSubDoc(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid)/subscription/current)
+        && get(/databases/$(database)/documents/users/$(uid)/subscription/current).data.plan == 'pro';
+    }
+
+    function isProUser(uid) {
+      return isProOnUserDoc(uid) || isProOnSubDoc(uid);
+    }
+
+    // Clients may NEVER alter subscription or billing fields on users/{uid}
+    function hasSubscriptionFieldChanges() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'plan',
+        'isPro',
+        'subscriptionStatus',
+        'renewsAt',
+        'cancelAtPeriodEnd',
+        'dodoCustomerId',
+        'dodoSubscriptionId',
+        'lastEventId'
+      ]);
+    }
+
+    // Subscription subcollection document at users/{uid}/subscription/current
+    // Users can only read; only Firebase Admin SDK (webhook / sync / portal) can write.
     match /users/{uid}/subscription/{docId} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+      allow read: if isOwner(uid);
       allow write: if false;
     }
 
-    // Main user document (profile, goals, targets, onboarding state)
+    // Main user document at users/{uid}
+    // - On signup/first login, client creates basic Free account doc only (plan: 'free', isPro: false).
+    // - Updating onboarding/profile fields in users/{uid} requires Pro access and cannot touch billing fields.
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+                    && request.resource.data.uid == uid
+                    && request.resource.data.plan == 'free'
+                    && request.resource.data.isPro == false
+                    && request.resource.data.subscriptionStatus == 'free'
+                    && !('dodoSubscriptionId' in request.resource.data)
+                    && !('dodoCustomerId' in request.resource.data);
+      allow update: if isOwner(uid)
+                    && !hasSubscriptionFieldChanges()
+                    && isProUser(uid);
+      allow delete: if isOwner(uid);
     }
 
-    // Modular fitness & nutrition documents (workout_plan, workout_logs, nutrition, meal_plan)
+    // All fitness, nutrition, workout, and meal-plan persistence requires Pro access
     match /users/{uid}/fitness_data/{docId} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isProUser(uid);
+      allow delete: if isOwner(uid);
     }
 
-    // Body progress & weight check-in entries (including optional compressed progress photo)
+    // All weight check-in, body measurement, and progress photo entries require Pro access
     match /users/{uid}/progress_entries/{entryId} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isProUser(uid);
+      allow delete: if isOwner(uid);
     }
 
     match /{document=**} {

@@ -158,7 +158,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           )}
           <div className="flex items-center justify-between gap-2">
-            <UnitToggle value={unitSystem} onChange={setUnitSystem} />
+            {plan === 'pro' ? (
+              <UnitToggle value={unitSystem} onChange={setUnitSystem} />
+            ) : (
+              <Link href="/pricing" className="text-xs font-semibold text-ink-muted hover:text-ink">
+                Pro unlocks DB sync
+              </Link>
+            )}
             <ThemeToggle />
           </div>
           <div className="flex items-center justify-between rounded-xl bg-surface-muted/70 px-3 py-2">
@@ -281,7 +287,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span>{BRAND_CONFIG.pricing.pro.label} USD/mo</span>
                 </Link>
               )}
-              <UnitToggle value={unitSystem} onChange={setUnitSystem} />
+              {plan === 'pro' && <UnitToggle value={unitSystem} onChange={setUnitSystem} />}
               <button
                 type="button"
                 onClick={handleLogout}

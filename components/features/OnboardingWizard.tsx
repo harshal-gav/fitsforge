@@ -12,6 +12,7 @@ import { onboardingInputSchema } from '@/lib/validation/schemas';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { toDateKey } from '@/lib/utils/date';
 import { useAuth } from '@/hooks/useAuth';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useToast } from '@/hooks/useToast';
 import { useAppStore } from '@/store/useAppStore';
 import type {
@@ -30,7 +31,9 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { Select } from '@/components/ui/Select';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { UnitToggle } from '@/components/ui/UnitToggle';
+import { ProGate } from '@/components/subscription/ProGate';
 import { cn } from '@/lib/utils/cn';
 
 const EQUIPMENT_LIST: Array<{ value: EquipmentOption; label: string }> = [
@@ -58,6 +61,7 @@ const ALLERGY_OPTIONS = [
 
 export function OnboardingWizard() {
   const { user } = useAuth();
+  const { plan, loading: subLoading } = useSubscription();
   const { toast } = useToast();
   const existingProfile = useAppStore((s) => s.bundle.profile);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
@@ -380,326 +384,362 @@ export function OnboardingWizard() {
           <UnitToggle value={unitSystem} onChange={handleUnitToggle} />
         </div>
 
-        <div className="mb-6 grid grid-cols-3 gap-2">
-          {[1, 2, 3].map((idx) => (
-            <div
-              key={idx}
-              className={cn(
-                'h-2 rounded-pill transition-colors',
-                idx <= step ? 'bg-accent-500' : 'bg-surface-muted',
-              )}
-            />
-          ))}
-        </div>
-
-        <Card padding="lg">
-          {formError && (
-            <div
-              role="alert"
-              className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300"
-            >
-              {formError}
+        {subLoading ? (
+          <Skeleton className="h-80 w-full" />
+        ) : plan !== 'pro' ? (
+          <div className="space-y-4">
+            <ProGate feature="cloud_onboarding">
+              <div />
+            </ProGate>
+            <div className="flex flex-wrap justify-between gap-2 text-xs text-ink-muted">
+              <Link href="/dashboard" className="font-semibold text-accent-600 hover:underline">
+                ← Back to Dashboard
+              </Link>
+              <Link href="/calculators" className="font-semibold text-ink hover:underline">
+                Use Free BMR/TDEE Calculators →
+              </Link>
             </div>
-          )}
+          </div>
+        ) : (
+          <>
+            <div className="mb-6 grid grid-cols-3 gap-2">
+              {[1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className={cn(
+                    'h-2 rounded-pill transition-colors',
+                    idx <= step ? 'bg-accent-500' : 'bg-surface-muted',
+                  )}
+                />
+              ))}
+            </div>
 
-          {step === 1 && (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-xl font-bold text-ink">Goals & Body Metrics</h1>
-                <p className="mt-1 text-sm text-ink-muted">
-                  We calculate your BMR, TDEE, and calorie targets and sync them to your account
-                  across devices.
-                </p>
-              </div>
-
-              <Input
-                label="Your name"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="How should we greet you?"
-              />
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-ink">Primary goal</label>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {[
-                    { id: 'build_muscle', label: 'Build Muscle', desc: 'Lean +250 kcal surplus' },
-                    { id: 'lose_weight', label: 'Lose Weight', desc: 'Steady -450 kcal cut' },
-                    { id: 'maintain', label: 'Maintain', desc: 'Recomp at TDEE' },
-                    { id: 'general_fitness', label: 'General Fitness', desc: 'Strength + energy' },
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setGoal(item.id as FitnessGoal)}
-                      className={cn(
-                        'rounded-xl border p-3 text-left transition',
-                        goal === item.id
-                          ? 'border-accent-500 bg-accent-500/10'
-                          : 'border-border hover:bg-surface-muted/60',
-                      )}
-                    >
-                      <p className="text-sm font-semibold text-ink">{item.label}</p>
-                      <p className="text-xs text-ink-muted">{item.desc}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Select
-                  label="Sex (for BMR equation)"
-                  value={sex}
-                  onChange={(e) => setSex(e.target.value as BiologicalSex)}
+            <Card padding="lg">
+              {formError && (
+                <div
+                  role="alert"
+                  className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300"
                 >
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other / Prefer not to say</option>
-                </Select>
+                  {formError}
+                </div>
+              )}
 
-                <NumberInput label="Age" placeholder="e.g. 28" value={age} onValueChange={setAge} />
-              </div>
+              {step === 1 && (
+                <div className="space-y-5">
+                  <div>
+                    <h1 className="text-xl font-bold text-ink">Goals & Body Metrics</h1>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      We calculate your BMR, TDEE, and calorie targets and sync them to your account
+                      across devices.
+                    </p>
+                  </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                {unitSystem === 'metric' ? (
-                  <NumberInput
-                    label="Height (cm)"
-                    allowDecimal
-                    placeholder="e.g. 175"
-                    value={heightCmInput}
-                    onValueChange={setHeightCmInput}
+                  <Input
+                    label="Your name"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="How should we greet you?"
                   />
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-ink">Primary goal</label>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {[
+                        {
+                          id: 'build_muscle',
+                          label: 'Build Muscle',
+                          desc: 'Lean +250 kcal surplus',
+                        },
+                        { id: 'lose_weight', label: 'Lose Weight', desc: 'Steady -450 kcal cut' },
+                        { id: 'maintain', label: 'Maintain', desc: 'Recomp at TDEE' },
+                        {
+                          id: 'general_fitness',
+                          label: 'General Fitness',
+                          desc: 'Strength + energy',
+                        },
+                      ].map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setGoal(item.id as FitnessGoal)}
+                          className={cn(
+                            'rounded-xl border p-3 text-left transition',
+                            goal === item.id
+                              ? 'border-accent-500 bg-accent-500/10'
+                              : 'border-border hover:bg-surface-muted/60',
+                          )}
+                        >
+                          <p className="text-sm font-semibold text-ink">{item.label}</p>
+                          <p className="text-xs text-ink-muted">{item.desc}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Select
+                      label="Sex (for BMR equation)"
+                      value={sex}
+                      onChange={(e) => setSex(e.target.value as BiologicalSex)}
+                    >
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other / Prefer not to say</option>
+                    </Select>
+
                     <NumberInput
-                      label="Height (ft)"
-                      placeholder="e.g. 5"
-                      value={heightFtInput}
-                      onValueChange={setHeightFtInput}
-                    />
-                    <NumberInput
-                      label="Height (in)"
-                      placeholder="e.g. 9"
-                      value={heightInInput}
-                      onValueChange={setHeightInInput}
+                      label="Age"
+                      placeholder="e.g. 28"
+                      value={age}
+                      onValueChange={setAge}
                     />
                   </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {unitSystem === 'metric' ? (
+                      <NumberInput
+                        label="Height (cm)"
+                        allowDecimal
+                        placeholder="e.g. 175"
+                        value={heightCmInput}
+                        onValueChange={setHeightCmInput}
+                      />
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <NumberInput
+                          label="Height (ft)"
+                          placeholder="e.g. 5"
+                          value={heightFtInput}
+                          onValueChange={setHeightFtInput}
+                        />
+                        <NumberInput
+                          label="Height (in)"
+                          placeholder="e.g. 9"
+                          value={heightInInput}
+                          onValueChange={setHeightInInput}
+                        />
+                      </div>
+                    )}
+
+                    <NumberInput
+                      label={`Current weight (${unitSystem === 'metric' ? 'kg' : 'lb'})`}
+                      allowDecimal
+                      placeholder={unitSystem === 'metric' ? 'e.g. 74' : 'e.g. 163'}
+                      value={weightInput}
+                      onValueChange={setWeightInput}
+                    />
+                  </div>
+
+                  <NumberInput
+                    label={`Target weight (${unitSystem === 'metric' ? 'kg' : 'lb'})`}
+                    allowDecimal
+                    placeholder={unitSystem === 'metric' ? 'e.g. 76' : 'e.g. 168'}
+                    value={targetWeightInput}
+                    onValueChange={setTargetWeightInput}
+                  />
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-5">
+                  <div>
+                    <h1 className="text-xl font-bold text-ink">Training & Activity</h1>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      Used to generate your personalized weekly workout split and TDEE multiplier.
+                    </p>
+                  </div>
+
+                  <Select
+                    label="Daily activity level (outside workouts)"
+                    value={activityLevel}
+                    onChange={(e) => setActivityLevel(e.target.value as ActivityLevel)}
+                  >
+                    <option value="sedentary">Sedentary (desk job, &lt;4k steps/day)</option>
+                    <option value="light">Lightly active (1–2 workouts/wk, 5–7k steps)</option>
+                    <option value="moderate">
+                      Moderately active (3–5 workouts/wk, 7–9k steps)
+                    </option>
+                    <option value="active">Very active (daily training or physical job)</option>
+                    <option value="very_active">Athlete (2x/day or high-volume endurance)</option>
+                  </Select>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Select
+                      label="Training experience"
+                      value={experienceLevel}
+                      onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
+                    >
+                      <option value="beginner">Beginner (0–1 yr consistent)</option>
+                      <option value="intermediate">Intermediate (1–3 yrs)</option>
+                      <option value="advanced">Advanced (3+ yrs)</option>
+                    </Select>
+
+                    <Select
+                      label="Workout days per week"
+                      value={daysPerWeek}
+                      onChange={(e) => setDaysPerWeek(Number(e.target.value))}
+                    >
+                      {[2, 3, 4, 5, 6].map((d) => (
+                        <option key={d} value={d}>
+                          {d} days / week
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-ink">
+                      Available equipment
+                    </label>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {EQUIPMENT_LIST.map((item) => {
+                        const selected = equipment.includes(item.value);
+                        return (
+                          <button
+                            key={item.value}
+                            type="button"
+                            onClick={() => toggleEquipment(item.value)}
+                            className={cn(
+                              'flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition',
+                              selected
+                                ? 'border-accent-500 bg-accent-500/15 text-accent-700 dark:text-accent-300'
+                                : 'border-border text-ink-muted hover:bg-surface-muted',
+                            )}
+                          >
+                            <span>{item.label}</span>
+                            {selected && <Check className="h-3.5 w-3.5" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="space-y-5">
+                  <div>
+                    <h1 className="text-xl font-bold text-ink">Diet, Allergies & Daily Targets</h1>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      Includes Indian, UK, European, and US foods matched to your preferences.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Select
+                      label="Diet preference"
+                      value={dietPreference}
+                      onChange={(e) => setDietPreference(e.target.value as DietPreference)}
+                    >
+                      <option value="omnivore">Omnivore</option>
+                      <option value="eggetarian">Eggetarian</option>
+                      <option value="vegetarian">Vegetarian (Lacto-veg)</option>
+                      <option value="vegan">Vegan</option>
+                      <option value="pescatarian">Pescatarian</option>
+                      <option value="halal">Halal</option>
+                      <option value="keto">Low-Carb / Keto</option>
+                    </Select>
+
+                    <Select
+                      label="Preferred cuisine style"
+                      value={cuisinePreference}
+                      onChange={(e) => setCuisinePreference(e.target.value as CuisinePreference)}
+                    >
+                      <option value="mixed">Global Mix (Indian, UK, EU, US)</option>
+                      <option value="indian">Indian Focus</option>
+                      <option value="european">European & Mediterranean</option>
+                      <option value="western">US & UK Favorites</option>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-ink">
+                      Allergies / Avoidances
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {ALLERGY_OPTIONS.map((alg) => {
+                        const active = allergies.includes(alg);
+                        return (
+                          <button
+                            key={alg}
+                            type="button"
+                            onClick={() => toggleAllergy(alg)}
+                            className={cn(
+                              'rounded-pill border px-3 py-1 text-xs font-semibold capitalize transition',
+                              active
+                                ? 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                : 'border-border text-ink-muted hover:bg-surface-muted',
+                            )}
+                          >
+                            {alg}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Computed Targets Preview */}
+                  <div className="rounded-2xl border border-accent-500/30 bg-accent-500/5 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+                      Calculated Daily Blueprint (Mifflin-St Jeor)
+                    </p>
+                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      <div>
+                        <p className="text-xs text-ink-muted">BMR / TDEE</p>
+                        <p className="font-mono text-sm font-bold text-ink">
+                          {previewMetrics.bmr} / {previewMetrics.tdee}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-ink-muted">Calorie Target</p>
+                        <p className="font-mono text-lg font-extrabold text-accent-600 dark:text-accent-400">
+                          {previewMetrics.dailyCalorieTarget} kcal
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-ink-muted">P / C / F</p>
+                        <p className="font-mono text-sm font-bold text-ink">
+                          {previewMetrics.macroTargets.proteinG}g /{' '}
+                          {previewMetrics.macroTargets.carbsG}g / {previewMetrics.macroTargets.fatG}
+                          g
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-ink-muted">Hydration</p>
+                        <p className="font-mono text-sm font-bold text-ink">
+                          {(previewMetrics.waterTargetMl / 1000).toFixed(1)} L/day
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
+                {step > 1 ? (
+                  <Button variant="outline" onClick={() => setStep((s) => s - 1)}>
+                    <ArrowLeft className="h-4 w-4" />
+                    Back
+                  </Button>
+                ) : (
+                  <div />
                 )}
 
-                <NumberInput
-                  label={`Current weight (${unitSystem === 'metric' ? 'kg' : 'lb'})`}
-                  allowDecimal
-                  placeholder={unitSystem === 'metric' ? 'e.g. 74' : 'e.g. 163'}
-                  value={weightInput}
-                  onValueChange={setWeightInput}
-                />
+                {step < 3 ? (
+                  <Button onClick={handleNext}>
+                    Continue
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button onClick={handleFinish} loading={saving}>
+                    <Sparkles className="h-4 w-4" />
+                    Build My Plan
+                  </Button>
+                )}
               </div>
-
-              <NumberInput
-                label={`Target weight (${unitSystem === 'metric' ? 'kg' : 'lb'})`}
-                allowDecimal
-                placeholder={unitSystem === 'metric' ? 'e.g. 76' : 'e.g. 168'}
-                value={targetWeightInput}
-                onValueChange={setTargetWeightInput}
-              />
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-xl font-bold text-ink">Training & Activity</h1>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Used to generate your personalized weekly workout split and TDEE multiplier.
-                </p>
-              </div>
-
-              <Select
-                label="Daily activity level (outside workouts)"
-                value={activityLevel}
-                onChange={(e) => setActivityLevel(e.target.value as ActivityLevel)}
-              >
-                <option value="sedentary">Sedentary (desk job, &lt;4k steps/day)</option>
-                <option value="light">Lightly active (1–2 workouts/wk, 5–7k steps)</option>
-                <option value="moderate">Moderately active (3–5 workouts/wk, 7–9k steps)</option>
-                <option value="active">Very active (daily training or physical job)</option>
-                <option value="very_active">Athlete (2x/day or high-volume endurance)</option>
-              </Select>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Select
-                  label="Training experience"
-                  value={experienceLevel}
-                  onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-                >
-                  <option value="beginner">Beginner (0–1 yr consistent)</option>
-                  <option value="intermediate">Intermediate (1–3 yrs)</option>
-                  <option value="advanced">Advanced (3+ yrs)</option>
-                </Select>
-
-                <Select
-                  label="Workout days per week"
-                  value={daysPerWeek}
-                  onChange={(e) => setDaysPerWeek(Number(e.target.value))}
-                >
-                  {[2, 3, 4, 5, 6].map((d) => (
-                    <option key={d} value={d}>
-                      {d} days / week
-                    </option>
-                  ))}
-                </Select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-ink">
-                  Available equipment
-                </label>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {EQUIPMENT_LIST.map((item) => {
-                    const selected = equipment.includes(item.value);
-                    return (
-                      <button
-                        key={item.value}
-                        type="button"
-                        onClick={() => toggleEquipment(item.value)}
-                        className={cn(
-                          'flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition',
-                          selected
-                            ? 'border-accent-500 bg-accent-500/15 text-accent-700 dark:text-accent-300'
-                            : 'border-border text-ink-muted hover:bg-surface-muted',
-                        )}
-                      >
-                        <span>{item.label}</span>
-                        {selected && <Check className="h-3.5 w-3.5" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-xl font-bold text-ink">Diet, Allergies & Daily Targets</h1>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Includes Indian, UK, European, and US foods matched to your preferences.
-                </p>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Select
-                  label="Diet preference"
-                  value={dietPreference}
-                  onChange={(e) => setDietPreference(e.target.value as DietPreference)}
-                >
-                  <option value="omnivore">Omnivore</option>
-                  <option value="eggetarian">Eggetarian</option>
-                  <option value="vegetarian">Vegetarian (Lacto-veg)</option>
-                  <option value="vegan">Vegan</option>
-                  <option value="pescatarian">Pescatarian</option>
-                  <option value="halal">Halal</option>
-                  <option value="keto">Low-Carb / Keto</option>
-                </Select>
-
-                <Select
-                  label="Preferred cuisine style"
-                  value={cuisinePreference}
-                  onChange={(e) => setCuisinePreference(e.target.value as CuisinePreference)}
-                >
-                  <option value="mixed">Global Mix (Indian, UK, EU, US)</option>
-                  <option value="indian">Indian Focus</option>
-                  <option value="european">European & Mediterranean</option>
-                  <option value="western">US & UK Favorites</option>
-                </Select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-ink">
-                  Allergies / Avoidances
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {ALLERGY_OPTIONS.map((alg) => {
-                    const active = allergies.includes(alg);
-                    return (
-                      <button
-                        key={alg}
-                        type="button"
-                        onClick={() => toggleAllergy(alg)}
-                        className={cn(
-                          'rounded-pill border px-3 py-1 text-xs font-semibold capitalize transition',
-                          active
-                            ? 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                            : 'border-border text-ink-muted hover:bg-surface-muted',
-                        )}
-                      >
-                        {alg}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Computed Targets Preview */}
-              <div className="rounded-2xl border border-accent-500/30 bg-accent-500/5 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
-                  Calculated Daily Blueprint (Mifflin-St Jeor)
-                </p>
-                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div>
-                    <p className="text-xs text-ink-muted">BMR / TDEE</p>
-                    <p className="font-mono text-sm font-bold text-ink">
-                      {previewMetrics.bmr} / {previewMetrics.tdee}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-ink-muted">Calorie Target</p>
-                    <p className="font-mono text-lg font-extrabold text-accent-600 dark:text-accent-400">
-                      {previewMetrics.dailyCalorieTarget} kcal
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-ink-muted">P / C / F</p>
-                    <p className="font-mono text-sm font-bold text-ink">
-                      {previewMetrics.macroTargets.proteinG}g / {previewMetrics.macroTargets.carbsG}
-                      g / {previewMetrics.macroTargets.fatG}g
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-ink-muted">Hydration</p>
-                    <p className="font-mono text-sm font-bold text-ink">
-                      {(previewMetrics.waterTargetMl / 1000).toFixed(1)} L/day
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5">
-            {step > 1 ? (
-              <Button variant="outline" onClick={() => setStep((s) => s - 1)}>
-                <ArrowLeft className="h-4 w-4" />
-                Back
-              </Button>
-            ) : (
-              <div />
-            )}
-
-            {step < 3 ? (
-              <Button onClick={handleNext}>
-                Continue
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            ) : (
-              <Button onClick={handleFinish} loading={saving}>
-                <Sparkles className="h-4 w-4" />
-                Build My Plan
-              </Button>
-            )}
-          </div>
-        </Card>
+            </Card>
+          </>
+        )}
       </div>
     </div>
   );

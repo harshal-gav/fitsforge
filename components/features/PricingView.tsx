@@ -18,27 +18,37 @@ const COMPARISON_ROWS: Array<{
   free: string | boolean;
   pro: string | boolean;
 }> = [
-  { feature: 'BMR / TDEE & calorie target calculator', free: true, pro: true },
-  { feature: 'Structured workout split & set logger', free: 'Baseline split', pro: true },
-  { feature: 'One-tap equipment exercise swaps', free: false, pro: true },
-  { feature: 'Adaptive weekly progression regeneration', free: false, pro: true },
+  { feature: 'Account login & Free/Pro status saved in Firestore', free: true, pro: true },
+  { feature: 'Interactive BMR, TDEE, Macro & Protein calculators', free: true, pro: true },
+  { feature: '327+ regional food nutrition lookup (Indian/UK/EU/US)', free: true, pro: true },
+  { feature: '162+ exercise form guides & movement alternatives', free: true, pro: true },
+  { feature: 'Personalized onboarding profile & targets saved in DB', free: false, pro: true },
   {
-    feature: 'Daily food & water log (327+ regional foods)',
-    free: 'Today only',
-    pro: 'Unlimited dates',
+    feature: 'Workout splits, set/rep logger, swaps & adaptive progression in DB',
+    free: false,
+    pro: true,
   },
-  { feature: 'Custom foods & full macro / micronutrient bars', free: false, pro: true },
   {
-    feature: 'Personalized meal plan & grocery list',
-    free: '1 sample day',
-    pro: 'Full 7 days + grocery list',
+    feature: 'Daily food & water diary, custom foods & full macros/micros in DB',
+    free: false,
+    pro: true,
   },
-  { feature: 'Unlimited meal swaps & regeneration', free: false, pro: true },
-  { feature: 'Weight check-in tracking', free: 'Basic weight only', pro: true },
-  { feature: 'Moving-average chart, measurements & check-in photos', free: false, pro: true },
-  { feature: '162+ exercise form guides', free: true, pro: true },
-  { feature: 'Weekly printable PDF & shareable PNG reports', free: 'Blurred preview', pro: true },
-  { feature: 'Automatic cross-device cloud sync & JSON backup', free: true, pro: true },
+  {
+    feature: 'Personalized 7-day meal plans, swaps & grocery checklist in DB',
+    free: false,
+    pro: true,
+  },
+  {
+    feature: 'Weight check-ins, moving-average forecast, measurements & photos in DB',
+    free: false,
+    pro: true,
+  },
+  { feature: 'Weekly printable PDF & shareable PNG performance reports', free: false, pro: true },
+  {
+    feature: 'Automatic cross-device Cloud Firestore sync & JSON backup export',
+    free: false,
+    pro: true,
+  },
 ];
 
 export function PricingView() {
@@ -52,11 +62,12 @@ export function PricingView() {
           Pro Membership · $9.99 USD / month
         </Badge>
         <h1 className="text-3xl font-extrabold text-ink sm:text-5xl">
-          Simple Free Essentials. Full Power for $9.99 USD/mo.
+          Free Calculators &amp; Guides. Full Cloud App for $9.99/mo.
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-ink-muted">
-          Start with basic daily calorie and baseline workout logging, or unlock every nutrition,
-          meal-planning, progressive training, and report tool with FitsForge Pro.
+          Use free interactive calculators and our global food/exercise libraries anytime, or unlock
+          Pro ($9.99 USD/month) to save workouts, food logs, 7-day meal plans, body progress, and
+          reports across devices in Cloud Firestore.
         </p>
       </div>
 

@@ -10,14 +10,15 @@
 
 1. **Frontend-Heavy Product Engine**:
    - BMR/TDEE calculations (Mifflin-St Jeor), macro splits, adaptive workout split generation, 7-day meal planning, weight moving-average & goal projections, and weekly progress scorecards run entirely in the browser.
-   - All user profile metrics, fitness logs, custom foods, meal plans, and progress check-ins persist in **Cloud Firestore** under `users/{uid}` (with modular subcollections `fitness_data/*` and `progress_entries/*`) via `/lib/storage` so logging in on any device auto-populates all data automatically. Includes full JSON export & import.
+   - Every authenticated user's base account doc (`users/{uid}`) is created on login with `plan: "free"`, `isPro: false`, `subscriptionStatus: "free"`.
+   - All DB-persisted fitness logs, onboarding blueprints, workout plans, meal plans, food/water diaries, custom foods, progress check-ins, and JSON backups require **Pro access** (enforced both in `<ProGate>` and in `firestore.rules`), syncing across devices under `users/{uid}`, `users/{uid}/fitness_data/*`, and `users/{uid}/progress_entries/*`.
 2. **Minimal Secret-Keeping Backend (`/app/api/*`)**:
    - `POST /api/checkout`: Verifies Firebase ID token via Firebase Admin SDK, creates a Dodo Payments hosted checkout session (`metadata.firebaseUid`), and returns `checkoutUrl`.
-   - `POST /api/portal`: Verifies Firebase ID token, reads `dodoCustomerId` from Firestore, and returns a Dodo Customer Portal link.
-   - `POST /api/webhooks/dodo`: Cryptographically verifies Dodo Standard Webhooks signatures, enforces idempotency via `webhook_events/{webhookId}`, and updates `users/{uid}/subscription/current` in Firestore.
+   - `POST /api/portal`: Verifies Firebase ID token, reads `dodoCustomerId` from Firestore, and returns a Dodo Customer Portal link (or performs self-service cancellation mirrored to both docs).
+   - `POST /api/webhooks/dodo`: Cryptographically verifies Dodo Standard Webhooks signatures, enforces idempotency via `webhook_events/{webhookId}`, and updates **both** `users/{uid}/subscription/current` and `users/{uid}` (`plan`, `isPro`, `subscriptionStatus`, etc.) in Firestore.
 3. **Real-Time Subscription Gating**:
-   - `useSubscription()` subscribes via `onSnapshot` to `users/{uid}/subscription/current` (Firestore requires an even number of path segments, so the single per-user subscription doc under `users/{uid}/subscription` lives at `current`).
-   - `<ProGate>` and `canUse(feature)` enforce Free vs Pro access ($9.99 USD/month) across exercise swaps, adaptive workout regeneration, full macros/micronutrients, 7-day meal plans, progress forecasts, and weekly reports.
+   - `useSubscription()` subscribes via `onSnapshot` to both `users/{uid}/subscription/current` and `users/{uid}`.
+   - Free tier keeps login, interactive public BMR/TDEE/Macro/Protein calculators, and read-only food/exercise/guide libraries (`$0`); `<ProGate>` and `canUse(feature)` enforce Pro ($9.99 USD/month) across all DB-persisted features.
 
 ---
 
@@ -57,8 +58,9 @@ npm run build
 5. **Cloud Firestore & Security Rules**:
    - Enable **Firestore Database** in Native mode.
    - Deploy `firestore.rules` (using Firebase CLI `firebase deploy --only firestore:rules` or pasting into the Rules editor):
-     - Authenticated users (`request.auth.uid == uid`) can read and write their own `users/{uid}`, `users/{uid}/fitness_data/{docId}`, and `users/{uid}/progress_entries/{entryId}` documents for cross-device sync.
-     - Users can read their own `users/{uid}/subscription/{docId}` document, and can **never** write to subscription documents; only Firebase Admin SDK in `/api/webhooks/dodo` (or `/api/checkout` sync) writes them.
+     - Free users can create their initial account document (`users/{uid}` with `plan: 'free'`, `isPro: false`, `subscriptionStatus: 'free'`) and read their own records, while modifying subscription fields from the client SDK is strictly blocked.
+     - Pro users (`isPro == true` or `plan == 'pro'`) can read and write their own `users/{uid}` profile, `users/{uid}/fitness_data/{docId}`, and `users/{uid}/progress_entries/{entryId}` documents for cross-device sync.
+     - Only Firebase Admin SDK in `/api/webhooks/dodo` (or `/api/checkout` sync / `/api/portal`) writes subscription fields (`plan`, `isPro`, `subscriptionStatus`, `dodoCustomerId`, `dodoSubscriptionId`).
 
 ---
 

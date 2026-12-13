@@ -5,11 +5,11 @@
 - Canonical Website: https://www.fitsforge.com
 - Sitemap: https://www.fitsforge.com/sitemap.xml
 - Contact: support@fitsforge.com
-- Pricing: Free Starter ($0 forever, basic essentials) | Pro Membership ($9.99 USD/month, unlocks full macros, 7-day meal plans, exercise swaps, adaptive weekly progression, trend forecasts & weekly reports)
+- Pricing: Free Starter ($0 forever: account login, interactive TDEE/BMR/Macro/Protein calculators & read-only 327+ food / 162+ exercise guides) | Pro Membership ($9.99 USD/month: unlocks all Cloud Firestore persistence & cross-device sync for onboarding, workouts, food/water diary, 7-day meal plans, progress tracking, JSON export & weekly reports)
 - Disclaimer: FitsForge provides general fitness information and is not a substitute for professional medical advice.
 
 ## Key Public Tools & Pages
-- [Home](https://www.fitsforge.com): Product overview, Free Starter vs Pro ($9.99 USD/mo) features, and FAQ.
+- [Home](https://www.fitsforge.com): Product overview, Free calculators/guides ($0) vs Pro ($9.99 USD/mo) DB-persisted features, and FAQ.
 - [Pro Membership & Pricing](https://www.fitsforge.com/pricing): Full comparison between Free Starter ($0) and Pro Membership ($9.99 USD/month).
 - [Free Fitness Calculators](https://www.fitsforge.com/calculators): Interactive TDEE, BMR, Macro, and Protein intake calculators using the Mifflin-St Jeor equation.
 - [TDEE Calculator](https://www.fitsforge.com/calculators/tdee): Total Daily Energy Expenditure calculator (metric & imperial).

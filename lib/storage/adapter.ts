@@ -16,7 +16,14 @@ export interface NutritionSlice {
   waterLogs: DailyWaterLog[];
 }
 
+export interface EnsureUserDocInput {
+  uid: string;
+  email?: string | null;
+  displayName?: string | null;
+}
+
 export interface StorageAdapter {
+  ensureUserDocument(user: EnsureUserDocInput): Promise<void>;
   getBundle(uid: string): Promise<UserFitnessBundle>;
   saveBundle(uid: string, bundle: UserFitnessBundle): Promise<void>;
   clearBundle(uid: string): Promise<void>;

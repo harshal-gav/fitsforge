@@ -97,6 +97,12 @@ describe('Dodo Payments webhook processing', () => {
     expect(sub?.dodoCustomerId).toBe('cus_1');
     expect(sub?.dodoSubscriptionId).toBe('sub_1');
 
+    const userDoc = db.getDocData('users/uid_google_1');
+    expect(userDoc?.plan).toBe('pro');
+    expect(userDoc?.isPro).toBe(true);
+    expect(userDoc?.subscriptionStatus).toBe('active');
+    expect(userDoc?.dodoSubscriptionId).toBe('sub_1');
+
     // Duplicate webhook ID is a no-op
     const dup = await processDodoWebhookEvent(
       makeEvent('payment.failed', {
@@ -207,6 +213,11 @@ describe('Dodo Payments webhook processing', () => {
     expect(subAfterExpire?.plan).toBe('free');
     expect(subAfterExpire?.status).toBe('expired');
     expect(subAfterExpire?.cancelAtPeriodEnd).toBe(false);
+
+    const userAfterExpire = db.getDocData('users/uid_cancel');
+    expect(userAfterExpire?.plan).toBe('free');
+    expect(userAfterExpire?.isPro).toBe(false);
+    expect(userAfterExpire?.subscriptionStatus).toBe('expired');
   });
 
   it('ignores failure/cancellation webhooks from a stale non-active subscriptionId', async () => {

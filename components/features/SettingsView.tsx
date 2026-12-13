@@ -27,6 +27,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
 import { ManageSubscriptionButton } from '@/components/subscription/ManageSubscriptionButton';
+import { ProGate } from '@/components/subscription/ProGate';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 export function SettingsView() {
@@ -64,7 +65,7 @@ export function SettingsView() {
   const [confirmDeleteModal, setConfirmDeleteModal] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
 
-  if (!profile || !user) return null;
+  if (!user) return null;
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +73,11 @@ export function SettingsView() {
     try {
       const rawTarget = Number(targetWeightInput);
       const targetWeightKg =
-        unitSystem === 'imperial' ? lbToKg(rawTarget) : rawTarget || profile.targetWeightKg;
+        unitSystem === 'imperial'
+          ? lbToKg(rawTarget)
+          : rawTarget || (profile?.targetWeightKg ?? 75);
+
+      if (!profile) return;
 
       const bmr = computeBmr({
         weightKg: profile.weightKg,
@@ -300,16 +305,8 @@ export function SettingsView() {
 
       {/* Preferences Card */}
       <Card>
-        <h2 className="text-base font-bold text-ink">Display & Regional Units</h2>
+        <h2 className="text-base font-bold text-ink">Display &amp; Regional Units</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">Units</p>
-              <p className="text-xs text-ink-muted">Switch kg/cm and lb/ft everywhere</p>
-            </div>
-            <UnitToggle value={unitSystem} onChange={setUnitSystem} />
-          </div>
-
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-ink">Appearance</p>
@@ -332,108 +329,143 @@ export function SettingsView() {
               ))}
             </div>
           </div>
+
+          {plan === 'pro' && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ink">Units</p>
+                <p className="text-xs text-ink-muted">Switch kg/cm and lb/ft everywhere</p>
+              </div>
+              <UnitToggle value={unitSystem} onChange={setUnitSystem} />
+            </div>
+          )}
         </div>
       </Card>
 
-      {/* Profile Settings */}
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-ink">Fitness Profile & Targets</h2>
-          <Link href="/onboarding">
-            <Button variant="ghost" size="sm">
-              <RefreshCw className="h-3.5 w-3.5" />
-              Re-run full onboarding
-            </Button>
-          </Link>
-        </div>
+      {/* Profile Settings (DB-saved: Pro only) */}
+      {plan === 'pro' ? (
+        profile ? (
+          <Card>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-ink">Fitness Profile &amp; Targets</h2>
+              <Link href="/onboarding">
+                <Button variant="ghost" size="sm">
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Re-run full onboarding
+                </Button>
+              </Link>
+            </div>
 
-        <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Display name"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-            />
-            <Input
-              label={`Goal weight (${unitSystem === 'imperial' ? 'lb' : 'kg'})`}
-              type="number"
-              step="0.5"
-              value={targetWeightInput}
-              onChange={(e) => setTargetWeightInput(e.target.value)}
-            />
-          </div>
+            <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="Display name"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                />
+                <Input
+                  label={`Goal weight (${unitSystem === 'imperial' ? 'lb' : 'kg'})`}
+                  type="number"
+                  step="0.5"
+                  value={targetWeightInput}
+                  onChange={(e) => setTargetWeightInput(e.target.value)}
+                />
+              </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Select
-              label="Goal"
-              value={goal}
-              onChange={(e) => setGoal(e.target.value as FitnessGoal)}
-            >
-              <option value="build_muscle">Build Muscle</option>
-              <option value="lose_weight">Lose Weight</option>
-              <option value="maintain">Maintain</option>
-              <option value="general_fitness">General Fitness</option>
-            </Select>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Select
+                  label="Goal"
+                  value={goal}
+                  onChange={(e) => setGoal(e.target.value as FitnessGoal)}
+                >
+                  <option value="build_muscle">Build Muscle</option>
+                  <option value="lose_weight">Lose Weight</option>
+                  <option value="maintain">Maintain</option>
+                  <option value="general_fitness">General Fitness</option>
+                </Select>
 
-            <Select
-              label="Diet preference"
-              value={dietPreference}
-              onChange={(e) => setDietPreference(e.target.value as DietPreference)}
-            >
-              <option value="omnivore">Omnivore</option>
-              <option value="eggetarian">Eggetarian</option>
-              <option value="vegetarian">Vegetarian</option>
-              <option value="vegan">Vegan</option>
-              <option value="pescatarian">Pescatarian</option>
-              <option value="halal">Halal</option>
-              <option value="keto">Keto</option>
-            </Select>
+                <Select
+                  label="Diet preference"
+                  value={dietPreference}
+                  onChange={(e) => setDietPreference(e.target.value as DietPreference)}
+                >
+                  <option value="omnivore">Omnivore</option>
+                  <option value="eggetarian">Eggetarian</option>
+                  <option value="vegetarian">Vegetarian</option>
+                  <option value="vegan">Vegan</option>
+                  <option value="pescatarian">Pescatarian</option>
+                  <option value="halal">Halal</option>
+                  <option value="keto">Keto</option>
+                </Select>
 
-            <Select
-              label="Cuisine focus"
-              value={cuisinePreference}
-              onChange={(e) => setCuisinePreference(e.target.value as CuisinePreference)}
-            >
-              <option value="mixed">Global Mix</option>
-              <option value="indian">Indian</option>
-              <option value="european">European</option>
-              <option value="western">US & UK</option>
-            </Select>
-          </div>
+                <Select
+                  label="Cuisine focus"
+                  value={cuisinePreference}
+                  onChange={(e) => setCuisinePreference(e.target.value as CuisinePreference)}
+                >
+                  <option value="mixed">Global Mix</option>
+                  <option value="indian">Indian</option>
+                  <option value="european">European</option>
+                  <option value="western">US &amp; UK</option>
+                </Select>
+              </div>
 
-          <div className="flex justify-end">
-            <Button type="submit" loading={savingProfile}>
-              Save Profile Changes
-            </Button>
-          </div>
-        </form>
-      </Card>
+              <div className="flex justify-end">
+                <Button type="submit" loading={savingProfile}>
+                  Save Profile Changes
+                </Button>
+              </div>
+            </form>
+          </Card>
+        ) : (
+          <Card>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-ink">Fitness Profile &amp; Targets</h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Complete onboarding once to save your personalized targets to Firestore.
+                </p>
+              </div>
+              <Link href="/onboarding">
+                <Button size="sm">Complete Onboarding</Button>
+              </Link>
+            </div>
+          </Card>
+        )
+      ) : (
+        <ProGate feature="cloud_backup">
+          <div />
+        </ProGate>
+      )}
 
       {/* Data Portability & Danger Zone */}
       <Card>
-        <h2 className="text-base font-bold text-ink">Data Export, Import & Privacy</h2>
+        <h2 className="text-base font-bold text-ink">Data Export, Import &amp; Account</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Your workouts, food logs, meal plans, and body progress sync automatically to Cloud
-          Firestore across every device. Export anytime for a personal JSON backup.
+          {plan === 'pro'
+            ? 'Your workouts, food logs, meal plans, and body progress sync automatically to Cloud Firestore across every device. Export anytime for a personal JSON backup.'
+            : 'Upgrade to Pro ($9.99 USD/month) to persist fitness logs, meal plans, and JSON backups in Cloud Firestore.'}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Button variant="outline" onClick={handleExportJson}>
-            <Download className="h-4 w-4" />
-            Export Data (JSON)
-          </Button>
+        {plan === 'pro' && (
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button variant="outline" onClick={handleExportJson}>
+              <Download className="h-4 w-4" />
+              Export Data (JSON)
+            </Button>
 
-          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-card px-4 text-sm font-semibold text-ink transition hover:bg-surface-muted">
-            <Upload className="h-4 w-4" />
-            Import Backup (JSON)
-            <input
-              type="file"
-              accept="application/json,.json"
-              onChange={handleImportJson}
-              className="hidden"
-            />
-          </label>
-        </div>
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-card px-4 text-sm font-semibold text-ink transition hover:bg-surface-muted">
+              <Upload className="h-4 w-4" />
+              Import Backup (JSON)
+              <input
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportJson}
+                className="hidden"
+              />
+            </label>
+          </div>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           <div>
@@ -444,10 +476,12 @@ export function SettingsView() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => setConfirmClearModal(true)}>
-              <Trash2 className="h-4 w-4" />
-              Clear Fitness Data
-            </Button>
+            {plan === 'pro' && (
+              <Button variant="outline" size="sm" onClick={() => setConfirmClearModal(true)}>
+                <Trash2 className="h-4 w-4" />
+                Clear Fitness Data
+              </Button>
+            )}
             <Button variant="danger" size="sm" onClick={() => setConfirmDeleteModal(true)}>
               Delete Account
             </Button>

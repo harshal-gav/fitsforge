@@ -18,6 +18,7 @@ import {
 } from '@/lib/firebase/client';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { trackEvent } from '@/lib/analytics/ga';
+import { getFitnessStorage } from '@/lib/storage';
 import { setClientSessionCookies } from '@/lib/utils/cookies';
 import { useAppStore } from '@/store/useAppStore';
 import { useToast } from '@/hooks/useToast';
@@ -66,8 +67,17 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
   const configured = isFirebaseClientConfigured();
 
-  const finishAuthRedirect = async (uid: string) => {
-    await hydrateForUser(uid, true);
+  const finishAuthRedirect = async (authUser: {
+    uid: string;
+    email: string | null;
+    displayName: string | null;
+  }) => {
+    await getFitnessStorage().ensureUserDocument({
+      uid: authUser.uid,
+      email: authUser.email,
+      displayName: authUser.displayName,
+    });
+    await hydrateForUser(authUser.uid, true);
     const { bundle, syncError } = useAppStore.getState();
     if (syncError) {
       throw new Error(syncError);
@@ -75,15 +85,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     const onboarded = Boolean(bundle.profile?.onboarded);
     setClientSessionCookies(true, onboarded);
     if (nextParam && nextParam.startsWith('/')) {
-      const bypassOnboarding =
-        onboarded ||
-        nextParam.startsWith('/checkout') ||
-        nextParam.startsWith('/pricing') ||
-        nextParam.startsWith('/refund-policy');
-      window.location.assign(bypassOnboarding ? nextParam : '/onboarding');
+      window.location.assign(nextParam);
       return;
     }
-    window.location.assign(onboarded ? '/dashboard' : '/onboarding');
+    window.location.assign('/dashboard');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -113,14 +118,22 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         }
         toast({ title: `Welcome to ${BRAND_CONFIG.name}!`, variant: 'success' });
         void trackEvent('sign_up', { method: 'password' });
-        await finishAuthRedirect(cred.user.uid);
+        await finishAuthRedirect({
+          uid: cred.user.uid,
+          email: cred.user.email,
+          displayName: displayName.trim() || cred.user.displayName,
+        });
         return;
       }
 
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
       toast({ title: 'Signed in successfully', variant: 'success' });
       void trackEvent('login', { method: 'password' });
-      await finishAuthRedirect(cred.user.uid);
+      await finishAuthRedirect({
+        uid: cred.user.uid,
+        email: cred.user.email,
+        displayName: cred.user.displayName,
+      });
     } catch (err) {
       setErrorMsg(mapFirebaseError(err));
     } finally {
@@ -140,7 +153,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       const cred = await signInWithPopup(auth, createGoogleAuthProvider());
       toast({ title: 'Signed in with Google', variant: 'success' });
       void trackEvent(mode === 'signup' ? 'sign_up' : 'login', { method: 'google' });
-      await finishAuthRedirect(cred.user.uid);
+      await finishAuthRedirect({
+        uid: cred.user.uid,
+        email: cred.user.email,
+        displayName: cred.user.displayName,
+      });
     } catch (err) {
       setErrorMsg(mapFirebaseError(err));
     } finally {

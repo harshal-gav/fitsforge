@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Camera, Plus, Scale, ShieldCheck, Trash2 } from 'lucide-react';
 import { formatMeasurement, inToCm, kgToLb, lbToKg } from '@/lib/calculators/units';
@@ -60,7 +61,7 @@ export function ProgressTracker() {
   const progressEntries = useAppStore((s) => s.bundle.progressEntries);
   const addProgressEntry = useAppStore((s) => s.addProgressEntry);
   const removeProgressEntry = useAppStore((s) => s.removeProgressEntry);
-  const { plan } = useSubscription();
+  const { plan, loading: subLoading } = useSubscription();
   const { unitSystem, formatWeight } = useUnits();
   const showAdvancedProgress = canUse(plan, 'advanced_body_progress');
   const { toast } = useToast();
@@ -85,6 +86,33 @@ export function ProgressTracker() {
     const dailyDelta = profile.dailyCalorieTarget - profile.tdee;
     return projectGoalWeight(progressEntries, profile.weightKg, profile.targetWeightKg, dailyDelta);
   }, [profile, progressEntries]);
+
+  if (subLoading) {
+    return <Skeleton className="h-72 w-full" />;
+  }
+
+  if (plan !== 'pro') {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-ink">Weight &amp; Body Progress Tracker</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            Saving weigh-ins, moving-average trend projections, measurements, and check-in photos in
+            Cloud Firestore requires Pro Membership.
+          </p>
+        </div>
+        <ProGate feature="advanced_body_progress">
+          <div />
+        </ProGate>
+        <p className="text-xs text-ink-muted">
+          Need quick calorie math without saving?{' '}
+          <Link href="/calculators/tdee" className="font-semibold text-accent-600 underline">
+            Try the Free TDEE Calculator →
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   if (!profile) return null;
 

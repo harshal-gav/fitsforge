@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebase/client';
-import { subscriptionDocSegments } from '@/lib/firebase/paths';
+import { subscriptionDocSegments, userDocSegments } from '@/lib/firebase/paths';
 import type { PlanTier, SubscriptionState, SubscriptionStatus } from '@/types';
 import { useAuth } from './useAuth';
 
@@ -79,38 +79,93 @@ export function useSubscription(): UseSubscriptionResult {
     }
 
     setLoading(true);
-    const ref = doc(db, ...subscriptionDocSegments(user.uid));
+    const subRef = doc(db, ...subscriptionDocSegments(user.uid));
+    const userRef = doc(db, ...userDocSegments(user.uid));
 
-    const unsubscribe = onSnapshot(
-      ref,
-      (snapshot) => {
-        if (!snapshot.exists()) {
-          setSubscription(DEFAULT_SUBSCRIPTION);
-          setLoading(false);
-          return;
-        }
-        const raw = snapshot.data() as Partial<SubscriptionState>;
-        const resolvedPlan = resolvePlanFromDoc(raw);
-        setSubscription({
-          plan: resolvedPlan,
-          status: raw.status ?? (resolvedPlan === 'pro' ? 'active' : 'free'),
-          renewsAt: raw.renewsAt ?? null,
-          cancelAtPeriodEnd: Boolean(raw.cancelAtPeriodEnd),
-          dodoCustomerId: raw.dodoCustomerId ?? null,
-          dodoSubscriptionId: raw.dodoSubscriptionId ?? null,
-          lastEventId: raw.lastEventId ?? null,
-          updatedAt: raw.updatedAt ?? null,
-        });
-        setLoading(false);
-      },
-      () => {
-        // Fallback cleanly to Free tier if Firestore rules/network fail
+    let subRaw: Partial<SubscriptionState> | null = null;
+    let userRaw: Partial<SubscriptionState> | null = null;
+    let subResolved = false;
+    let userResolved = false;
+
+    const recompute = () => {
+      if (!subResolved && !userResolved) return;
+
+      // Prefer the authoritative subcollection doc when present; fall back to users/{uid}
+      const primary = subRaw ?? userRaw;
+      if (!primary) {
         setSubscription(DEFAULT_SUBSCRIPTION);
         setLoading(false);
+        return;
+      }
+
+      const resolvedPrimaryPlan = resolvePlanFromDoc(primary);
+      const resolvedFallbackPlan = userRaw ? resolvePlanFromDoc(userRaw) : 'free';
+      const resolvedPlan: PlanTier =
+        resolvedPrimaryPlan === 'pro' || resolvedFallbackPlan === 'pro' ? 'pro' : 'free';
+      const chosen = resolvedPrimaryPlan === 'pro' ? primary : (userRaw ?? primary);
+
+      setSubscription({
+        plan: resolvedPlan,
+        status: chosen.status ?? (resolvedPlan === 'pro' ? 'active' : 'free'),
+        renewsAt: chosen.renewsAt ?? null,
+        cancelAtPeriodEnd: Boolean(chosen.cancelAtPeriodEnd),
+        dodoCustomerId: chosen.dodoCustomerId ?? primary.dodoCustomerId ?? null,
+        dodoSubscriptionId: chosen.dodoSubscriptionId ?? primary.dodoSubscriptionId ?? null,
+        lastEventId: chosen.lastEventId ?? null,
+        updatedAt: chosen.updatedAt ?? null,
+      });
+      setLoading(false);
+    };
+
+    const unsubSub = onSnapshot(
+      subRef,
+      (snapshot) => {
+        subResolved = true;
+        subRaw = snapshot.exists() ? (snapshot.data() as Partial<SubscriptionState>) : null;
+        recompute();
+      },
+      () => {
+        subResolved = true;
+        recompute();
       },
     );
 
-    return () => unsubscribe();
+    const unsubUser = onSnapshot(
+      userRef,
+      (snapshot) => {
+        userResolved = true;
+        if (snapshot.exists()) {
+          const d = snapshot.data() as Record<string, unknown>;
+          const mappedPlan: PlanTier = d.isPro === true || d.plan === 'pro' ? 'pro' : 'free';
+          const rawStatus =
+            (d.subscriptionStatus as SubscriptionStatus | undefined) ??
+            (d.status as SubscriptionStatus | undefined) ??
+            'free';
+          userRaw = {
+            plan: mappedPlan,
+            status: rawStatus,
+            renewsAt: (d.renewsAt as string | null | undefined) ?? null,
+            cancelAtPeriodEnd: Boolean(d.cancelAtPeriodEnd),
+            dodoCustomerId: (d.dodoCustomerId as string | null | undefined) ?? null,
+            dodoSubscriptionId: (d.dodoSubscriptionId as string | null | undefined) ?? null,
+            lastEventId: (d.lastEventId as string | null | undefined) ?? null,
+            updatedAt: (d.updatedAt as string | null | undefined) ?? null,
+          };
+        } else {
+          userRaw = null;
+        }
+        recompute();
+      },
+      () => {
+        userResolved = true;
+        recompute();
+      },
+    );
+
+    return () => {
+      unsubSub();
+      unsubUser();
+    };
   }, [user, authLoading]);
 
   return {
