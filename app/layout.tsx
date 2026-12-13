@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { BRAND_CONFIG } from '@/lib/config/brand';
@@ -72,6 +73,7 @@ export default function RootLayout({
           {children}
           <ToastContainer />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

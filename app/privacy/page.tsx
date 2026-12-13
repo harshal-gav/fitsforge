@@ -9,9 +9,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Privacy Policy — Account Cloud Sync',
+  title: 'Privacy Policy — Account Privacy',
   description:
-    'Read how FitsForge stores fitness logs, meal plans, and check-in photos privately per account in Cloud Firestore without ad-network selling.',
+    'Read how FitsForge keeps fitness logs, meal plans, and check-in photos strictly private per user account without data selling or ad trackers.',
   path: '/privacy',
 });
 
@@ -79,9 +79,10 @@ export default function PrivacyPage() {
               3. Privacy-Respecting Analytics &amp; Consent
             </h2>
             <p>
-              {BRAND_CONFIG.name} uses first-party preferences (
+              {BRAND_CONFIG.name} uses cookie-less Vercel Web Analytics for aggregate page-view
+              counts, first-party preferences (
               <code className="font-mono text-xs">fitsforge_theme</code>,{' '}
-              <code className="font-mono text-xs">fitsforge_analytics_consent</code>) and optional
+              <code className="font-mono text-xs">fitsforge_analytics_consent</code>), and optional
               Google Analytics (GA4 via Firebase Analytics) strictly after you opt in via our
               consent banner. Advertising personalization (
               <code className="font-mono text-xs">ad_storage</code>,{' '}
