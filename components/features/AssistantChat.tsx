@@ -157,9 +157,9 @@ export function AssistantChat() {
       </div>
 
       <ProGate feature="ai_assistant">
-        <Card className="flex h-[540px] flex-col" padding="none">
+        <Card className="flex h-[62dvh] min-h-[360px] max-h-[580px] flex-col" padding="none">
           {/* Messages */}
-          <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          <div className="flex-1 space-y-4 overflow-y-auto p-3.5 sm:p-5">
             {bundle.assistantHistory.length === 0 && !isStreaming && (
               <div className="flex h-full flex-col items-center justify-center text-center">
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-500/15 text-accent-600 dark:text-accent-400">
@@ -238,15 +238,20 @@ export function AssistantChat() {
           >
             <input
               type="text"
-              placeholder="Ask about macros, workouts, recovery, or meal swaps..."
+              placeholder="Ask about macros, workouts, or meal swaps..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isStreaming}
-              className="h-10 flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-500 focus:outline-none"
+              className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent-500 focus:outline-none sm:px-3.5"
             />
-            <Button type="submit" loading={isStreaming} disabled={!input.trim()}>
+            <Button
+              type="submit"
+              loading={isStreaming}
+              disabled={!input.trim()}
+              className="shrink-0 px-3 sm:px-4"
+            >
               <Send className="h-4 w-4" />
-              Send
+              <span className="hidden sm:inline">Send</span>
             </Button>
           </form>
         </Card>

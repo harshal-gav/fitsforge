@@ -96,7 +96,7 @@ const FAQS = [
   },
   {
     q: `Can I cancel ${BRAND_CONFIG.name} Pro anytime?`,
-    a: 'Yes. Open the Dodo customer portal right from Settings or Pricing. If you cancel, you keep Pro access until the end of your current billing period.',
+    a: 'Yes. Cancel anytime with zero penalties from our Refund & Cancellation Policy page. If you cancel, you keep Pro access until the end of your current paid billing period.',
   },
 ];
 
@@ -133,17 +133,17 @@ export default function LandingPage() {
                 health log private in your browser.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="/signup"
-                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-accent-600 px-6 text-base font-semibold text-white shadow-soft transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950 dark:hover:bg-accent-400"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-600 px-6 text-base font-semibold text-white shadow-soft transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950 dark:hover:bg-accent-400 sm:w-auto"
                 >
                   Start Free in 60s
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/calculators"
-                  className="inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-surface-card px-6 text-base font-semibold text-ink transition hover:bg-surface-muted"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface-card px-6 text-base font-semibold text-ink transition hover:bg-surface-muted sm:w-auto"
                 >
                   <Calculator className="h-4 w-4" />
                   Free TDEE &amp; Macro Tools
@@ -181,16 +181,18 @@ export default function LandingPage() {
                 </Badge>
               </div>
 
-              <div className="mt-5 grid grid-cols-3 gap-3">
+              <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
                 {[
                   { label: 'Calories', val: '1,980', sub: 'of 2,350 kcal' },
                   { label: 'Protein', val: '162g', sub: 'of 175g goal' },
                   { label: 'Streak', val: '14d', sub: '4/4 workouts' },
                 ].map((stat) => (
-                  <div key={stat.label} className="rounded-xl bg-surface-muted/70 p-3">
+                  <div key={stat.label} className="rounded-xl bg-surface-muted/70 p-2.5 sm:p-3">
                     <p className="text-[11px] font-semibold text-ink-muted">{stat.label}</p>
-                    <p className="mt-1 font-mono text-xl font-extrabold text-ink">{stat.val}</p>
-                    <p className="text-[11px] text-ink-muted">{stat.sub}</p>
+                    <p className="mt-1 font-mono text-base font-extrabold text-ink sm:text-xl">
+                      {stat.val}
+                    </p>
+                    <p className="text-[10px] text-ink-muted sm:text-[11px]">{stat.sub}</p>
                   </div>
                 ))}
               </div>

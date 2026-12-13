@@ -81,6 +81,11 @@ export function MarketingFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/dashboard" className="hover:text-ink">
+                  Open App
+                </Link>
+              </li>
+              <li>
                 <Link href="/signup" className="hover:text-ink">
                   Start Free
                 </Link>

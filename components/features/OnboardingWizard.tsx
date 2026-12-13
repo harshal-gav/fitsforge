@@ -213,7 +213,7 @@ export function OnboardingWizard() {
   return (
     <div className="min-h-screen bg-surface px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-600 text-white dark:bg-accent-500 dark:text-slate-950">
               <Flame className="h-5 w-5" />
@@ -266,7 +266,7 @@ export function OnboardingWizard() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-ink">Primary goal</label>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {[
                     { id: 'build_muscle', label: 'Build Muscle', desc: 'Lean +250 kcal surplus' },
                     { id: 'lose_weight', label: 'Lose Weight', desc: 'Steady -450 kcal cut' },

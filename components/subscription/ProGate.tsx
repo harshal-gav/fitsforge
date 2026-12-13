@@ -30,12 +30,12 @@ export function ProGate({ feature, children, blurPreview = false, compact = fals
 
   if (blurPreview) {
     return (
-      <div className="relative overflow-hidden rounded-card">
+      <div className="relative min-h-[340px] overflow-hidden rounded-card">
         <div className="pointer-events-none select-none blur-md opacity-45" aria-hidden="true">
           {children}
         </div>
         <div className="absolute inset-0 flex items-center justify-center bg-surface/65 p-4 backdrop-blur-[2px]">
-          <Card className="max-w-md text-center shadow-elevated">
+          <Card className="w-full max-w-md text-center shadow-elevated" padding="sm">
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-500/15 text-accent-600 dark:text-accent-400">
               <Crown className="h-5 w-5" />
             </div>

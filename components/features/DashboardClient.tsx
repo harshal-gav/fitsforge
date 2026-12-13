@@ -147,11 +147,11 @@ export function DashboardClient() {
                   Unlock Full Macros, 7-Day Meal Plans, Weekly Reports & AI Coach
                 </h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Upgrade to Pro for $9.99/month. Cancel anytime in the customer portal.
+                  Upgrade to Pro for $9.99/month. Cancel anytime on our Refund Policy page.
                 </p>
               </div>
             </div>
-            <UpgradeButton size="sm" />
+            <UpgradeButton size="sm" className="w-full sm:w-auto shrink-0" />
           </div>
         </Card>
       )}

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Dumbbell, Menu, X } from 'lucide-react';
+import { ArrowRight, Dumbbell, Menu, X } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { AUTH_COOKIE_NAME } from '@/lib/utils/cookies';
 import { ThemeToggle } from './ThemeProvider';
@@ -25,12 +25,12 @@ export function MarketingHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-600 text-white shadow-soft dark:bg-accent-500 dark:text-slate-950">
-            <Dumbbell className="h-5 w-5" />
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+        <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-600 text-white shadow-soft dark:bg-accent-500 dark:text-slate-950 sm:h-9 sm:w-9">
+            <Dumbbell className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
-          <span className="text-lg font-extrabold tracking-tight text-ink">
+          <span className="truncate text-base font-extrabold tracking-tight text-ink sm:text-lg">
             {BRAND_CONFIG.name}
           </span>
         </Link>
@@ -46,14 +46,15 @@ export function MarketingHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           {signedIn ? (
             <Link
               href="/dashboard"
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-accent-600 px-4 text-sm font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-accent-600 px-3 text-xs font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950 sm:px-4 sm:text-sm"
             >
-              Open App
+              <span>Open App</span>
+              <ArrowRight className="hidden h-3.5 w-3.5 sm:inline" />
             </Link>
           ) : (
             <>
@@ -65,7 +66,7 @@ export function MarketingHeader() {
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-accent-600 px-3.5 text-sm font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950 sm:px-4"
+                className="inline-flex h-9 items-center justify-center rounded-xl bg-accent-600 px-3 text-xs font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950 sm:px-4 sm:text-sm"
               >
                 Get Started
               </Link>
@@ -99,7 +100,15 @@ export function MarketingHeader() {
                 {link.label}
               </Link>
             ))}
-            {!signedIn && (
+            {signedIn ? (
+              <Link
+                href="/dashboard"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-xl bg-accent-500/15 px-3 py-2 font-semibold text-accent-700 dark:text-accent-300"
+              >
+                Open App →
+              </Link>
+            ) : (
               <Link
                 href="/login"
                 onClick={() => setMenuOpen(false)}

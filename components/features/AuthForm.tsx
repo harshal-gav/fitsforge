@@ -73,7 +73,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     setClientSessionCookies(true, onboarded);
     if (nextParam && nextParam.startsWith('/')) {
       const bypassOnboarding =
-        onboarded || nextParam.startsWith('/checkout') || nextParam.startsWith('/pricing');
+        onboarded ||
+        nextParam.startsWith('/checkout') ||
+        nextParam.startsWith('/pricing') ||
+        nextParam.startsWith('/refund-policy');
       router.replace(bypassOnboarding ? nextParam : '/onboarding');
       return;
     }

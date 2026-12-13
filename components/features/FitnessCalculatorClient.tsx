@@ -117,7 +117,7 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {unitSystem === 'metric' ? (
               <Input
                 label="Height (cm)"
@@ -234,7 +234,7 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
                 <p className="mt-1 font-mono text-2xl font-extrabold text-ink">
                   {results.calorieTarget} kcal/day
                 </p>
-                <div className="mt-3 grid grid-cols-4 gap-2 border-t border-border pt-3 text-center">
+                <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-border pt-3 text-center sm:grid-cols-4">
                   <div>
                     <p className="text-[11px] text-ink-muted">Protein</p>
                     <p className="font-mono text-sm font-bold text-ink">

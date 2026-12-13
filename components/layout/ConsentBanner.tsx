@@ -45,7 +45,7 @@ export function ConsentBanner() {
     <aside
       role="dialog"
       aria-label="Analytics consent preferences"
-      className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-border bg-surface-card p-4 shadow-elevated"
+      className="fixed bottom-20 left-4 right-4 z-50 mx-auto max-w-sm rounded-2xl border border-border bg-surface-card p-4 shadow-elevated sm:left-auto sm:right-4 lg:bottom-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold text-ink">

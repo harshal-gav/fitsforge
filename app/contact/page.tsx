@@ -53,16 +53,16 @@ export default function ContactPage() {
           <div className="border-t border-border pt-4">
             <h2 className="text-base font-bold text-ink">Manage Billing Self-Serve</h2>
             <p className="mt-1">
-              Pro subscribers can update payment methods, download invoices, or cancel anytime
-              through the Dodo Payments Customer Portal in{' '}
+              Pro subscribers can update payment methods or download invoices via the billing portal
+              in{' '}
               <Link href="/settings" className="font-semibold text-accent-600 underline">
                 Settings
-              </Link>{' '}
-              or{' '}
-              <Link href="/pricing" className="font-semibold text-accent-600 underline">
-                Pricing
               </Link>
-              .
+              , or cancel recurring renewals anytime on our{' '}
+              <Link href="/refund-policy" className="font-semibold text-accent-600 underline">
+                Refund &amp; Cancellation Policy
+              </Link>{' '}
+              page.
             </p>
           </div>
         </Card>

@@ -27,7 +27,6 @@ import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
 import { ManageSubscriptionButton } from '@/components/subscription/ManageSubscriptionButton';
-import { CancelSubscriptionButton } from '@/components/subscription/CancelSubscriptionButton';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 export function SettingsView() {
@@ -259,7 +258,12 @@ export function SettingsView() {
               <ManageSubscriptionButton returnPath="/settings" />
             )}
             {plan === 'pro' && !cancelAtPeriodEnd && status !== 'cancelled' && (
-              <CancelSubscriptionButton size="md" variant="outline" />
+              <Link
+                href="/refund-policy"
+                className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface-card px-4 text-sm font-semibold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400"
+              >
+                Cancel subscription
+              </Link>
             )}
             {plan === 'free' && (
               <>
@@ -283,16 +287,16 @@ export function SettingsView() {
       <Card>
         <h2 className="text-base font-bold text-ink">Display & Regional Units</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="flex items-center justify-between rounded-xl border border-border p-3.5">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5">
+            <div className="min-w-0">
               <p className="text-sm font-semibold text-ink">Units</p>
               <p className="text-xs text-ink-muted">Switch kg/cm and lb/ft everywhere</p>
             </div>
             <UnitToggle value={unitSystem} onChange={setUnitSystem} />
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-border p-3.5">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5">
+            <div className="min-w-0">
               <p className="text-sm font-semibold text-ink">Appearance</p>
               <p className="text-xs text-ink-muted">Light or dark theme</p>
             </div>

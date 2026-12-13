@@ -11,7 +11,6 @@ import { formatReadableDate } from '@/lib/utils/date';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ManageSubscriptionButton } from '@/components/subscription/ManageSubscriptionButton';
-import { CancelSubscriptionButton } from '@/components/subscription/CancelSubscriptionButton';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 const COMPARISON_ROWS: Array<{
@@ -47,7 +46,8 @@ export function PricingView() {
           Start free, upgrade when you want the full edge
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-ink-muted">
-          No hidden fees. Manage or cancel anytime through the Dodo Payments customer portal.
+          No hidden fees. Manage billing in the portal or cancel anytime from our Refund &amp;
+          Cancellation Policy page.
         </p>
       </div>
 
@@ -146,7 +146,12 @@ export function PricingView() {
               <>
                 <ManageSubscriptionButton returnPath="/pricing" className="w-full" size="lg" />
                 {plan === 'pro' && !cancelAtPeriodEnd && status !== 'cancelled' && (
-                  <CancelSubscriptionButton className="w-full" size="sm" />
+                  <Link
+                    href="/refund-policy"
+                    className="block pt-1 text-center text-xs font-medium text-ink-muted underline hover:text-ink"
+                  >
+                    Need to cancel? Manage cancellation on Refund Policy
+                  </Link>
                 )}
               </>
             ) : (

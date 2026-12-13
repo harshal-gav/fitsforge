@@ -51,11 +51,11 @@ export function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.16 }}
-            className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-border bg-surface-card p-6 shadow-elevated ${maxWidthClass}`}
+            className={`relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-2xl border border-border bg-surface-card p-4 shadow-elevated sm:p-6 ${maxWidthClass}`}
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <div>
-                <h2 id="modal-title" className="text-lg font-bold text-ink">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="modal-title" className="text-base font-bold text-ink sm:text-lg">
                   {title}
                 </h2>
                 {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
@@ -64,7 +64,7 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-ink-muted transition hover:bg-surface-muted hover:text-ink"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition hover:bg-surface-muted hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>

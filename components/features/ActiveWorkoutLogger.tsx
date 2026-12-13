@@ -240,7 +240,10 @@ export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
         </div>
 
         {/* Sticky Rest Timer Widget */}
-        <Card className="flex items-center gap-3 border-accent-500/30 bg-surface-card" padding="sm">
+        <Card
+          className="flex w-full flex-wrap items-center justify-between gap-2 border-accent-500/30 bg-surface-card sm:w-auto sm:gap-3"
+          padding="sm"
+        >
           <div className="flex items-center gap-2">
             <Timer className="h-4 w-4 text-accent-500" />
             <span className="font-mono text-lg font-extrabold tabular-nums text-ink">
@@ -317,7 +320,7 @@ export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
               </div>
 
               <div className="mt-4 space-y-2">
-                <div className="grid grid-cols-12 gap-2 px-2 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                <div className="grid grid-cols-12 gap-1.5 px-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-muted sm:gap-2 sm:px-2 sm:text-[11px]">
                   <div className="col-span-2">Set</div>
                   <div className="col-span-4">Weight ({weightUnit})</div>
                   <div className="col-span-4">Reps</div>
@@ -330,11 +333,11 @@ export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
                   return (
                     <div
                       key={s.setNumber}
-                      className={`grid grid-cols-12 items-center gap-2 rounded-xl px-2 py-1.5 transition ${
+                      className={`grid grid-cols-12 items-center gap-1.5 rounded-xl px-1.5 py-1.5 transition sm:gap-2 sm:px-2 ${
                         s.completed ? 'bg-accent-500/10' : 'bg-surface-muted/50'
                       }`}
                     >
-                      <div className="col-span-2 font-mono text-sm font-bold text-ink">
+                      <div className="col-span-2 font-mono text-xs font-bold text-ink sm:text-sm">
                         #{s.setNumber}
                       </div>
                       <div className="col-span-4">
@@ -350,7 +353,7 @@ export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
                               weightKg: unitSystem === 'imperial' ? lbToKg(val) : val,
                             });
                           }}
-                          className="h-9 w-full rounded-lg border border-border bg-surface-card px-2.5 font-mono text-sm text-ink focus:border-accent-500 focus:outline-none"
+                          className="h-9 w-full rounded-lg border border-border bg-surface-card px-2 font-mono text-xs text-ink focus:border-accent-500 focus:outline-none sm:px-2.5 sm:text-sm"
                         />
                       </div>
                       <div className="col-span-4">
@@ -364,7 +367,7 @@ export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
                               reps: Math.max(0, Number(e.target.value)),
                             })
                           }
-                          className="h-9 w-full rounded-lg border border-border bg-surface-card px-2.5 font-mono text-sm text-ink focus:border-accent-500 focus:outline-none"
+                          className="h-9 w-full rounded-lg border border-border bg-surface-card px-2 font-mono text-xs text-ink focus:border-accent-500 focus:outline-none sm:px-2.5 sm:text-sm"
                         />
                       </div>
                       <div className="col-span-2 flex justify-end">
@@ -433,7 +436,12 @@ export function ActiveWorkoutLogger({ dayId }: { dayId: string }) {
         </div>
 
         <div className="mt-5 flex justify-end">
-          <Button size="lg" loading={saving} onClick={handleFinishWorkout}>
+          <Button
+            size="lg"
+            loading={saving}
+            onClick={handleFinishWorkout}
+            className="w-full sm:w-auto"
+          >
             <CheckCircle2 className="h-5 w-5" />
             Finish & Save Workout
           </Button>

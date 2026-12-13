@@ -305,7 +305,7 @@ export function NutritionDiary() {
             <div className="flex-1 space-y-4">
               {showFullMacros ? (
                 <>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     {[
                       {
                         label: 'Protein',
@@ -326,11 +326,14 @@ export function NutritionDiary() {
                         bar: 'bg-amber-500',
                       },
                     ].map((m) => (
-                      <div key={m.label} className="rounded-xl bg-surface-muted/60 p-3">
-                        <p className="text-xs text-ink-muted">{m.label}</p>
-                        <p className="mt-0.5 font-mono text-base font-bold text-ink">
+                      <div key={m.label} className="rounded-xl bg-surface-muted/60 p-2.5 sm:p-3">
+                        <p className="text-[11px] text-ink-muted sm:text-xs">{m.label}</p>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-ink sm:text-base">
                           {Math.round(m.val)}g
-                          <span className="text-xs font-normal text-ink-muted"> / {m.target}g</span>
+                          <span className="block text-[11px] font-normal text-ink-muted sm:inline sm:text-xs">
+                            {' '}
+                            / {m.target}g
+                          </span>
                         </p>
                         <div className="mt-2 h-1.5 overflow-hidden rounded-pill bg-surface-card">
                           <div
@@ -430,7 +433,7 @@ export function NutritionDiary() {
 
           return (
             <Card key={slot.id}>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-base font-bold text-ink">{slot.label}</h2>
                   <p className="font-mono text-xs text-ink-muted">{slotCalories} kcal logged</p>
@@ -561,7 +564,7 @@ export function NutritionDiary() {
               ))}
             </div>
 
-            <div className="max-h-80 divide-y divide-border overflow-y-auto rounded-xl border border-border">
+            <div className="max-h-[50dvh] divide-y divide-border overflow-y-auto rounded-xl border border-border sm:max-h-80">
               {filteredFoods.map((food) => {
                 const servings = servingsMap[food.id] ?? 1;
                 return (

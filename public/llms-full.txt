@@ -2,7 +2,7 @@
 
 Canonical URL: https://www.fitsforge.com
 Support: support@fitsforge.com
-Pricing: Free ($0/month) | Pro ($9.99 USD/month, cancel anytime via Dodo Payments customer portal)
+Pricing: Free ($0/month) | Pro ($9.99 USD/month, cancel anytime on /refund-policy)
 Target Regions: United States, United Kingdom, Europe, India (full kg/lb and cm/ft-in unit switching)
 
 ## What FitsForge Does
