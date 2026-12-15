@@ -720,9 +720,9 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       'Compare FitsForge vs generic calorie apps for India and UK users: regional foods, no banner ads, workout splits, and $9.99/mo Pro.',
     category: 'Comparisons',
     readMinutes: 5,
-    lastUpdated: '2026-12-13',
+    lastUpdated: '2026-12-15',
     directAnswer:
-      'For users in India, the UK, and Europe, the biggest pain point in legacy calorie trackers is cluttered crowdsourced US food databases, banner ads, and high annual paywalls. FitsForge combines 327+ verified regional foods (Indian, UK, European, US), built-in workout splits, and private ad-free tracking—Free tools or $9.99/mo Pro.',
+      'For users in India, the UK, and Europe, the biggest pain point in legacy calorie trackers is cluttered crowdsourced US food databases, banner ads, and high annual paywalls. FitsForge combines 327+ verified regional foods (Indian, UK, European, US), custom weekly workouts, 7-day meal plans, and private ad-free tracking—Free tools or $9.99/mo Pro.',
     sections: [
       {
         heading: 'Why Look for a MyFitnessPal Alternative in India or the UK?',
@@ -738,7 +738,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       {
         heading: 'How Does FitsForge Compare Feature-by-Feature?',
         paragraphs: [
-          'FitsForge integrates training and nutrition in one ad-free workspace with instant metric (kg/cm) and imperial (lb/ft-in) switching.',
+          'FitsForge puts your workouts, 7-day meal plans, and daily food tracking in one simple ad-free app with instant kg/cm and lb/ft-in switching.',
         ],
         table: {
           caption: 'FitsForge capabilities built for India, UK, Europe, and US users',
@@ -747,28 +747,28 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
             [
               '327+ Indian, UK, EU & US foods',
               'Read-Only Public Nutrition Lookup',
-              'Full Diary + Unlimited Dates + Macros + Micros + Custom Foods',
+              'Daily Food & Water Log + Any Past Day + Vitamins + Custom Recipes',
             ],
             [
-              'Workout Splits & Exercise Library',
+              'Custom Workouts & Exercise Guides',
               '162 Exercise Form Guides (Read-Only)',
-              'Custom Splits + Live Logger + Swaps + Weekly Progression',
+              'Custom Weekly Workouts + Live Rest Timer + 1-Tap Swaps + Progression',
             ],
             [
               '7-Day Allergy-Safe Meal Plan',
-              'Public Macro Calculators Only',
-              'Full 7 Days + Instant Swaps + Grocery Checklist',
+              'Free Calculators Only',
+              'Full 7 Days + 1-Tap Meal Swaps + Automatic Grocery Checklist',
             ],
-            ['BMR / TDEE / Protein Calculators', 'Included', 'Included'],
+            ['Calorie / BMR / Macro / Protein Calculators', 'Included', 'Included'],
             [
               'Weight Trend, Measurements & Photos',
               'Pro Only',
-              'Moving-Average Forecast + Measurements + Progress Photos',
+              'Smooth Weight Trend + Goal Date + Body Measurements + Private Photos',
             ],
             [
-              'Weekly Reports & JSON Portability',
+              'Weekly Reports & Data Backup',
               'Pro Only',
-              'Full PDF & PNG Scorecards + JSON Export/Import',
+              'Weekly PDF & PNG Progress Reports + JSON Backup Export/Import',
             ],
           ],
         },

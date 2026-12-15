@@ -9,6 +9,7 @@ import {
   BookOpen,
   Calculator,
   CalendarDays,
+  Check,
   Crown,
   Droplets,
   Dumbbell,
@@ -117,46 +118,59 @@ export function DashboardClient() {
             </div>
             <p className="mt-1 text-sm text-ink-muted">
               {plan === 'pro'
-                ? 'Finish your 60-second setup to build your custom training split, macro targets, and 7-day menu.'
-                : 'Unlock personalized workouts, 7-day meal plans, full macro/micronutrient tracking, weight forecasts & weekly reports with Pro ($9.99/mo).'}
+                ? 'Finish your 60-second setup to build your custom workouts, daily targets, and 7-day meal plan.'
+                : 'Try the free tools below anytime, or unlock everything inside Pro for $9.99/month.'}
             </p>
           </div>
 
           {plan === 'pro' ? (
             <Link href="/onboarding">
               <Button size="md">
-                Complete Blueprint Setup
+                Complete Plan Setup
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
           ) : (
-            <UpgradeButton size="md" label="Upgrade to Pro · $9.99/mo" />
+            <UpgradeButton size="md" label="Subscribe to Pro · $9.99/mo" />
           )}
         </div>
 
         <Card className="border-2 border-accent-500/35 bg-gradient-to-r from-accent-500/10 via-surface-card to-teal-500/10">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="space-y-1.5">
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+            <div className="space-y-3">
               <div className="inline-flex items-center gap-1.5 rounded-pill bg-accent-600 px-2.5 py-0.5 text-[11px] font-bold text-white dark:bg-accent-500 dark:text-slate-950">
                 <Crown className="h-3 w-3" />
                 PRO MEMBERSHIP · $9.99 USD/month
               </div>
-              <h2 className="text-lg font-extrabold text-ink">
-                Build Muscle, Burn Fat &amp; Master Your Nutrition with Pro
+              <h2 className="text-lg font-extrabold text-ink sm:text-xl">
+                Everything you get with Pro ($9.99/mo)
               </h2>
               <p className="max-w-2xl text-sm text-ink-muted">
-                Upgrade once to unlock personalized training splits with live set logging &amp;
-                swaps, full Indian/UK/EU/US macro &amp; micronutrient tracking, 7-day allergy-safe
-                meal plans, body-trend forecasts, and weekly transformation scorecards.
+                Unlock your complete, ad-free fitness and meal system in seconds — cancel anytime:
               </p>
+              <div className="grid gap-1.5 text-xs text-ink sm:grid-cols-2">
+                {[
+                  'Custom weekly workouts + live rest timer & 1-tap swaps',
+                  '7-day allergy-safe meal plans & ready grocery list',
+                  'Daily food, protein, carbs, fat, vitamins & water log',
+                  'Smooth weight trend chart, goal date & private photos',
+                  'Weekly progress report (save PDF or PNG)',
+                  'Switch kg/lb anytime + phone & laptop sync',
+                ].map((benefit) => (
+                  <span key={benefit} className="inline-flex items-start gap-1.5">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-600 dark:text-accent-400" />
+                    <span>{benefit}</span>
+                  </span>
+                ))}
+              </div>
             </div>
-            <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-              <UpgradeButton size="md" />
+            <div className="flex shrink-0 flex-col gap-2 lg:items-end">
+              <UpgradeButton size="md" label="Subscribe to Pro · $9.99/mo" />
               <Link
                 href="/pricing"
                 className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
               >
-                Compare Free vs Pro →
+                See full plan details →
               </Link>
             </div>
           </div>

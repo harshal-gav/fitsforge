@@ -50,10 +50,10 @@ export function MealPlanView() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Personalized 7-Day Meal Plans</h1>
+          <h1 className="text-2xl font-extrabold text-ink">7-Day Meal Plans &amp; Grocery List</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Generate weekly allergy-safe menus matched to your calories and diet, swap any dish in
-            one tap, and unlock automated grocery checklists with Pro.
+            Get a full week of meals matched to your calories, diet, and allergies — swap any dish
+            in 1 tap and shop easily with an automatic grocery list in Pro ($9.99/mo).
           </p>
         </div>
         <ProGate feature="full_week_meal_plan">
@@ -62,7 +62,7 @@ export function MealPlanView() {
         <p className="text-xs text-ink-muted">
           Want free nutrition lookup?{' '}
           <Link href="/foods" className="font-semibold text-accent-600 underline">
-            Browse all 327+ regional foods →
+            Browse all 327+ foods →
           </Link>
         </p>
       </div>

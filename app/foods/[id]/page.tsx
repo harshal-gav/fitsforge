@@ -249,9 +249,9 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
               <div className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
                 <ShieldCheck className="h-4 w-4 text-accent-500" />
                 <span>
-                  Track {food.name} in your private browser diary on{' '}
-                  <Link href="/signup" className="font-semibold text-accent-600 underline">
-                    {BRAND_CONFIG.name}
+                  Log {food.name} in your daily food &amp; water diary with{' '}
+                  <Link href="/pricing" className="font-semibold text-accent-600 underline">
+                    {BRAND_CONFIG.name} Pro ($9.99/mo)
                   </Link>
                   .
                 </span>

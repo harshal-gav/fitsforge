@@ -182,7 +182,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         </h1>
         <p className="mt-1.5 text-sm text-ink-muted">
           {mode === 'login' && 'Sign in to access your workouts, nutrition diary, and progress.'}
-          {mode === 'signup' && 'Start free — takes 60 seconds to build your personalized plan.'}
+          {mode === 'signup' &&
+            'Create your free account for calculators & guides, or unlock Pro ($9.99/mo) for custom plans.'}
           {mode === 'forgot' && 'Enter your account email and we will send a reset link.'}
         </p>
 

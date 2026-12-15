@@ -328,10 +328,10 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
               Suggested hydration: <strong>{(results.waterMl / 1000).toFixed(1)} L/day</strong>
             </span>
             <Link
-              href="/signup"
+              href="/pricing"
               className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
             >
-              Build Full Meal &amp; Workout Plan Free →
+              Get Custom Meal &amp; Workout Plans ($9.99/mo) →
             </Link>
           </div>
         </div>

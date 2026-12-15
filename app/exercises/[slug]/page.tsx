@@ -186,10 +186,10 @@ export default async function PublicExerciseDetailPage({
               </Link>
             </span>
             <Link
-              href="/signup"
+              href="/pricing"
               className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
             >
-              Add to a {BRAND_CONFIG.name} Workout Split →
+              Get a Custom {BRAND_CONFIG.name} Workout Plan ($9.99/mo) →
             </Link>
           </div>
         </Card>

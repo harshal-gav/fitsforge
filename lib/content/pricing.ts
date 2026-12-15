@@ -5,19 +5,19 @@ export interface PricingFaqItem {
 
 export const PRICING_FAQS: PricingFaqItem[] = [
   {
-    q: 'How do payments and taxes work globally?',
-    a: 'All plans are priced in USD ($9.99/month) and processed securely via Dodo Payments, supporting major international cards and regional payment methods.',
+    q: 'How do payments work worldwide?',
+    a: 'Pro is $9.99 USD/month and works globally via Dodo Payments, supporting major international cards and regional payment methods.',
   },
   {
     q: 'What happens if I cancel Pro?',
-    a: 'You can cancel anytime from our Refund & Cancellation Policy page and keep full Pro access until the end of your current paid billing period. After that, your account reverts to Free cleanly.',
+    a: 'You can cancel anytime from our Refund & Cancellation Policy page and keep full Pro access until the end of the month you already paid for. After that, your account moves to Free cleanly.',
   },
   {
-    q: 'How fast does Pro unlock after checkout?',
-    a: 'Immediately after payment completes, your Pro membership unlocks in real time—giving you instant access to personalized workouts, full macro tracking, 7-day meal plans, progress forecasts, and weekly reports.',
+    q: 'How fast does Pro unlock after I subscribe?',
+    a: 'Right away! As soon as payment finishes, your Pro access unlocks immediately — giving you custom workouts, 7-day meal plans, daily food tracking, weight forecasts, and weekly reports.',
   },
   {
-    q: 'Can I switch units or diet preferences later?',
-    a: 'Yes! Pro members can switch between metric (kg/cm) and imperial (lb/ft-in) units or update goals, diet styles, and allergies anytime in Settings.',
+    q: 'Can I switch kg/lb or change my diet later?',
+    a: 'Yes! Pro members can switch between kg/cm and lb/ft-in or change their goal, diet style, and allergies anytime in Settings.',
   },
 ];

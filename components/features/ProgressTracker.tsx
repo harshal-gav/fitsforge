@@ -95,19 +95,21 @@ export function ProgressTracker() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Weight &amp; Body Progress Tracker</h1>
+          <h1 className="text-2xl font-extrabold text-ink">
+            Weight Goal Tracker, Measurements &amp; Photos
+          </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Track daily weigh-ins, 7-day moving averages, projected goal dates, body measurements,
-            and private progress photos with Pro Membership.
+            Log daily weigh-ins, see your true weight trend and estimated goal date, and save body
+            measurements and private check-in photos with Pro ($9.99/mo).
           </p>
         </div>
         <ProGate feature="advanced_body_progress">
           <div />
         </ProGate>
         <p className="text-xs text-ink-muted">
-          Need quick calorie math without saving?{' '}
+          Need quick calorie math for free?{' '}
           <Link href="/calculators/tdee" className="font-semibold text-accent-600 underline">
-            Try the Free TDEE Calculator →
+            Try the Free Calorie Calculator →
           </Link>
         </p>
       </div>

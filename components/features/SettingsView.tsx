@@ -444,8 +444,8 @@ export function SettingsView() {
         <h2 className="text-base font-bold text-ink">Data Export, Import &amp; Account</h2>
         <p className="mt-1 text-sm text-ink-muted">
           {plan === 'pro'
-            ? 'Export a full portable JSON backup of your training logs, nutrition history, meal plans, and body progress anytime, or restore from an exported file.'
-            : 'Upgrade to Pro ($9.99 USD/month) to unlock personalized workouts, meal plans, nutrition tracking, and portable JSON backups.'}
+            ? 'Download a backup copy of your workouts, meals, and body progress anytime, or restore from a saved file.'
+            : 'Upgrade to Pro ($9.99 USD/month) to unlock custom workouts, 7-day meal plans, daily food tracking, and data backups.'}
         </p>
 
         {plan === 'pro' && (

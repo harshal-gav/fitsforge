@@ -5,7 +5,8 @@ import { buildPageMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Sign up',
-  description: 'Create a free FitsForge account to build your workout and nutrition plan.',
+  description:
+    'Create a free FitsForge account to use fitness calculators and food guides, or unlock Pro ($9.99/mo) for custom workouts and meal plans.',
   path: '/signup',
   noindex: true,
 });

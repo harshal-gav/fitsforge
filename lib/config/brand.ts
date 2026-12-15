@@ -3,9 +3,9 @@ export const BRAND_CONFIG = {
   shortName: 'FF',
   domain: 'www.fitsforge.com',
   url: 'https://www.fitsforge.com',
-  tagline: 'Precision training, culturally rich nutrition, zero fluff.',
+  tagline: 'Simple workouts, real meals, and clear daily progress — all in one ad-free place.',
   description:
-    'FitsForge pairs free BMR/TDEE calculators and 327+ food/exercise guides with Pro ($9.99/mo) workouts, 7-day meal plans & macro coaching.',
+    'Get custom weekly workouts, 7-day meal plans with 327+ Indian, UK, EU & US foods, easy food & weight tracking, and weekly reports for $9.99/mo.',
   supportEmail: 'fitsforgesupport@gmail.com',
   legalEntity: 'FitsForge',
   disclaimer:
@@ -18,7 +18,7 @@ export const BRAND_CONFIG = {
       label: '$0',
       period: 'forever',
       description:
-        'Free account access, interactive BMR/TDEE/macro calculators, 327+ food nutrition lookup & 162+ exercise form guides.',
+        'Free calorie & protein calculators, 327+ food nutrition lookup, and 162+ exercise form guides.',
     },
     pro: {
       name: 'Pro',
@@ -26,7 +26,7 @@ export const BRAND_CONFIG = {
       label: '$9.99',
       period: 'month',
       description:
-        'Unlock personalized workout splits & progression, full macro/micro diary, 7-day allergy-safe meal plans, goal forecasts & weekly reports.',
+        'Everything you need to stay consistent: custom workouts, 7-day meal plans, daily food & water log, weight trend tracker, and weekly reports.',
     },
   },
 } as const;

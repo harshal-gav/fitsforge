@@ -149,10 +149,10 @@ export function NutritionDiary() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Nutrition, Macro &amp; Water Diary</h1>
+          <h1 className="text-2xl font-extrabold text-ink">Daily Food, Protein &amp; Water Log</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Log Indian, UK, European, and US meals every day with live macro targets, micronutrient
-            highlights, custom foods, and hydration tracking in Pro.
+            Log everyday Indian, UK, European, and US meals in seconds with live protein, carb, fat,
+            vitamin &amp; water targets, plus custom homemade foods in Pro ($9.99/mo).
           </p>
         </div>
         <ProGate feature="nutrition_diary">
@@ -161,7 +161,7 @@ export function NutritionDiary() {
         <p className="text-xs text-ink-muted">
           Want to check food calories for free?{' '}
           <Link href="/foods" className="font-semibold text-accent-600 underline">
-            Search the 327+ Global Foods Database →
+            Search the 327+ Food Database →
           </Link>
         </p>
       </div>

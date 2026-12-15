@@ -68,10 +68,10 @@ export function WeeklyReportsView() {
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Weekly Transformation Scorecards</h1>
+          <h1 className="text-2xl font-extrabold text-ink">Weekly Progress Reports</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Get printable PDF and shareable PNG reports summarizing workouts lifted, calorie
-            consistency, weight trends, streaks, and next-week targets with Pro.
+            See your weekly workouts finished, calories &amp; protein hit, streaks, and helpful tips
+            — ready to save as a PDF or PNG image with Pro ($9.99/mo).
           </p>
         </div>
         <ProGate feature="weekly_reports">

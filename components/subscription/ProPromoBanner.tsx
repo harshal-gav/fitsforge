@@ -20,14 +20,14 @@ export function ProPromoBanner({ compact = false }: { compact?: boolean }) {
             <span className="text-xs font-semibold text-ink-muted">Cancel anytime</span>
           </div>
           <h2 className="text-base font-extrabold text-ink sm:text-lg">
-            Unlock 7-Day Meal Plans, Full Macros, Adaptive Splits &amp; Reports
+            Want custom workouts, 7-day meal plans &amp; daily tracking?
           </h2>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
             {[
-              'Full macros & micronutrients',
-              '7-day meal plans + grocery list',
-              'Exercise swaps & weekly progression',
-              'Trend forecasts, photos & reports',
+              'Custom weekly workouts & rest timer',
+              '7-day meal plans & grocery list',
+              'Daily food, protein & water log',
+              'Weight trend charts & weekly reports',
             ].map((item) => (
               <span key={item} className="inline-flex items-center gap-1">
                 <Check className="h-3.5 w-3.5 text-accent-600 dark:text-accent-400" />

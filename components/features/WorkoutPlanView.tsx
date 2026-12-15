@@ -45,20 +45,20 @@ export function WorkoutPlanView() {
       <div className="space-y-4">
         <div>
           <h1 className="text-2xl font-extrabold text-ink">
-            Personalized Workout Splits &amp; Logger
+            Custom Weekly Workouts &amp; Rest Timer
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Follow custom Full Body, Upper/Lower, or Push/Pull/Legs splits, track every set with
-            rest timers, swap movements, and adapt weekly volume with Pro.
+            Follow a workout plan made for your home or gym gear, track sets with a built-in rest
+            timer, swap exercises in 1 tap, and level up weights every week with Pro ($9.99/mo).
           </p>
         </div>
         <ProGate feature="workout_tracker">
           <div />
         </ProGate>
         <p className="text-xs text-ink-muted">
-          Want to browse movements for free without saving to DB?{' '}
+          Want to learn exercise form for free?{' '}
           <Link href="/exercises" className="font-semibold text-accent-600 underline">
-            Open the 162+ Exercise Library →
+            Browse the 162+ Exercise Guides →
           </Link>
         </p>
       </div>

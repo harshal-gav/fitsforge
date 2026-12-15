@@ -13,9 +13,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { PricingView } from '@/components/features/PricingView';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Pro Membership ($9.99 USD/mo) vs Free',
+  title: 'FitsForge Pro — $9.99/mo Simple Plan',
   description:
-    'Start with free TDEE calculators & food/exercise guides, or get Pro ($9.99 USD/mo) for custom workouts, 7-day meal plans, macros & weekly reports.',
+    'Get custom weekly workouts, 7-day meal plans, daily food & water tracking, weight goal charts & weekly reports for $9.99 USD/month. Cancel anytime.',
   path: '/pricing',
 });
 

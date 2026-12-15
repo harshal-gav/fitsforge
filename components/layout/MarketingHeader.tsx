@@ -8,6 +8,7 @@ import { AUTH_COOKIE_NAME } from '@/lib/utils/cookies';
 import { ThemeToggle } from './ThemeProvider';
 
 const NAV_LINKS = [
+  { href: '/#pro-features', label: 'Features' },
   { href: '/calculators', label: 'Calculators' },
   { href: '/foods', label: 'Foods' },
   { href: '/exercises', label: 'Exercises' },
@@ -37,10 +38,14 @@ export function MarketingHeader() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-5 text-sm font-medium text-ink-muted md:flex"
+          className="hidden items-center gap-3.5 text-sm font-medium text-ink-muted md:flex lg:gap-5"
         >
           {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="transition hover:text-ink">
+            <Link
+              key={link.href}
+              href={link.href}
+              className="whitespace-nowrap transition hover:text-ink"
+            >
               {link.label}
             </Link>
           ))}

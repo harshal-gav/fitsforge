@@ -69,11 +69,11 @@ export default function OpenGraphImage() {
             letterSpacing: '-0.03em',
           }}
         >
-          Train Smarter. Track Global Macros. Unlock Full Pro Analytics.
+          Simple Workouts. Real Meals. Real Results.
         </div>
         <div style={{ fontSize: '25px', color: '#334155', lineHeight: 1.4, fontWeight: 500 }}>
-          7-day allergy-safe meal plans, adaptive workout splits, 327+ Indian/UK/EU/US foods,
-          body-trend forecasts &amp; printable transformation reports.
+          Custom weekly workouts, 7-day allergy-safe meal plans, 327+ Indian/UK/EU/US foods, daily
+          food &amp; weight tracking, and weekly reports — $9.99/mo.
         </div>
       </div>
 

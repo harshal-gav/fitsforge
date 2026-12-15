@@ -18,78 +18,80 @@ export const FEATURE_DESCRIPTIONS: Record<
   { title: string; summary: string; freeLimit: string; proBenefit: string }
 > = {
   cloud_onboarding: {
-    title: 'Personalized Muscle & Fat-Loss Blueprint ($9.99/mo Pro)',
+    title: 'Your Custom Daily Plan ($9.99/mo Pro)',
     summary:
-      'Get custom calorie, protein, macro, and hydration targets paired with a tailored workout split and 7-day meal schedule built around your body and diet.',
-    freeLimit: 'Public BMR/TDEE calculators only',
-    proBenefit: 'Full personalized blueprint ready on any device',
+      'Answer a few quick questions to get your exact daily calories, protein, carbs, fat, water target, weekly workouts, and a 7-day meal plan.',
+    freeLimit: 'Free calculators only',
+    proBenefit: 'Your custom daily targets, workouts & meal plan saved on any device',
   },
   workout_tracker: {
-    title: 'Personalized Workout Splits & Live Logger ($9.99/mo Pro)',
+    title: 'Custom Weekly Workouts & Rest Timer ($9.99/mo Pro)',
     summary:
-      'Follow custom Full Body, Upper/Lower, or Push/Pull/Legs routines, log sets & weights with built-in rest timers, swap movements, and adapt weekly loads.',
-    freeLimit: 'Read-only 162+ exercise form guides',
-    proBenefit: 'Tailored training splits, active set logger, swaps & progressive overload',
+      'Follow a weekly workout plan built for your home or gym gear, log your weights and reps with a built-in rest timer, swap exercises, and progress each week.',
+    freeLimit: 'Read-only exercise form guides',
+    proBenefit: 'Custom weekly workouts, live set logger, rest timer & easy swaps',
   },
   exercise_swaps: {
-    title: 'Smart Exercise Swaps ($9.99/mo Pro)',
-    summary: 'Swap any exercise one-tap for equipment-matched alternatives inside your split.',
-    freeLimit: 'Read-only exercise library',
-    proBenefit: 'Unlimited equipment-aware exercise swaps',
+    title: '1-Tap Exercise Swaps ($9.99/mo Pro)',
+    summary: 'Swap any exercise in one tap for another movement that fits the equipment you have.',
+    freeLimit: 'Read-only exercise guides',
+    proBenefit: 'Swap any exercise anytime with 1 tap',
   },
   adaptive_workout_regeneration: {
-    title: 'Adaptive Weekly Workout Progression ($9.99/mo Pro)',
-    summary: 'Automatically recalibrate splits, volume, and load targets from your logged lifts.',
-    freeLimit: 'Read-only exercise library',
-    proBenefit: 'Weekly progressive overload adaptation',
+    title: 'Next-Week Workout Progression ($9.99/mo Pro)',
+    summary:
+      'Automatically update next week’s workout weights and plan based on what you actually lifted.',
+    freeLimit: 'Read-only exercise guides',
+    proBenefit: 'Automatic next-week weight and workout updates',
   },
   nutrition_diary: {
-    title: 'Complete Food, Macro & Hydration Diary ($9.99/mo Pro)',
+    title: 'Daily Food, Protein & Water Log ($9.99/mo Pro)',
     summary:
-      'Track Indian, UK, European, and US dishes across breakfast/lunch/dinner/snacks with real-time protein, carbs, fat, fiber, micronutrients & water rings.',
-    freeLimit: 'Read-only 327+ food nutrition lookup',
-    proBenefit: 'Full multi-day food diary, custom meals, water tracker & micronutrients',
+      'Log breakfast, lunch, dinner, and snacks from 327+ Indian, UK, European, and US foods — plus quick-add meals, custom recipes, and daily water.',
+    freeLimit: 'Read-only food nutrition lookup',
+    proBenefit: 'Daily food diary, custom foods, full nutrition & water tracker',
   },
   full_macros_and_micronutrients: {
-    title: 'Full Macros, Micronutrients & Diary History ($9.99/mo Pro)',
+    title: 'Full Nutrition, Custom Foods & History ($9.99/mo Pro)',
     summary:
-      'Unlock protein, carbs, fat, fiber, iron, calcium, potassium, vitamin C, custom foods, and full calendar history.',
-    freeLimit: 'Read-only 327+ food nutrition lookup',
-    proBenefit: 'Full macro/micro tracking, custom foods & unlimited diary history',
+      'See your daily protein, carbs, fat, fiber, iron, calcium, and vitamin C — save your own custom foods, quick-add meals, and browse past days.',
+    freeLimit: 'Read-only food nutrition lookup',
+    proBenefit: 'Full protein/carb/fat/vitamin breakdown, custom foods & any-day log',
   },
   full_week_meal_plan: {
-    title: '7-Day Allergy-Safe Meal Plans & Grocery List ($9.99/mo Pro)',
+    title: '7-Day Meal Plans & Grocery List ($9.99/mo Pro)',
     summary:
-      'Unlock personalized 7-day vegan, vegetarian, eggetarian, halal, keto, or omnivore menus with instant meal swaps, one-tap logging & grocery checklists.',
-    freeLimit: 'Public calculators & food lookup only',
-    proBenefit: 'Full 7-day personalized meal plans + automated grocery checklist',
+      'Get a full 7-day menu for your calories, diet (Non-Veg, Veg, Eggetarian, Vegan, Halal, Keto), and allergies — with 1-tap swaps and a ready-to-shop grocery list.',
+    freeLimit: 'Free calculators & food lookup only',
+    proBenefit: 'Full 7-day allergy-safe meal plans, 1-tap meal logging & grocery list',
   },
   unlimited_meal_plan_regen: {
-    title: 'Unlimited Meal Swaps & Regeneration ($9.99/mo Pro)',
-    summary: 'Swap individual dishes or regenerate your entire weekly meal schedule anytime.',
-    freeLimit: 'Not included in Free tier',
-    proBenefit: 'Unlimited meal swaps and weekly menu regeneration',
+    title: '1-Tap Meal Swaps & Fresh Weekly Menus ($9.99/mo Pro)',
+    summary:
+      'Swap any meal you don’t feel like eating or generate a fresh 7-day menu whenever you want.',
+    freeLimit: 'Not included in Free',
+    proBenefit: 'Unlimited meal swaps and weekly menu refreshes',
   },
   advanced_body_progress: {
-    title: 'Weight Trend Forecasts, Measurements & Photos ($9.99/mo Pro)',
+    title: 'Weight Goal Tracker, Measurements & Photos ($9.99/mo Pro)',
     summary:
-      'See real progress past daily water fluctuations with 7-day moving averages, goal-date projections, body measurements, and private check-in photos.',
-    freeLimit: 'Public BMR/TDEE calculators only',
-    proBenefit: 'Smoothed weight trends, goal forecasts, measurements & progress photos',
+      'See your true weight trend without stressing over daily ups and downs, get your estimated goal date, and save waist/chest/arm measurements & private check-in photos.',
+    freeLimit: 'Free calculators only',
+    proBenefit: 'Smooth weight trend chart, goal date estimate, measurements & private photos',
   },
   weekly_reports: {
-    title: 'Weekly Transformation Scorecards ($9.99/mo Pro)',
+    title: 'Weekly Progress Summary & PDF ($9.99/mo Pro)',
     summary:
-      'Get auto-generated weekly summaries of workouts lifted, calorie & protein adherence, weight deltas, streaks, and actionable next-week targets.',
-    freeLimit: 'Pro subscribers only',
-    proBenefit: 'Full weekly scorecards, nutrition insights, PDF print & shareable PNG',
+      'See your weekly workouts done, average calories & protein, streak, and helpful tips — and save it as a clean PDF or image.',
+    freeLimit: 'Included in Pro only',
+    proBenefit: 'Weekly scorecards with charts, highlights & PDF/image download',
   },
   cloud_backup: {
-    title: 'Custom Goal Controls & Portable Backups ($9.99/mo Pro)',
+    title: 'Custom Goals, Unit Switch & Data Backup ($9.99/mo Pro)',
     summary:
-      'Adjust saved calorie targets, diet style, and regional units anytime, or export/import a complete portable backup of your training and nutrition history.',
-    freeLimit: 'Account login, theme & billing management',
-    proBenefit: 'Live goal customization & full JSON data portability',
+      'Update your goal, diet, or kg/lb units anytime, sync everything across phone and laptop, and download a backup of your data whenever you like.',
+    freeLimit: 'Basic account login, theme & billing',
+    proBenefit: 'Edit goals anytime, switch kg/lb anywhere & export/import backups',
   },
 };
 

@@ -1,11 +1,11 @@
 # FitsForge
 
-> FitsForge is a personal fitness and nutrition web platform designed for users in the US, UK, Europe, and India, combining structured workout splits, a 327+ international food database, 7-day allergy-safe meal plans, and body-progress analytics.
+> FitsForge is a simple, ad-free personal fitness and nutrition web platform for everyday people in the US, UK, Europe, and India — combining custom weekly workouts, 7-day meal plans with a 327+ food database, daily food & water tracking, weight goal charts, and weekly reports.
 
 - Canonical Website: https://www.fitsforge.com
 - Sitemap: https://www.fitsforge.com/sitemap.xml
 - Support Email: fitsforgesupport@gmail.com
-- Pricing: Free ($0 forever: account login, interactive TDEE/BMR/Macro/Protein calculators & read-only 327+ food / 162+ exercise guides) | Pro Membership ($9.99 USD/month: unlocks custom workout splits & progression, complete food/macro/micronutrient/water diary, 7-day allergy-safe meal plans & grocery lists, weight forecasts, body measurements, progress photos & printable weekly reports)
+- Pricing: Free ($0 forever: calorie/BMR/macro/protein calculators, 327+ food nutrition lookup & 162+ exercise form guides) | Pro Membership ($9.99 USD/month: unlocks personal daily targets, custom weekly workouts + rest timer + 1-tap swaps + progression, daily food/protein/water log + custom foods, 7-day allergy-safe meal plans + grocery list, weight trend charts + goal date + measurements + private photos, and printable weekly reports)
 - Disclaimer: FitsForge provides general fitness information and is not a substitute for professional medical advice.
 
 ## Key Public Tools & Pages
