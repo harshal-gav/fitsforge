@@ -73,8 +73,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       if (activeNotCancelled) {
         return NextResponse.json(
           {
-            error:
-              'You already have an active Pro subscription. Open Manage Subscription to update billing.',
+            error: 'You already have an active Pro subscription on this account.',
             alreadyPro: true,
           },
           { status: 409 },

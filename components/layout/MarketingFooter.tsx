@@ -108,7 +108,7 @@ export function MarketingFooter() {
               </li>
               <li>
                 <Link href="/refund-policy" className="hover:text-ink">
-                  Refund Policy
+                  Cancellation Policy
                 </Link>
               </li>
               <li>

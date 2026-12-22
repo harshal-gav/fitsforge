@@ -19,7 +19,6 @@ import {
   Menu,
   MoreHorizontal,
   Settings,
-  ShieldCheck,
   TrendingUp,
   Utensils,
   X,
@@ -54,7 +53,6 @@ const WEBSITE_NAV = [
   { href: '/exercises', label: 'Exercises', icon: BookOpen },
   { href: '/guides', label: 'Guides', icon: FileText },
   { href: '/pricing', label: 'Pricing', icon: CreditCard },
-  { href: '/refund-policy', label: 'Cancel / Refund', icon: ShieldCheck },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -124,7 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="border-t border-border pt-4">
             <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-              Website &amp; Billing
+              Website
             </p>
             <div className="space-y-1">
               {WEBSITE_NAV.map((item) => {

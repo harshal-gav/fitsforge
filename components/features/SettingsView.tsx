@@ -26,14 +26,13 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
-import { ManageSubscriptionButton } from '@/components/subscription/ManageSubscriptionButton';
 import { ProGate } from '@/components/subscription/ProGate';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 export function SettingsView() {
   const router = useRouter();
   const { user, signOut, getIdToken } = useAuth();
-  const { plan, status, renewsAt, cancelAtPeriodEnd, dodoCustomerId } = useSubscription();
+  const { plan, status, renewsAt, cancelAtPeriodEnd } = useSubscription();
   const [syncingBilling, setSyncingBilling] = useState(false);
   const { unitSystem, setUnitSystem } = useUnits();
   const { theme, setTheme } = useTheme();
@@ -240,7 +239,7 @@ export function SettingsView() {
       <div>
         <h1 className="text-2xl font-extrabold text-ink">Settings</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Manage your profile, regional units, appearance, subscription, and personal data backup.
+          Manage your profile, regional units, appearance, and personal data backup.
         </p>
       </div>
 
@@ -274,17 +273,6 @@ export function SettingsView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(plan === 'pro' || dodoCustomerId) && (
-              <ManageSubscriptionButton returnPath="/settings" />
-            )}
-            {plan === 'pro' && !cancelAtPeriodEnd && status !== 'cancelled' && (
-              <Link
-                href="/refund-policy"
-                className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface-card px-4 text-sm font-semibold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400"
-              >
-                Cancel subscription
-              </Link>
-            )}
             {plan === 'free' && (
               <>
                 <Button
@@ -512,7 +500,7 @@ export function SettingsView() {
         open={confirmDeleteModal}
         onClose={() => setConfirmDeleteModal(false)}
         title={`Delete your ${BRAND_CONFIG.name} account?`}
-        description="This deletes your login and wipes all stored fitness history on your account. Any active Pro subscription should be cancelled from the refund policy page first."
+        description="This deletes your login and wipes all stored fitness history on your account."
       >
         <div className="mb-4 flex items-start gap-2 rounded-xl bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

@@ -15,7 +15,7 @@ import { PricingView } from '@/components/features/PricingView';
 export const metadata: Metadata = buildPageMetadata({
   title: 'FitsForge Pro — $9.99/mo Simple Plan',
   description:
-    'Get custom weekly workouts, 7-day meal plans, daily food & water tracking, weight goal charts & weekly reports for $9.99 USD/month. Cancel anytime.',
+    'Get custom weekly workouts, 7-day meal plans, daily food & water tracking, weight goal charts & weekly reports for $9.99 USD/month.',
   path: '/pricing',
 });
 

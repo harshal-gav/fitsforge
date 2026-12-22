@@ -9,8 +9,8 @@ export const PRICING_FAQS: PricingFaqItem[] = [
     a: 'Pro is $9.99 USD/month and works globally via Dodo Payments, supporting major international cards and regional payment methods.',
   },
   {
-    q: 'What happens if I cancel Pro?',
-    a: 'You can cancel anytime from our Refund & Cancellation Policy page and keep full Pro access until the end of the month you already paid for. After that, your account moves to Free cleanly.',
+    q: 'Does my plan sync across phone and computer?',
+    a: 'Yes! Your profile, workouts, food diary, 7-day meal plan, and weight check-ins sync privately to your account so you can switch between phone, tablet, and laptop anytime.',
   },
   {
     q: 'How fast does Pro unlock after I subscribe?',

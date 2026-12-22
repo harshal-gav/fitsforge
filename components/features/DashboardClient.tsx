@@ -146,7 +146,7 @@ export function DashboardClient() {
                 Everything you get with Pro ($9.99/mo)
               </h2>
               <p className="max-w-2xl text-sm text-ink-muted">
-                Unlock your complete, ad-free fitness and meal system in seconds — cancel anytime:
+                Unlock your complete, ad-free fitness and meal system in seconds:
               </p>
               <div className="grid gap-1.5 text-xs text-ink sm:grid-cols-2">
                 {[

@@ -182,8 +182,8 @@ const FAQS = [
     a: 'Yes. Over 327 everyday foods are built in — including paneer bhurji, dal tadka, masala dosa, idli, roti, porridge oats, jacket potatoes, skyr, shakshuka, chicken bowls, and more — plus you can save your own custom homemade foods.',
   },
   {
-    q: 'Can I cancel Pro anytime?',
-    a: 'Yes. You can cancel anytime with zero fees from our Refund & Cancellation Policy page. When you cancel, you keep full Pro access until the end of the month you already paid for.',
+    q: 'Can I work out at home without gym equipment?',
+    a: 'Yes! During your 60-second setup, pick the exact equipment you have—bodyweight only, dumbbells, resistance bands, kettlebells, pull-up bar, or a full gym—and your weekly plan builds around it.',
   },
 ];
 
@@ -256,7 +256,7 @@ export default function LandingPage() {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-accent-500" />
-                  100% ad-free · Cancel anytime
+                  100% ad-free · Private sync
                 </span>
               </div>
             </div>
@@ -384,8 +384,8 @@ export default function LandingPage() {
                   Ready to follow a simple plan that actually fits your life?
                 </h3>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Just $9.99 USD/month. Unlocks right away after payment, with zero ads and easy
-                  anytime cancellation.
+                  Just $9.99 USD/month. Unlocks right away after payment, with zero ads and
+                  automatic multi-device sync.
                 </p>
               </div>
               <Link

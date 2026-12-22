@@ -11,7 +11,6 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CancelSubscriptionButton } from './CancelSubscriptionButton';
-import { ManageSubscriptionButton } from './ManageSubscriptionButton';
 
 export function CancelSubscriptionSection() {
   const { user, loading: authLoading } = useAuth();
@@ -20,7 +19,6 @@ export function CancelSubscriptionSection() {
     status,
     renewsAt,
     cancelAtPeriodEnd,
-    dodoCustomerId,
     loading: subLoading,
   } = useSubscription();
 
@@ -42,8 +40,8 @@ export function CancelSubscriptionSection() {
       </div>
 
       <p className="mt-2 text-sm text-ink-muted">
-        Recurring {BRAND_CONFIG.name} Pro subscriptions are cancelled exclusively on this page with
-        zero cancellation fees.
+        Recurring {BRAND_CONFIG.name} Pro subscriptions can be cancelled on this page with zero
+        cancellation fees. All processed payments are final and non-refundable.
       </p>
 
       <div className="mt-5">
@@ -54,8 +52,8 @@ export function CancelSubscriptionSection() {
         ) : !user ? (
           <div className="space-y-3 rounded-xl border border-border bg-surface-muted/40 p-4">
             <p className="text-sm text-ink-muted">
-              Sign in with the Google or Email account linked to your Pro subscription to manage or
-              cancel renewal.
+              Sign in with the Google or Email account linked to your Pro subscription to cancel
+              renewal.
             </p>
             <div className="flex flex-wrap gap-2">
               <Link href="/login?next=/refund-policy">
@@ -77,13 +75,6 @@ export function CancelSubscriptionSection() {
                     ? ` All Pro features remain active until ${formatReadableDate(renewsAt)}.`
                     : ' All Pro features remain active through the end of your current paid billing cycle.'}
                 </p>
-                {dodoCustomerId && (
-                  <div className="pt-2">
-                    <ManageSubscriptionButton returnPath="/refund-policy" size="sm">
-                      View Billing Portal &amp; Invoices
-                    </ManageSubscriptionButton>
-                  </div>
-                )}
               </div>
             ) : (
               <div className="space-y-4 rounded-xl border border-border bg-surface-muted/40 p-4">
@@ -113,11 +104,6 @@ export function CancelSubscriptionSection() {
                   <CancelSubscriptionButton variant="outline" size="sm">
                     Cancel Subscription
                   </CancelSubscriptionButton>
-                  {dodoCustomerId && (
-                    <ManageSubscriptionButton returnPath="/refund-policy" size="sm" variant="ghost">
-                      Billing Portal
-                    </ManageSubscriptionButton>
-                  )}
                 </div>
               </div>
             )}

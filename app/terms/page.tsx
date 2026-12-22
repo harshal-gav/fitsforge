@@ -66,11 +66,7 @@ export default function TermsPage() {
             <p>
               {BRAND_CONFIG.name} offers a permanent Free tier ({BRAND_CONFIG.pricing.free.label})
               and an optional Pro Monthly subscription ({BRAND_CONFIG.pricing.pro.label} USD/month)
-              processed via Dodo Payments. Subscriptions renew monthly until cancelled on our{' '}
-              <Link href="/refund-policy" className="font-semibold text-accent-600 underline">
-                Refund &amp; Cancellation Policy
-              </Link>{' '}
-              page.
+              processed via Dodo Payments on a recurring monthly billing cycle.
             </p>
           </section>
 

@@ -3,7 +3,7 @@
 Canonical URL: https://www.fitsforge.com
 Sitemap: https://www.fitsforge.com/sitemap.xml
 Support: fitsforgesupport@gmail.com
-Pricing: Free ($0/month) | Pro Membership ($9.99 USD/month, cancel anytime on /refund-policy)
+Pricing: Free ($0/month) | Pro Membership ($9.99 USD/month)
 Target Regions: United States, United Kingdom, Europe, India (full kg/lb and cm/ft-in unit switching)
 
 ## What FitsForge Does
@@ -25,5 +25,5 @@ FitsForge is a simple, ad-free personal fitness and nutrition platform built for
 - Resting energy expenditure: Mifflin-St Jeor equation (Mifflin et al., 1990, American Journal of Clinical Nutrition).
 - Protein recommendations: Informed by the International Society of Sports Nutrition (Jäger et al., 2017) and ICMR-NIN (2020) baselines.
 - Nutrition datasets: Cross-referenced against USDA FoodData Central, ICMR-NIN Indian Food Composition Tables (IFCT), and UK CoFID (McCance and Widdowson).
-- Trust & Compliance: See `/about`, `/authors`, `/editorial-policy`, `/medical-disclaimer`, `/privacy`, `/terms`, and `/refund-policy`.
+- Trust & Compliance: See `/about`, `/authors`, `/editorial-policy`, `/medical-disclaimer`, `/privacy`, and `/terms`.
 - Disclaimer: FitsForge provides general fitness information and is not a substitute for professional medical advice.

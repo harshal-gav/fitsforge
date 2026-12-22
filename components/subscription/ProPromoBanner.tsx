@@ -17,7 +17,7 @@ export function ProPromoBanner({ compact = false }: { compact?: boolean }) {
               <Crown className="h-3 w-3" />
               PRO MEMBERSHIP · {BRAND_CONFIG.pricing.pro.label} USD/mo
             </span>
-            <span className="text-xs font-semibold text-ink-muted">Cancel anytime</span>
+            <span className="text-xs font-semibold text-ink-muted">100% ad-free</span>
           </div>
           <h2 className="text-base font-extrabold text-ink sm:text-lg">
             Want custom workouts, 7-day meal plans &amp; daily tracking?

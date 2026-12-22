@@ -10,7 +10,6 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { formatReadableDate } from '@/lib/utils/date';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { ManageSubscriptionButton } from '@/components/subscription/ManageSubscriptionButton';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 const COMPARISON_ROWS: Array<{
@@ -45,7 +44,7 @@ const COMPARISON_ROWS: Array<{
 
 export function PricingView() {
   const { user } = useAuth();
-  const { plan, status, renewsAt, cancelAtPeriodEnd, dodoCustomerId } = useSubscription();
+  const { plan, status, renewsAt, cancelAtPeriodEnd } = useSubscription();
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-14">
@@ -60,7 +59,7 @@ export function PricingView() {
         <p className="mx-auto mt-2.5 max-w-2xl text-sm text-ink-muted sm:mt-3 sm:text-base">
           Get custom workouts, 7-day meal plans, daily food &amp; water tracking, weight goal
           forecasts, and weekly reports — all for{' '}
-          <strong className="text-ink">$9.99 USD/month</strong>. Cancel anytime.
+          <strong className="text-ink">$9.99 USD/month</strong>.
         </p>
       </div>
 
@@ -137,18 +136,13 @@ export function PricingView() {
             )}
 
             <div className="mt-5 space-y-2">
-              {plan === 'pro' || dodoCustomerId ? (
-                <>
-                  <ManageSubscriptionButton returnPath="/pricing" className="w-full" size="lg" />
-                  {plan === 'pro' && !cancelAtPeriodEnd && status !== 'cancelled' && (
-                    <Link
-                      href="/refund-policy"
-                      className="block pt-1 text-center text-xs font-medium text-ink-muted underline hover:text-ink"
-                    >
-                      Need to cancel? Manage cancellation on Refund Policy
-                    </Link>
-                  )}
-                </>
+              {plan === 'pro' ? (
+                <Link
+                  href="/dashboard"
+                  className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent-600 font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
+                >
+                  Open App Dashboard
+                </Link>
               ) : (
                 <UpgradeButton
                   label={`Subscribe to Pro · ${BRAND_CONFIG.pricing.pro.label}/mo`}
@@ -175,9 +169,9 @@ export function PricingView() {
         </Card>
       </div>
 
-      {/* Billing FAQ */}
+      {/* Pricing FAQ */}
       <div className="mt-14 sm:mt-16">
-        <h2 className="text-center text-2xl font-bold text-ink">Pricing &amp; Billing FAQ</h2>
+        <h2 className="text-center text-2xl font-bold text-ink">Pricing FAQ</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {PRICING_FAQS.map((faq) => (
             <Card key={faq.q} padding="md">
