@@ -6,6 +6,7 @@ import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAppStore } from '@/store/useAppStore';
+import { clearClientSessionCookies } from '@/lib/utils/cookies';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 
@@ -29,6 +30,7 @@ export function AuthGuard({ children, requireOnboarding = true }: AuthGuardProps
     if (authLoading || subLoading || hydrating || syncError) return;
 
     if (!user) {
+      clearClientSessionCookies();
       const next = pathname ? `?next=${encodeURIComponent(pathname)}` : '';
       router.replace(`/login${next}`);
       return;

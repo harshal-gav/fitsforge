@@ -6,7 +6,12 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { getAllFoods } from '@/lib/generators/mealPlanner';
 import { buildPageMetadata, compactSeoTitle } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildFoodNutritionJsonLd,
+  JsonLd,
+} from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
@@ -38,6 +43,13 @@ export async function generateMetadata({
     title: compactSeoTitle(food.name, ': Calories & Macros', 47),
     description: `${food.name} (${food.servingLabel}) has ${food.calories} kcal, ${food.proteinG}g protein, ${food.carbsG}g carbs, ${food.fatG}g fat & ${food.fiberG}g fiber.`,
     path: `/foods/${food.id}`,
+    keywords: [
+      `${food.name} calories`,
+      `${food.name} protein`,
+      `${food.name} macros`,
+      `${food.name} nutrition facts`,
+      `${food.region} food calories`,
+    ],
   });
 }
 
@@ -53,6 +65,8 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
   const proteinPct = Math.round(((food.proteinG * 4) / Math.max(1, food.calories)) * 100);
   const carbsPct = Math.round(((food.carbsG * 4) / Math.max(1, food.calories)) * 100);
   const fatPct = Math.round(((food.fatG * 9) / Math.max(1, food.calories)) * 100);
+  const pctOf2000Kcal = Math.round((food.calories / 2000) * 100);
+  const pctOf150Protein = Math.round((food.proteinG / 150) * 100);
 
   const related = allFoods
     .filter((f) => f.id !== food.id && (f.region === food.region || f.category === food.category))
@@ -65,7 +79,7 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
     },
     {
       q: `Is ${food.name} good for high-protein or weight-loss diets?`,
-      a: `${food.name} derives roughly ${proteinPct}% of its calories from protein (${food.proteinG} g per ${food.calories} kcal). Pairing it with fiber-rich vegetables or a lean protein side helps tailor it to muscle-gain or fat-loss calorie targets.`,
+      a: `${food.name} derives roughly ${proteinPct}% of its calories from protein (${food.proteinG} g per ${food.calories} kcal), supplying ${pctOf150Protein}% of a 150 g daily protein target and ${pctOf2000Kcal}% of a 2,000 kcal plan. Pairing it with fiber-rich vegetables or a lean protein side helps tailor it to muscle-gain or fat-loss goals.`,
     },
     {
       q: `Which diets and allergens apply to ${food.name}?`,
@@ -81,6 +95,7 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
     <div className="flex min-h-screen flex-col bg-surface">
       <JsonLd
         data={[
+          buildFoodNutritionJsonLd(food),
           buildFaqJsonLd(faqs),
           buildBreadcrumbJsonLd([
             { name: 'Home', path: '/' },
@@ -97,7 +112,7 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to All 327+ Foods
+          Back to All {allFoods.length} Foods
         </Link>
 
         <Card padding="lg">
@@ -127,11 +142,12 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
 
           {/* Direct AEO Answer */}
           <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 p-4 text-sm leading-relaxed text-ink">
-            <strong>Direct Answer:</strong> One serving of {food.name} ({food.servingLabel})
-            contains <strong>{food.calories} kcal</strong>,{' '}
-            <strong>{food.proteinG} g protein</strong> ({proteinPct}% of calories),{' '}
-            <strong>{food.carbsG} g carbs</strong> ({carbsPct}%), <strong>{food.fatG} g fat</strong>{' '}
-            ({fatPct}%), and <strong>{food.fiberG} g fiber</strong>.
+            <strong>Direct Answer:</strong> One serving of {food.name} ({food.servingLabel},{' '}
+            {food.servingGrams} g) contains <strong>{food.calories} kcal</strong> ({pctOf2000Kcal}%
+            of a 2,000 kcal day), <strong>{food.proteinG} g protein</strong> ({proteinPct}% of
+            calories · {pctOf150Protein}% of a 150 g protein goal),{' '}
+            <strong>{food.carbsG} g carbs</strong> ({carbsPct}%),{' '}
+            <strong>{food.fatG} g fat</strong> ({fatPct}%), and <strong>{food.fiberG} g fiber</strong>.
           </div>
 
           {/* Macro & Micronutrient Grid */}
@@ -249,7 +265,11 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
               <div className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
                 <ShieldCheck className="h-4 w-4 text-accent-500" />
                 <span>
-                  Log {food.name} in your daily food &amp; water diary with{' '}
+                  See your daily needs in the{' '}
+                  <Link href="/calculators/macro" className="font-semibold text-accent-600 underline">
+                    Macro Calculator
+                  </Link>{' '}
+                  or log {food.name} with{' '}
                   <Link href="/pricing" className="font-semibold text-accent-600 underline">
                     {BRAND_CONFIG.name} Pro ($9.99/mo)
                   </Link>
@@ -272,7 +292,7 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-ink-muted">
             <span>
-              Last updated: December 13, 2026 ·{' '}
+              Last updated: December 22, 2026 ·{' '}
               <Link href="/editorial-policy" className="underline hover:text-ink">
                 Sources &amp; Nutrition Methodology
               </Link>

@@ -16,6 +16,13 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProGate } from '@/components/subscription/ProGate';
+import { ProFeaturePreview } from '@/components/subscription/ProFeaturePreview';
+import { SectionTabs } from '@/components/layout/SectionTabs';
+
+const PROGRESS_TABS = [
+  { href: '/progress', label: 'Weight & Measurements', exact: true },
+  { href: '/reports', label: 'Weekly Reports' },
+];
 
 const DynamicWeeklyCalorieBarChart = dynamic(
   () => import('./charts/WeeklyCalorieBarChart').then((m) => m.WeeklyCalorieBarChart),
@@ -66,23 +73,19 @@ export function WeeklyReportsView() {
 
   if (plan !== 'pro') {
     return (
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink">Weekly Progress Reports</h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            See your weekly workouts finished, calories &amp; protein hit, streaks, and helpful tips
-            — ready to save as a PDF or PNG image with Pro ($9.99/mo).
-          </p>
-        </div>
-        <ProGate feature="weekly_reports">
-          <div />
-        </ProGate>
-        <Link
-          href="/dashboard"
-          className="inline-block text-xs font-semibold text-accent-600 underline"
-        >
-          ← Back to Dashboard
-        </Link>
+      <div className="space-y-5">
+        <SectionTabs items={PROGRESS_TABS} />
+        <ProFeaturePreview
+          section="reports"
+          footerLinks={
+            <Link
+              href="/dashboard"
+              className="inline-block text-xs font-semibold text-accent-600 underline"
+            >
+              ← Back to Dashboard
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -144,6 +147,8 @@ export function WeeklyReportsView() {
 
   return (
     <div className="space-y-6">
+      <SectionTabs items={PROGRESS_TABS} />
+
       <div className="no-print flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold text-ink">Weekly Progress Reports</h1>

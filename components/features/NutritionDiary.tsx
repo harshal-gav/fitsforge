@@ -30,6 +30,13 @@ import { NumberInput } from '@/components/ui/NumberInput';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProGate } from '@/components/subscription/ProGate';
+import { ProFeaturePreview } from '@/components/subscription/ProFeaturePreview';
+import { SectionTabs } from '@/components/layout/SectionTabs';
+
+const NUTRITION_TABS = [
+  { href: '/nutrition', label: 'Daily Food Diary', exact: true },
+  { href: '/nutrition/meal-plan', label: '7-Day Meal Plan & Groceries' },
+];
 
 const MEAL_SLOTS: Array<{ id: MealSlot; label: string }> = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -147,23 +154,19 @@ export function NutritionDiary() {
 
   if (plan !== 'pro') {
     return (
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink">Daily Food, Protein &amp; Water Log</h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Log everyday Indian, UK, European, and US meals in seconds with live protein, carb, fat,
-            vitamin &amp; water targets, plus custom homemade foods in Pro ($9.99/mo).
-          </p>
-        </div>
-        <ProGate feature="nutrition_diary">
-          <div />
-        </ProGate>
-        <p className="text-xs text-ink-muted">
-          Want to check food calories for free?{' '}
-          <Link href="/foods" className="font-semibold text-accent-600 underline">
-            Search the 327+ Food Database →
-          </Link>
-        </p>
+      <div className="space-y-5">
+        <SectionTabs items={NUTRITION_TABS} />
+        <ProFeaturePreview
+          section="nutrition"
+          footerLinks={
+            <p className="text-xs text-ink-muted">
+              Want to check food calories for free?{' '}
+              <Link href="/foods" className="font-semibold text-accent-600 underline">
+                Search the 327+ Food Database →
+              </Link>
+            </p>
+          }
+        />
       </div>
     );
   }
@@ -278,6 +281,8 @@ export function NutritionDiary() {
 
   return (
     <div className="space-y-6">
+      <SectionTabs items={NUTRITION_TABS} />
+
       {/* Header & Date Selector */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>

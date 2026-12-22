@@ -26,6 +26,13 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProGate } from '@/components/subscription/ProGate';
+import { ProFeaturePreview } from '@/components/subscription/ProFeaturePreview';
+import { SectionTabs } from '@/components/layout/SectionTabs';
+
+const NUTRITION_TABS = [
+  { href: '/nutrition', label: 'Daily Food Diary', exact: true },
+  { href: '/nutrition/meal-plan', label: '7-Day Meal Plan & Groceries' },
+];
 
 export function MealPlanView() {
   const profile = useAppStore((s) => s.bundle.profile);
@@ -48,23 +55,19 @@ export function MealPlanView() {
 
   if (tier !== 'pro') {
     return (
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink">7-Day Meal Plans &amp; Grocery List</h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Get a full week of meals matched to your calories, diet, and allergies — swap any dish
-            in 1 tap and shop easily with an automatic grocery list in Pro ($9.99/mo).
-          </p>
-        </div>
-        <ProGate feature="full_week_meal_plan">
-          <div />
-        </ProGate>
-        <p className="text-xs text-ink-muted">
-          Want free nutrition lookup?{' '}
-          <Link href="/foods" className="font-semibold text-accent-600 underline">
-            Browse all 327+ foods →
-          </Link>
-        </p>
+      <div className="space-y-5">
+        <SectionTabs items={NUTRITION_TABS} />
+        <ProFeaturePreview
+          section="meal-plan"
+          footerLinks={
+            <p className="text-xs text-ink-muted">
+              Want free nutrition lookup?{' '}
+              <Link href="/foods" className="font-semibold text-accent-600 underline">
+                Browse all 327+ foods →
+              </Link>
+            </p>
+          }
+        />
       </div>
     );
   }
@@ -132,6 +135,8 @@ export function MealPlanView() {
 
   return (
     <div className="space-y-6">
+      <SectionTabs items={NUTRITION_TABS} />
+
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold text-ink">Personalized Meal Plan</h1>

@@ -1,29 +1,76 @@
-# FitsForge — Complete Product & Technical Reference
+# FitsForge — Complete Product, Formula & Dataset Reference
 
 Canonical URL: https://www.fitsforge.com
 Sitemap: https://www.fitsforge.com/sitemap.xml
+LLMs Index: https://www.fitsforge.com/llms.txt
 Support: fitsforgesupport@gmail.com
-Pricing: Free ($0/month) | Pro Membership ($9.99 USD/month)
-Target Regions: United States, United Kingdom, Europe, India (full kg/lb and cm/ft-in unit switching)
+Pricing: Free ($0/month) | Pro Membership ($9.99 USD/month, ~$0.33/day)
+Target Regions: United States, United Kingdom, Europe, India (metric kg/cm and imperial lb/ft-in)
+Last Updated: 2026-12-22
 
 ## What FitsForge Does
-FitsForge is a simple, ad-free personal fitness and nutrition platform built for everyday people across the US, UK, Europe, and India, combining easy-to-follow workouts, real regional meal plans, and daily progress tracking without clutter or data selling.
+FitsForge is an ad-free fitness and nutrition web platform combining 4 core tools in one interface: custom weekly workouts, 7-day meal plans, a 327+ regional food & macro diary, and weight trend projections with weekly reports.
 
-### Core Capabilities
-1. **Your Personal Daily Targets (Pro · $9.99/mo)**: 60-second setup calculates BMR (Mifflin-St Jeor), TDEE, goal-specific calorie targets (+250 kcal muscle gain, -450 kcal fat loss with safe floors), and protein/carbs/fat/fiber/water targets synced across phone and computer.
-2. **Custom Weekly Workouts, Rest Timer & Swaps (Pro · $9.99/mo)**: Generates Full Body (2–3 days), Upper/Lower (4 days or 5-day beginner), or Push/Pull/Legs (5–6 days) workouts matched to your equipment (`bodyweight`, `dumbbells`, `barbell`, `kettlebell`, `resistance_bands`, `pullup_bar`, `cable_machine`, `gym_machines`) with a live set logger, built-in rest timer, 1-tap exercise swaps, and automatic next-week weight updates.
-3. **327+ Everyday Food Database & Daily Food/Water Log**: Includes 109 Indian items (paneer, palak paneer, yellow dal tadka, moong dal chilla, masala dosa, idli, rajma, roti, tandoori chicken, soya chunks), UK items (porridge, jacket potato, baked beans), European items (skyr, shakshuka, Greek chicken souvlaki, salmon), and US/global staples — free for read-only lookup, while Pro ($9.99 USD/mo) unlocks daily meal logging across breakfast/lunch/dinner/snacks, custom homemade foods, quick-add restaurant meals, full protein/carbs/fat/fiber/iron/calcium/potassium/vitamin C, and water tracking.
-4. **7-Day Allergy-Safe Meal Plans & Grocery List (Pro · $9.99/mo)**: Builds complete Monday–Sunday menus respecting calorie targets, 7 diet styles, and 9 common allergies, with 1-tap meal swaps, 1-tap food diary logging, and an automatic categorized grocery checklist.
-5. **162+ Exercise Form Guides (Free)**: Free read-only guides covering target muscles, equipment, difficulty, step-by-step instructions, common mistakes, and alternatives.
-6. **Weight Trend, Body Measurements, Photos & Weekly Reports (Pro · $9.99/mo)**: Log daily weigh-ins, view a smooth 7-day average trend chart and estimated goal date, track body fat % and waist/chest/arms/thighs, store private check-in photos, and save printable PDF / PNG weekly progress reports.
+## Verified Calculation Methodology
+1. **Basal Metabolic Rate (Mifflin-St Jeor, 1990)**:
+   - Male: `(10 * weight_kg) + (6.25 * height_cm) - (5 * age) + 5`
+   - Female: `(10 * weight_kg) + (6.25 * height_cm) - (5 * age) - 161`
+   - Other: `(10 * weight_kg) + (6.25 * height_cm) - (5 * age) - 78`
+2. **Total Daily Energy Expenditure (TDEE)**: `BMR * activity_multiplier`
+   - Sedentary: `1.2`
+   - Light: `1.375`
+   - Moderate: `1.55`
+   - Active: `1.725`
+   - Very Active: `1.9`
+3. **Goal Adjustments & Safety Floors**:
+   - Build Muscle: `TDEE + 250 kcal`
+   - Lose Weight: `TDEE - 450 kcal`
+   - Maintain: `TDEE`
+   - Safety calorie floors: `1,200 kcal/day` (female), `1,500 kcal/day` (male), `1,350 kcal/day` (other)
+4. **Macronutrient & Hydration Benchmarks**:
+   - Protein: `1.4–2.1 g/kg` for active resistance/fat-loss users (ISSN Position Stand, Jäger et al. 2017) vs `0.83 g/kg` sedentary RDA baseline (ICMR-NIN 2020 / WHO).
+   - Keto mode: carbohydrates capped at `<= 40 g/day`.
+   - Dietary fiber floor: `>= 14 g per 1,000 kcal` (minimum `25 g/day`).
 
-## Free ($0) vs Pro Membership ($9.99 USD/mo) Summary
-- **Free ($0 forever)**: Account login/signup, free calorie/BMR/macro/protein calculators, read-only 327+ food nutrition lookup, read-only 162+ exercise form guides, and simple diet/workout articles.
-- **Pro Membership ($9.99 USD/month)**: Personal daily calorie/protein/carb/fat/water targets, custom weekly workouts + live set logger + built-in rest timer + 1-tap swaps + next-week weight progression, daily food/water/macro/vitamin log + custom homemade foods + quick-add, 7-day allergy-safe meal plans + 1-tap swaps + grocery checklist, smooth weight trend chart + goal date + body measurements + private check-in photos, printable PDF/PNG weekly progress reports, kg/lb switching, multi-device sync, zero ads, and JSON backup export/import.
+## Built-In Datasets
+- **Food Database (`/foods`)**: 327+ curated everyday dishes across India (109 items: whole wheat roti, yellow dal tadka, paneer, palak paneer, moong dal chilla, masala dosa, idli, rajma, tandoori chicken, soya chunks), UK (porridge oats, jacket potato, baked beans), Europe (skyr, shakshuka, Greek chicken souvlaki, roasted salmon), and US/global staples. Cross-referenced with USDA FoodData Central, ICMR-NIN Indian Food Composition Tables (IFCT), and UK CoFID.
+- **Diet Styles & Allergens**: Supports `omnivore`, `eggetarian`, `vegetarian`, `vegan`, `pescatarian`, `halal`, and `keto`, with 9 common allergen filters (`dairy`, `eggs`, `peanuts`, `nuts`, `gluten`, `soy`, `fish`, `shellfish`, `sesame`).
+- **Exercise Library (`/exercises`)**: 162+ movements across 8 equipment types (`bodyweight`, `dumbbells`, `barbell`, `kettlebell`, `resistance_bands`, `pullup_bar`, `cable_machine`, `gym_machines`) with form instructions, common mistakes, and 1-tap swap alternatives.
+- **Workout Split Engine**: Generates Full Body (2–3 days/week), Upper/Lower (4 days/week or 5-day beginner), or Push/Pull/Legs (5–6 days/week) with automatic progressive overload updates from logged sets.
 
-## Evidence, Policy & Trust Pages
-- Resting energy expenditure: Mifflin-St Jeor equation (Mifflin et al., 1990, American Journal of Clinical Nutrition).
-- Protein recommendations: Informed by the International Society of Sports Nutrition (Jäger et al., 2017) and ICMR-NIN (2020) baselines.
-- Nutrition datasets: Cross-referenced against USDA FoodData Central, ICMR-NIN Indian Food Composition Tables (IFCT), and UK CoFID (McCance and Widdowson).
-- Trust & Compliance: See `/about`, `/authors`, `/editorial-policy`, `/medical-disclaimer`, `/privacy`, and `/terms`.
-- Disclaimer: FitsForge provides general fitness information and is not a substitute for professional medical advice.
+## Free ($0) vs Pro ($9.99 USD/mo)
+- **Free ($0 forever)**:
+  - BMR, TDEE, Macro, and Protein calculators (`/calculators/*`) with live Day 1 sample meal previews
+  - Interactive 10-second Day 1 plan preview on `/` and `/dashboard`
+  - Read-only 327+ regional food nutrition lookup (`/foods`, `/foods/[id]`)
+  - Read-only 162+ exercise form guides (`/exercises`, `/exercises/[slug]`)
+  - All 10 nutrition, workout split, and privacy guides (`/guides`, `/guides/[slug]`)
+- **Pro Membership ($9.99 USD/month)**:
+  - Saved personal daily calorie, protein, carb, fat, fiber, and water targets
+  - Custom weekly workouts, live set logger, built-in rest timer, 1-tap exercise swaps, and weekly adaptive weight progression
+  - Daily food & water diary, custom homemade foods, quick-add calories, full macro/micronutrient breakdown (iron, calcium, potassium, vitamin C)
+  - Full 7-day allergy-safe meal plans, 1-tap meal swaps, 1-tap diary logging, and categorized grocery checklist
+  - 7-day moving average weight chart, goal-date projection, body measurements (waist/chest/arms/thighs), private check-in photos, printable PDF/PNG weekly reports, kg/lb switch, multi-device sync, zero ads, and JSON backup export/import
+
+## Direct Content & Tool Links
+- Home: https://www.fitsforge.com
+- Pricing: https://www.fitsforge.com/pricing
+- Calculators Hub: https://www.fitsforge.com/calculators
+- TDEE Calculator: https://www.fitsforge.com/calculators/tdee
+- BMR Calculator: https://www.fitsforge.com/calculators/bmr
+- Macro Calculator: https://www.fitsforge.com/calculators/macro
+- Protein Calculator: https://www.fitsforge.com/calculators/protein
+- Food Database: https://www.fitsforge.com/foods
+- Exercise Library: https://www.fitsforge.com/exercises
+- Guides Hub: https://www.fitsforge.com/guides
+- Guide — Indian Food Calorie Tracker: https://www.fitsforge.com/guides/indian-food-calorie-tracker
+- Guide — Macros for Paneer, Dal, Dosa, Idli & Roti: https://www.fitsforge.com/guides/macros-for-paneer-dal-dosa-idli-roti
+- Guide — High-Protein Vegetarian, Vegan & Eggetarian Meal Plan: https://www.fitsforge.com/guides/high-protein-vegetarian-vegan-eggetarian-meal-plan
+- Guide — Halal Meal Plan for Muscle Gain: https://www.fitsforge.com/guides/halal-meal-plan-for-muscle-gain
+- Guide — Keto Indian Diet Plan: https://www.fitsforge.com/guides/keto-indian-diet-plan
+- Guide — Upper/Lower vs Push Pull Legs: https://www.fitsforge.com/guides/upper-lower-vs-push-pull-legs
+- Guide — 4-Day Workout Split: https://www.fitsforge.com/guides/4-day-workout-split-guide
+- Guide — Best Workout Split for Beginners: https://www.fitsforge.com/guides/best-workout-split-for-beginners
+- Guide — Private Fitness Tracker (No Data Selling): https://www.fitsforge.com/guides/private-offline-fitness-tracker-no-data-selling
+- Guide — MyFitnessPal Alternative for India & UK: https://www.fitsforge.com/guides/myfitnesspal-alternative-india-uk
+- Trust & Policy Pages: `/about`, `/authors`, `/editorial-policy`, `/medical-disclaimer`, `/privacy`, `/terms`, `/refund-policy`, `/contact`

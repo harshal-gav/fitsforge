@@ -478,7 +478,7 @@ export function OnboardingWizard() {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Select
-                      label="Sex (for BMR equation)"
+                      label="Sex (for calorie math)"
                       value={sex}
                       onChange={(e) => setSex(e.target.value as BiologicalSex)}
                     >
@@ -681,11 +681,11 @@ export function OnboardingWizard() {
                   {/* Computed Targets Preview */}
                   <div className="rounded-2xl border border-accent-500/30 bg-accent-500/5 p-4">
                     <p className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
-                      Calculated Daily Blueprint (Mifflin-St Jeor)
+                      Your Daily Targets
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                       <div>
-                        <p className="text-xs text-ink-muted">BMR / TDEE</p>
+                        <p className="text-xs text-ink-muted">Resting / Daily Burn</p>
                         <p className="font-mono text-sm font-bold text-ink">
                           {previewMetrics.bmr} / {previewMetrics.tdee}
                         </p>

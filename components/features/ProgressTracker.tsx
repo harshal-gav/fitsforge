@@ -19,6 +19,13 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProGate } from '@/components/subscription/ProGate';
+import { ProFeaturePreview } from '@/components/subscription/ProFeaturePreview';
+import { SectionTabs } from '@/components/layout/SectionTabs';
+
+const PROGRESS_TABS = [
+  { href: '/progress', label: 'Weight & Measurements', exact: true },
+  { href: '/reports', label: 'Weekly Reports' },
+];
 
 const DynamicWeightTrendChart = dynamic(
   () => import('./charts/WeightTrendChart').then((m) => m.WeightTrendChart),
@@ -93,25 +100,19 @@ export function ProgressTracker() {
 
   if (plan !== 'pro') {
     return (
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink">
-            Weight Goal Tracker, Measurements &amp; Photos
-          </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Log daily weigh-ins, see your true weight trend and estimated goal date, and save body
-            measurements and private check-in photos with Pro ($9.99/mo).
-          </p>
-        </div>
-        <ProGate feature="advanced_body_progress">
-          <div />
-        </ProGate>
-        <p className="text-xs text-ink-muted">
-          Need quick calorie math for free?{' '}
-          <Link href="/calculators/tdee" className="font-semibold text-accent-600 underline">
-            Try the Free Calorie Calculator →
-          </Link>
-        </p>
+      <div className="space-y-5">
+        <SectionTabs items={PROGRESS_TABS} />
+        <ProFeaturePreview
+          section="progress"
+          footerLinks={
+            <p className="text-xs text-ink-muted">
+              Need quick calorie math for free?{' '}
+              <Link href="/calculators/tdee" className="font-semibold text-accent-600 underline">
+                Try the Free Calorie Calculator →
+              </Link>
+            </p>
+          }
+        />
       </div>
     );
   }
@@ -204,6 +205,8 @@ export function ProgressTracker() {
 
   return (
     <div className="space-y-6">
+      <SectionTabs items={PROGRESS_TABS} />
+
       <div>
         <h1 className="text-2xl font-extrabold text-ink">Weight & Body Progress</h1>
         <p className="mt-1 text-sm text-ink-muted">

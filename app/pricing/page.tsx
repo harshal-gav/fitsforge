@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { PRICING_FAQS } from '@/lib/content/pricing';
 import { buildPageMetadata } from '@/lib/seo/metadata';
@@ -34,7 +34,9 @@ export default function PricingPage() {
       />
       <MarketingHeader />
       <main className="flex-1">
-        <PricingView />
+        <Suspense fallback={<div className="mx-auto max-w-5xl px-4 py-14" />}>
+          <PricingView />
+        </Suspense>
       </main>
       <MarketingFooter />
     </div>

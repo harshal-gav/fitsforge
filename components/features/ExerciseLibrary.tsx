@@ -8,6 +8,7 @@ import type { Exercise } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
@@ -46,6 +47,13 @@ export function ExerciseLibrary() {
       return true;
     });
   }, [exercises, query, muscleFilter, equipmentFilter, difficultyFilter]);
+
+  const resetFilters = () => {
+    setQuery('');
+    setMuscleFilter('all');
+    setEquipmentFilter('all');
+    setDifficultyFilter('all');
+  };
 
   return (
     <div className="space-y-6">
@@ -110,56 +118,69 @@ export function ExerciseLibrary() {
       </Card>
 
       {/* Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((ex) => (
-          <Card
-            key={ex.slug}
-            className="flex flex-col justify-between transition hover:border-accent-500/40"
-            padding="sm"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-500/10 text-accent-600 dark:text-accent-400">
-                  <Dumbbell className="h-5 w-5" />
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={<Dumbbell className="h-6 w-6" />}
+          title="No exercises matched those filters"
+          description="Try clearing the search query or choosing All muscles / All equipment."
+          action={
+            <Button variant="outline" size="sm" onClick={resetFilters}>
+              Reset filters
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((ex) => (
+            <Card
+              key={ex.slug}
+              className="flex flex-col justify-between transition hover:border-accent-500/40"
+              padding="sm"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-500/10 text-accent-600 dark:text-accent-400">
+                    <Dumbbell className="h-5 w-5" />
+                  </div>
+                  <Badge
+                    variant={
+                      ex.difficulty === 'beginner'
+                        ? 'accent'
+                        : ex.difficulty === 'advanced'
+                          ? 'warning'
+                          : 'default'
+                    }
+                  >
+                    {ex.difficulty}
+                  </Badge>
                 </div>
-                <Badge
-                  variant={
-                    ex.difficulty === 'beginner'
-                      ? 'accent'
-                      : ex.difficulty === 'advanced'
-                        ? 'warning'
-                        : 'default'
-                  }
-                >
-                  {ex.difficulty}
-                </Badge>
+                <h2 className="mt-3 text-base font-bold text-ink">{ex.name}</h2>
+                <p className="mt-1 text-xs capitalize text-ink-muted">
+                  {ex.primaryMuscle} · {ex.equipment.replace(/_/g, ' ')} · {ex.defaultSets} ×{' '}
+                  {ex.defaultReps}
+                </p>
               </div>
-              <h2 className="mt-3 text-base font-bold text-ink">{ex.name}</h2>
-              <p className="mt-1 text-xs capitalize text-ink-muted">
-                {ex.primaryMuscle} · {ex.equipment.replace(/_/g, ' ')} · {ex.defaultSets} ×{' '}
-                {ex.defaultReps}
-              </p>
-            </div>
 
-            <div className="mt-4 flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1"
-                onClick={() => setSelectedExercise(ex)}
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                Quick Guide
-              </Button>
-              <Link href={`/exercises/${ex.slug}`}>
-                <Button variant="ghost" size="sm">
-                  Full Page
+              <div className="mt-4 flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => setSelectedExercise(ex)}
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  Quick Guide
                 </Button>
-              </Link>
-            </div>
-          </Card>
-        ))}
-      </div>
+                <Link href={`/exercises/${ex.slug}`}>
+                  <Button variant="ghost" size="sm">
+                    Full Page
+                  </Button>
+                </Link>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* Exercise Detail Modal */}
       <Modal

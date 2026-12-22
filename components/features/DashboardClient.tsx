@@ -9,8 +9,7 @@ import {
   BookOpen,
   Calculator,
   CalendarDays,
-  Check,
-  Crown,
+  CheckCircle2,
   Droplets,
   Dumbbell,
   Flame,
@@ -27,12 +26,14 @@ import { canUse } from '@/lib/config/features';
 import { computeActivityStreak } from '@/lib/generators/weeklyReport';
 import { computeMovingAverage } from '@/lib/calculators/projection';
 import { toDateKey } from '@/lib/utils/date';
+import type { MealSlot, PlannedMeal } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
+import { PlanPreviewBuilder } from '@/components/features/PlanPreviewBuilder';
 
 const DynamicWeightTrendChart = dynamic(
   () => import('./charts/WeightTrendChart').then((m) => m.WeightTrendChart),
@@ -43,6 +44,7 @@ export function DashboardClient() {
   const { user } = useAuth();
   const bundle = useAppStore((s) => s.bundle);
   const addWaterMl = useAppStore((s) => s.addWaterMl);
+  const addFoodLogs = useAppStore((s) => s.addFoodLogs);
   const { plan, loading: subLoading } = useSubscription();
   const { unitSystem, formatWeight } = useUnits();
   const { toast } = useToast();
@@ -97,6 +99,14 @@ export function DashboardClient() {
     [bundle.progressEntries],
   );
 
+  // Match weekday index where Monday = 0 .. Sunday = 6
+  const todaysPlannedDay = useMemo(() => {
+    if (!bundle.mealPlan || bundle.mealPlan.days.length === 0) return null;
+    const jsDay = new Date().getDay();
+    const mondayIdx = jsDay === 0 ? 6 : jsDay - 1;
+    return bundle.mealPlan.days[mondayIdx] ?? bundle.mealPlan.days[0] ?? null;
+  }, [bundle.mealPlan]);
+
   if (subLoading) {
     return <Skeleton className="h-96 w-full" />;
   }
@@ -119,7 +129,7 @@ export function DashboardClient() {
             <p className="mt-1 text-sm text-ink-muted">
               {plan === 'pro'
                 ? 'Finish your 60-second setup to build your custom workouts, daily targets, and 7-day meal plan.'
-                : 'Try the free tools below anytime, or unlock everything inside Pro for $9.99/month.'}
+                : 'Preview your personalized Day 1 plan below, or unlock Pro ($9.99/mo) to save and track everything.'}
             </p>
           </div>
 
@@ -131,54 +141,15 @@ export function DashboardClient() {
               </Button>
             </Link>
           ) : (
-            <UpgradeButton size="md" label="Subscribe to Pro · $9.99/mo" />
+            <UpgradeButton size="md" label="Unlock Pro · $9.99/mo" />
           )}
         </div>
 
-        <Card className="border-2 border-accent-500/35 bg-gradient-to-r from-accent-500/10 via-surface-card to-teal-500/10">
-          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-1.5 rounded-pill bg-accent-600 px-2.5 py-0.5 text-[11px] font-bold text-white dark:bg-accent-500 dark:text-slate-950">
-                <Crown className="h-3 w-3" />
-                PRO MEMBERSHIP · $9.99 USD/month
-              </div>
-              <h2 className="text-lg font-extrabold text-ink sm:text-xl">
-                Everything you get with Pro ($9.99/mo)
-              </h2>
-              <p className="max-w-2xl text-sm text-ink-muted">
-                Unlock your complete, ad-free fitness and meal system in seconds:
-              </p>
-              <div className="grid gap-1.5 text-xs text-ink sm:grid-cols-2">
-                {[
-                  'Custom weekly workouts + live rest timer & 1-tap swaps',
-                  '7-day allergy-safe meal plans & ready grocery list',
-                  'Daily food, protein, carbs, fat, vitamins & water log',
-                  'Smooth weight trend chart, goal date & private photos',
-                  'Weekly progress report (save PDF or PNG)',
-                  'Switch kg/lb anytime + phone & laptop sync',
-                ].map((benefit) => (
-                  <span key={benefit} className="inline-flex items-start gap-1.5">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-600 dark:text-accent-400" />
-                    <span>{benefit}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-col gap-2 lg:items-end">
-              <UpgradeButton size="md" label="Subscribe to Pro · $9.99/mo" />
-              <Link
-                href="/pricing"
-                className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
-              >
-                See full plan details →
-              </Link>
-            </div>
-          </div>
-        </Card>
+        {plan === 'free' && <PlanPreviewBuilder variant="dashboard" />}
 
         <div>
           <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-ink-muted">
-            Included Free With Your Account
+            Free Reference Tools
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -239,6 +210,32 @@ export function DashboardClient() {
 
   const caloriesRemaining = Math.max(0, profile.dailyCalorieTarget - todaysTotals.calories);
   const showFullMacros = canUse(plan, 'full_macros_and_micronutrients');
+
+  const handleQuickLogPlannedMeal = async (meal: PlannedMeal) => {
+    const nowIso = new Date().toISOString();
+    await addFoodLogs(
+      meal.items.map((item) => ({
+        id: `dash-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: todayKey,
+        slot: meal.slot,
+        foodId: item.foodId,
+        foodName: item.name,
+        servings: item.servings,
+        calories: item.calories,
+        proteinG: item.proteinG,
+        carbsG: item.carbsG,
+        fatG: item.fatG,
+        fiberG: item.fiberG,
+        micronutrients: {},
+        loggedAt: nowIso,
+      })),
+    );
+    toast({
+      title: `Logged ${meal.title}`,
+      description: `${meal.calories} kcal added to ${meal.slot}`,
+      variant: 'success',
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -432,68 +429,143 @@ export function DashboardClient() {
         </Card>
       </div>
 
-      {/* Today's Workout + Weight Trend */}
+      {/* Today's Workout + Today's Planned Meals */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-                Next Scheduled Session
-              </span>
-              <h2 className="mt-1 text-lg font-bold text-ink">
-                {nextWorkoutDay ? nextWorkoutDay.title : 'Generate your workout split'}
-              </h2>
-            </div>
-            <Link
-              href="/workouts"
-              className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
-            >
-              Full plan →
-            </Link>
-          </div>
-
-          {nextWorkoutDay ? (
-            <>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {nextWorkoutDay.focusMuscles.map((m) => (
-                  <Badge key={m} variant="outline">
-                    {m}
-                  </Badge>
-                ))}
-                <Badge variant="default">~{nextWorkoutDay.estimatedMinutes} min</Badge>
+        <Card className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  Next Scheduled Session
+                </span>
+                <h2 className="mt-1 text-lg font-bold text-ink">
+                  {nextWorkoutDay ? nextWorkoutDay.title : 'Generate your workout split'}
+                </h2>
               </div>
-              <ul className="mt-4 space-y-2">
-                {nextWorkoutDay.exercises.slice(0, 4).map((ex) => (
-                  <li
-                    key={ex.id}
-                    className="flex items-center justify-between rounded-xl bg-surface-muted/60 px-3 py-2 text-sm"
-                  >
-                    <span className="font-medium text-ink">{ex.name}</span>
-                    <span className="font-mono text-xs text-ink-muted">
-                      {ex.sets} × {ex.reps}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5">
-                <Link href={`/workouts/${nextWorkoutDay.id}`}>
-                  <Button className="w-full">
-                    Begin Session
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-              </div>
-            </>
-          ) : (
-            <div className="mt-4">
-              <Link href="/workouts">
-                <Button>Build Workout Plan</Button>
+              <Link
+                href="/workouts"
+                className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
+              >
+                Full plan →
               </Link>
             </div>
-          )}
+
+            {nextWorkoutDay ? (
+              <>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {nextWorkoutDay.focusMuscles.map((m) => (
+                    <Badge key={m} variant="outline">
+                      {m}
+                    </Badge>
+                  ))}
+                  <Badge variant="default">~{nextWorkoutDay.estimatedMinutes} min</Badge>
+                </div>
+                <ul className="mt-4 space-y-2">
+                  {nextWorkoutDay.exercises.slice(0, 4).map((ex) => (
+                    <li
+                      key={ex.id}
+                      className="flex items-center justify-between rounded-xl bg-surface-muted/60 px-3 py-2 text-sm"
+                    >
+                      <span className="font-medium text-ink">{ex.name}</span>
+                      <span className="font-mono text-xs text-ink-muted">
+                        {ex.sets} × {ex.reps}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
+
+          <div className="mt-5">
+            {nextWorkoutDay ? (
+              <Link href={`/workouts/${nextWorkoutDay.id}`}>
+                <Button className="w-full">
+                  Begin Session
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/workouts">
+                <Button className="w-full">Build Workout Plan</Button>
+              </Link>
+            )}
+          </div>
         </Card>
 
-        <Card>
+        {/* Today's Planned Meals with 1-Tap Log */}
+        <Card className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  Today&apos;s Planned Meals
+                </span>
+                <h2 className="mt-1 text-lg font-bold text-ink">
+                  {todaysPlannedDay ? `${todaysPlannedDay.dayName} Menu` : 'Build your 7-day menu'}
+                </h2>
+              </div>
+              <Link
+                href="/nutrition/meal-plan"
+                className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
+              >
+                7-day plan →
+              </Link>
+            </div>
+
+            {todaysPlannedDay ? (
+              <div className="mt-4 space-y-2">
+                {(['breakfast', 'lunch', 'dinner', 'snacks'] as MealSlot[]).map((slot) => {
+                  const meal = todaysPlannedDay.meals[slot];
+                  return (
+                    <div
+                      key={meal.id}
+                      className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted/60 px-3 py-2 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-bold uppercase text-accent-600 dark:text-accent-400">
+                          {slot}
+                        </p>
+                        <p className="truncate font-medium text-ink">{meal.title}</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="font-mono text-xs text-ink-muted">
+                          {meal.calories} kcal
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleQuickLogPlannedMeal(meal)}
+                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-surface-card px-2 text-xs font-semibold text-ink transition hover:border-accent-500 hover:text-accent-600"
+                        >
+                          <CheckCircle2 className="h-3 w-3" />
+                          Log
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-4 rounded-xl border border-dashed border-border p-4 text-sm text-ink-muted">
+                Generate your personalized 7-day meal plan to log planned dishes in one tap.
+              </p>
+            )}
+          </div>
+
+          <div className="mt-5">
+            <Link href="/nutrition/meal-plan">
+              <Button variant="outline" className="w-full">
+                <CalendarDays className="h-4 w-4" />
+                Open Full 7-Day Meal Plan &amp; Groceries
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      {/* Weight Trend + Quick Shortcuts */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -521,54 +593,47 @@ export function DashboardClient() {
             </div>
           )}
         </Card>
-      </div>
 
-      {/* Quick Actions */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            href: '/nutrition/meal-plan',
-            title: '7-Day Meal Plan',
-            desc: 'Matches calories & allergies',
-            icon: CalendarDays,
-          },
-          {
-            href: '/exercises',
-            title: 'Exercise Library',
-            desc: '160+ guided movements',
-            icon: Dumbbell,
-          },
-          {
-            href: '/nutrition',
-            title: 'Food Search (320+)',
-            desc: 'Indian, UK, EU & US foods',
-            icon: Utensils,
-          },
-          {
-            href: '/reports',
-            title: 'Weekly Reports',
-            desc: 'Adherence & PDF scorecards',
-            icon: BarChart3,
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link key={item.href} href={item.href}>
-              <Card
-                className="flex items-center gap-3.5 transition hover:border-accent-500/40"
-                padding="sm"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-500/15 text-accent-600 dark:text-accent-400">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-ink">{item.title}</p>
-                  <p className="truncate text-xs text-ink-muted">{item.desc}</p>
-                </div>
-              </Card>
-            </Link>
-          );
-        })}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          {[
+            {
+              href: '/reports',
+              title: 'Weekly Reports',
+              desc: 'Adherence scorecards & PDF export',
+              icon: BarChart3,
+            },
+            {
+              href: '/exercises',
+              title: 'Exercise Library',
+              desc: '162+ form guides & alternatives',
+              icon: Dumbbell,
+            },
+            {
+              href: '/foods',
+              title: 'Food Lookup (327+)',
+              desc: 'Indian, UK, EU & US foods',
+              icon: Utensils,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link key={item.href} href={item.href}>
+                <Card
+                  className="flex items-center gap-3.5 transition hover:border-accent-500/40"
+                  padding="sm"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-500/15 text-accent-600 dark:text-accent-400">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-ink">{item.title}</p>
+                    <p className="truncate text-xs text-ink-muted">{item.desc}</p>
+                  </div>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -11,19 +11,28 @@ const DISALLOW_PRIVATE = [
   '/reports',
   '/settings',
   '/checkout/',
+  '/login',
+  '/signup',
+  '/forgot-password',
 ];
 
 export default function robots(): MetadataRoute.Robots {
   const aiAndSearchAgents = [
     '*',
+    'Googlebot',
+    'Bingbot',
     'GPTBot',
     'OAI-SearchBot',
     'ChatGPT-User',
     'PerplexityBot',
     'ClaudeBot',
     'Claude-SearchBot',
+    'Claude-User',
+    'anthropic-ai',
     'Google-Extended',
     'Applebot-Extended',
+    'Amazonbot',
+    'YouBot',
     'CCBot',
   ];
 
@@ -45,6 +54,8 @@ export default function robots(): MetadataRoute.Robots {
         '/privacy',
         '/terms',
         '/refund-policy',
+        '/llms.txt',
+        '/llms-full.txt',
       ],
       disallow: DISALLOW_PRIVATE,
     })),

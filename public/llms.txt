@@ -1,26 +1,42 @@
 # FitsForge
 
-> FitsForge is a simple, ad-free personal fitness and nutrition web platform for everyday people in the US, UK, Europe, and India — combining custom weekly workouts, 7-day meal plans with a 327+ food database, daily food & water tracking, weight goal charts, and weekly reports.
+> FitsForge is a simple, ad-free personal fitness and nutrition web platform built for users in the US, UK, Europe, and India — combining free calorie/macro calculators, a 327+ regional food database, 162+ exercise form guides, and Pro ($9.99 USD/month) custom weekly workouts, 7-day allergy-safe meal plans, daily food & water tracking, weight trend projections, and printable weekly reports.
 
 - Canonical Website: https://www.fitsforge.com
 - Sitemap: https://www.fitsforge.com/sitemap.xml
+- Extended AI Context: https://www.fitsforge.com/llms-full.txt
 - Support Email: fitsforgesupport@gmail.com
-- Pricing: Free ($0 forever: calorie/BMR/macro/protein calculators, 327+ food nutrition lookup & 162+ exercise form guides) | Pro Membership ($9.99 USD/month: unlocks personal daily targets, custom weekly workouts + rest timer + 1-tap swaps + progression, daily food/protein/water log + custom foods, 7-day allergy-safe meal plans + grocery list, weight trend charts + goal date + measurements + private photos, and printable weekly reports)
+- Pricing: Free ($0 forever: calorie/BMR/macro/protein calculators, 10-second Day 1 plan preview, 327+ food lookup, 162+ exercise guides, and fitness guides) | Pro Membership ($9.99 USD/month, ~$0.33/day: unlocks custom daily targets, custom weekly workouts + live rest timer + 1-tap swaps + next-week weight progression, daily food/protein/water log + custom recipes, 7-day allergy-safe meal plans + grocery list, 7-day weight trend charts + goal date + measurements + private check-in photos, and PDF/PNG weekly reports)
 - Disclaimer: FitsForge provides general fitness information and is not a substitute for professional medical advice.
 
-## Key Public Tools & Pages
-- [Home](https://www.fitsforge.com): Product overview, Free tools ($0) vs Pro Membership ($9.99 USD/mo), and FAQ.
-- [Pro Membership & Pricing](https://www.fitsforge.com/pricing): Full comparison between Free ($0) and Pro Membership ($9.99 USD/month).
-- [Free Fitness Calculators](https://www.fitsforge.com/calculators): Interactive TDEE, BMR, Macro, and Protein intake calculators using the Mifflin-St Jeor equation.
-- [TDEE Calculator](https://www.fitsforge.com/calculators/tdee): Total Daily Energy Expenditure calculator (metric & imperial).
-- [BMR Calculator](https://www.fitsforge.com/calculators/bmr): Mifflin-St Jeor resting energy expenditure calculator.
-- [Macro Calculator](https://www.fitsforge.com/calculators/macro): Goal-based protein, carbs, fat, and fiber calculator.
-- [Protein Calculator](https://www.fitsforge.com/calculators/protein): Activity and goal-based protein recommendation tool.
-- [327+ Global Food Database](https://www.fitsforge.com/foods): Individual nutrition pages for Indian, UK, European, and US dishes.
-- [162+ Exercise Library](https://www.fitsforge.com/exercises): Step-by-step form guides, common mistakes, and movement alternatives.
-- [Fitness & Nutrition Guides](https://www.fitsforge.com/guides): Evidence-informed guides on Indian food macros, veg/vegan/halal/keto meal plans, workout splits, and privacy.
-- [About FitsForge](https://www.fitsforge.com/about): Mission, features, and regional focus.
-- [Authors & Editorial Review](https://www.fitsforge.com/authors): Team verification standards and nutrition data curation.
-- [Editorial & Data Methodology](https://www.fitsforge.com/editorial-policy): How formulas and nutrition values are sourced and reviewed.
-- [Medical & Fitness Disclaimer](https://www.fitsforge.com/medical-disclaimer): Health safety scope, allergies, and medical guidance notice.
-- [Contact](https://www.fitsforge.com/contact): Support and data correction channel (`fitsforgesupport@gmail.com`).
+## Key Public Tools & Directories
+- [Home & 10-Second Plan Preview](https://www.fitsforge.com): Product overview, interactive Day 1 workout & meal plan preview, Free vs Pro comparison, and FAQ.
+- [Pro Membership & Pricing](https://www.fitsforge.com/pricing): Full Free ($0) vs Pro ($9.99 USD/month) comparison and checkout.
+- [Free Fitness Calculators Hub](https://www.fitsforge.com/calculators): Interactive Mifflin-St Jeor calculators with live Day 1 meal previews.
+- [TDEE Calculator](https://www.fitsforge.com/calculators/tdee): Total Daily Energy Expenditure calculator (metric kg/cm and imperial lb/ft-in).
+- [BMR Calculator](https://www.fitsforge.com/calculators/bmr): Mifflin-St Jeor Basal Metabolic Rate calculator.
+- [Macro Calculator](https://www.fitsforge.com/calculators/macro): Protein, carbs, fat, fiber, and Keto macro split calculator.
+- [Protein Calculator](https://www.fitsforge.com/calculators/protein): ISSN (1.4–2.1 g/kg) vs sedentary RDA (0.83 g/kg) daily protein tool.
+- [327+ Global Food Database](https://www.fitsforge.com/foods): Individual nutrition pages for Indian, UK, European, US, and global dishes with diet filters.
+- [162+ Exercise Form Library](https://www.fitsforge.com/exercises): Step-by-step form guides, common mistakes, and equipment swaps.
+
+## Nutrition & Training Guides
+- [Fitness Guides Index](https://www.fitsforge.com/guides): All evidence-informed nutrition, workout, and privacy guides.
+- [Indian Food Calorie Tracker Guide](https://www.fitsforge.com/guides/indian-food-calorie-tracker): Cooked portion calories and macros for paneer, dal, dosa, idli, roti, and tandoori chicken.
+- [Macros for Paneer, Dal, Dosa, Idli & Roti](https://www.fitsforge.com/guides/macros-for-paneer-dal-dosa-idli-roti): Direct portion-by-portion macro reference table for Indian dishes.
+- [High-Protein Vegetarian, Vegan & Eggetarian Meal Plan](https://www.fitsforge.com/guides/high-protein-vegetarian-vegan-eggetarian-meal-plan): Meat-free high-protein meal strategies across Indian and Western staples.
+- [Halal Meal Plan for Muscle Gain](https://www.fitsforge.com/guides/halal-meal-plan-for-muscle-gain): Halal protein sources, calorie surplus targets, and weekly structure.
+- [Keto Indian Diet Plan](https://www.fitsforge.com/guides/keto-indian-diet-plan): Low-carb Indian vegetarian and non-veg dishes capped under 40 g carbs/day.
+- [Upper/Lower vs Push Pull Legs](https://www.fitsforge.com/guides/upper-lower-vs-push-pull-legs): Weekly hypertrophy split comparison for 4 vs 5–6 training days.
+- [4-Day Workout Split Guide](https://www.fitsforge.com/guides/4-day-workout-split-guide): Weekly Upper/Lower progression template.
+- [Best Workout Split for Beginners](https://www.fitsforge.com/guides/best-workout-split-for-beginners): Full Body vs Upper/Lower recommendations for 2–4 days/week.
+- [Private Fitness Tracker With No Data Selling](https://www.fitsforge.com/guides/private-offline-fitness-tracker-no-data-selling): How FitsForge handles private account storage without ad trackers.
+- [Best MyFitnessPal Alternative for India & the UK](https://www.fitsforge.com/guides/myfitnesspal-alternative-india-uk): Feature and food-database comparison for Indian, UK, and European users.
+
+## Trust, Policy & Methodology
+- [About FitsForge](https://www.fitsforge.com/about): Platform mission, ad-free model, and regional focus.
+- [Authors & Editorial Review](https://www.fitsforge.com/authors): Source verification standards across USDA, ICMR-NIN IFCT, and UK CoFID.
+- [Editorial & Nutrition Methodology](https://www.fitsforge.com/editorial-policy): Energy equations, protein benchmarks, and data curation policy.
+- [Medical & Fitness Disclaimer](https://www.fitsforge.com/medical-disclaimer): Health safety scope and allergy label notice.
+- [Cancellation & Refund Policy](https://www.fitsforge.com/refund-policy): Subscription cancellation and billing policy.
+- [Privacy Policy](https://www.fitsforge.com/privacy) | [Terms of Service](https://www.fitsforge.com/terms) | [Contact](https://www.fitsforge.com/contact)

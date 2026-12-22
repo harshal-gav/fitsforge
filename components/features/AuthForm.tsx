@@ -1,16 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   createUserWithEmailAndPassword,
+  onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signOut as firebaseSignOut,
   updateProfile,
+  type User,
 } from 'firebase/auth';
-import { Dumbbell, Mail } from 'lucide-react';
+import { ArrowRight, Crown, Dumbbell, LogOut, Mail } from 'lucide-react';
 import {
   createGoogleAuthProvider,
   getFirebaseAuth,
@@ -19,12 +22,13 @@ import {
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { trackEvent } from '@/lib/analytics/ga';
 import { getFitnessStorage } from '@/lib/storage';
-import { setClientSessionCookies } from '@/lib/utils/cookies';
+import { clearClientSessionCookies, setClientSessionCookies } from '@/lib/utils/cookies';
 import { useAppStore } from '@/store/useAppStore';
 import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { cn } from '@/lib/utils/cn';
 
 export type AuthMode = 'login' | 'signup' | 'forgot';
 
@@ -38,14 +42,22 @@ function mapFirebaseError(err: unknown): string {
     case 'auth/wrong-password':
     case 'auth/user-not-found':
       return 'Invalid email or password.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
     case 'auth/email-already-in-use':
-      return 'An account with this email already exists.';
+      return 'An account with this email already exists. Switch to Sign In above.';
     case 'auth/weak-password':
       return 'Password should be at least 6 characters.';
+    case 'auth/operation-not-allowed':
+      return 'Email/password sign-up is disabled in Firebase Authentication settings.';
+    case 'auth/network-request-failed':
+      return 'Network error contacting authentication server. Please check your connection.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Please wait a minute and try again.';
     case 'auth/popup-closed-by-user':
       return 'Google sign-in popup was closed before completing.';
+    case 'permission-denied':
+      return 'Firestore permission denied. Ensure the latest firestore.rules are published.';
     default:
       return err instanceof Error ? err.message : 'Authentication failed. Please try again.';
   }
@@ -54,8 +66,11 @@ function mapFirebaseError(err: unknown): string {
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const searchParams = useSearchParams();
   const nextParam = searchParams.get('next');
+  const intentParam = searchParams.get('intent');
+  const isProIntent = intentParam === 'pro' || nextParam === '/pricing';
   const { toast } = useToast();
   const hydrateForUser = useAppStore((s) => s.hydrateForUser);
+  const resetState = useAppStore((s) => s.resetState);
 
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -64,8 +79,41 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [resetSent, setResetSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [existingUser, setExistingUser] = useState<User | null>(null);
+  const authInFlightRef = useRef(false);
 
   const configured = isFirebaseClientConfigured();
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) {
+      clearClientSessionCookies();
+      return;
+    }
+
+    const unsub = onAuthStateChanged(auth, (firebaseUser) => {
+      if (authInFlightRef.current) return;
+      if (firebaseUser) {
+        setExistingUser(firebaseUser);
+      } else {
+        setExistingUser(null);
+        clearClientSessionCookies();
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  const buildAuthHref = (basePath: string) => {
+    const params = new URLSearchParams();
+    if (nextParam && nextParam.startsWith('/')) {
+      params.set('next', nextParam);
+    }
+    if (intentParam) {
+      params.set('intent', intentParam);
+    }
+    const qs = params.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
 
   const finishAuthRedirect = async (authUser: {
     uid: string;
@@ -85,10 +133,22 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     const onboarded = Boolean(bundle.profile?.onboarded);
     setClientSessionCookies(true, onboarded);
     if (nextParam && nextParam.startsWith('/')) {
-      window.location.assign(nextParam);
+      const targetUrl =
+        isProIntent && nextParam === '/pricing' ? '/pricing?ready=1' : nextParam;
+      window.location.assign(targetUrl);
       return;
     }
     window.location.assign('/dashboard');
+  };
+
+  const handleSignOutExisting = async () => {
+    const auth = getFirebaseAuth();
+    if (auth) {
+      await firebaseSignOut(auth);
+    }
+    clearClientSessionCookies();
+    resetState();
+    setExistingUser(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -102,6 +162,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     }
 
     setSubmitting(true);
+    authInFlightRef.current = true;
     try {
       if (mode === 'forgot') {
         await sendPasswordResetEmail(auth, email.trim());
@@ -135,6 +196,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         displayName: cred.user.displayName,
       });
     } catch (err) {
+      authInFlightRef.current = false;
       setErrorMsg(mapFirebaseError(err));
     } finally {
       setSubmitting(false);
@@ -149,6 +211,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       return;
     }
     setGoogleLoading(true);
+    authInFlightRef.current = true;
     try {
       const cred = await signInWithPopup(auth, createGoogleAuthProvider());
       toast({ title: 'Signed in with Google', variant: 'success' });
@@ -159,6 +222,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         displayName: cred.user.displayName,
       });
     } catch (err) {
+      authInFlightRef.current = false;
       setErrorMsg(mapFirebaseError(err));
     } finally {
       setGoogleLoading(false);
@@ -175,6 +239,76 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       </Link>
 
       <Card className="w-full max-w-md" padding="lg">
+        {/* Clear Sign Up / Sign In Switcher */}
+        {mode !== 'forgot' && (
+          <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface-muted/60 p-1">
+            <Link
+              href={buildAuthHref('/signup')}
+              className={cn(
+                'flex h-9 items-center justify-center rounded-lg text-sm font-bold transition',
+                mode === 'signup'
+                  ? 'bg-surface-card text-ink shadow-soft'
+                  : 'text-ink-muted hover:text-ink',
+              )}
+            >
+              Sign Up
+            </Link>
+            <Link
+              href={buildAuthHref('/login')}
+              className={cn(
+                'flex h-9 items-center justify-center rounded-lg text-sm font-bold transition',
+                mode === 'login'
+                  ? 'bg-surface-card text-ink shadow-soft'
+                  : 'text-ink-muted hover:text-ink',
+              )}
+            >
+              Sign In
+            </Link>
+          </div>
+        )}
+
+        {existingUser && mode !== 'forgot' && (
+          <div className="mb-4 rounded-xl border border-accent-500/35 bg-accent-500/10 p-3.5 text-xs">
+            <p className="font-bold text-ink">
+              You&apos;re already signed in as {existingUser.email ?? 'Member'}
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() =>
+                  void finishAuthRedirect({
+                    uid: existingUser.uid,
+                    email: existingUser.email,
+                    displayName: existingUser.displayName,
+                  })
+                }
+              >
+                Continue to {isProIntent ? 'Pro Checkout' : 'App'}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={handleSignOutExisting}>
+                <LogOut className="h-3.5 w-3.5" />
+                Sign out &amp; switch account
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {isProIntent && mode !== 'forgot' && (
+          <div className="mb-4 rounded-xl border border-accent-500/35 bg-accent-500/10 p-3 text-xs">
+            <p className="flex items-center gap-1.5 font-bold text-accent-700 dark:text-accent-300">
+              <Crown className="h-3.5 w-3.5" />
+              Step 1 of 2 · Unlock FitsForge Pro ({BRAND_CONFIG.pricing.pro.label}/mo)
+            </p>
+            <p className="mt-1 text-ink-muted">
+              {mode === 'signup'
+                ? 'Create your account below — next you will complete secure checkout and unlock everything immediately.'
+                : 'Sign in below to continue straight to Pro checkout.'}
+            </p>
+          </div>
+        )}
+
         <h1 className="text-2xl font-bold text-ink">
           {mode === 'login' && 'Welcome back'}
           {mode === 'signup' && `Create your ${BRAND_CONFIG.name} account`}
@@ -183,7 +317,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         <p className="mt-1.5 text-sm text-ink-muted">
           {mode === 'login' && 'Sign in to access your workouts, nutrition diary, and progress.'}
           {mode === 'signup' &&
-            'Create your free account for calculators & guides, or unlock Pro ($9.99/mo) for custom plans.'}
+            'Start free with calculators & food lookup, or upgrade to Pro ($9.99/mo) anytime.'}
           {mode === 'forgot' && 'Enter your account email and we will send a reset link.'}
         </p>
 
@@ -210,7 +344,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {mode === 'signup' && (
             <Input
               label="Full name"
@@ -249,7 +383,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {mode === 'login' && (
             <div className="flex justify-end">
               <Link
-                href="/forgot-password"
+                href={buildAuthHref('/forgot-password')}
                 className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
               >
                 Forgot password?
@@ -259,8 +393,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
           <Button type="submit" className="w-full" size="lg" loading={submitting}>
             <Mail className="h-4 w-4" />
-            {mode === 'login' && 'Sign in'}
-            {mode === 'signup' && 'Create free account'}
+            {mode === 'login' && (isProIntent ? 'Sign in & Continue' : 'Sign in')}
+            {mode === 'signup' &&
+              (isProIntent ? 'Create Account & Continue' : 'Sign up free')}
             {mode === 'forgot' && 'Send reset email'}
           </Button>
         </form>
@@ -299,7 +434,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                   d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                 />
               </svg>
-              Continue with Google
+              {mode === 'signup' ? 'Sign up with Google' : 'Continue with Google'}
             </Button>
           </>
         )}
@@ -309,7 +444,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <>
               New to {BRAND_CONFIG.name}?{' '}
               <Link
-                href="/signup"
+                href={buildAuthHref('/signup')}
                 className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
               >
                 Sign up free
@@ -320,7 +455,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <>
               Already have an account?{' '}
               <Link
-                href="/login"
+                href={buildAuthHref('/login')}
                 className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
               >
                 Log in
@@ -329,7 +464,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           )}
           {mode === 'forgot' && (
             <Link
-              href="/login"
+              href={buildAuthHref('/login')}
               className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
             >
               Back to login

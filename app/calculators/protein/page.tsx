@@ -15,6 +15,12 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     'Find your optimal daily protein intake in grams based on body weight, activity, and muscle-gain or fat-loss goals.',
   path: '/calculators/protein',
+  keywords: [
+    'protein intake calculator',
+    'how much protein per day',
+    'protein per kg body weight',
+    'daily protein calculator muscle gain',
+  ],
 });
 
 const FAQS = [
@@ -66,11 +72,40 @@ export default function ProteinCalculatorPage() {
 
         <FitnessCalculatorClient mode="protein" />
 
-        <Card padding="lg" className="space-y-2 text-xs text-ink-muted">
-          <p>
+        <Card padding="lg" className="space-y-4 text-sm text-ink-muted">
+          <h2 className="text-xl font-bold text-ink">Daily Protein Needs by Body Weight</h2>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-surface-muted/70 text-xs uppercase text-ink-muted">
+                <tr>
+                  <th className="px-4 py-2.5">Body Weight</th>
+                  <th className="px-4 py-2.5">Minimum RDA (0.83 g/kg)</th>
+                  <th className="px-4 py-2.5">Active / Muscle (1.6–2.0 g/kg)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border font-mono">
+                {[
+                  ['55 kg (121 lb)', '46 g/day', '88 – 110 g/day'],
+                  ['65 kg (143 lb)', '54 g/day', '104 – 130 g/day'],
+                  ['75 kg (165 lb)', '62 g/day', '120 – 150 g/day'],
+                  ['85 kg (187 lb)', '71 g/day', '136 – 170 g/day'],
+                  ['95 kg (209 lb)', '79 g/day', '152 – 190 g/day'],
+                ].map(([wt, rda, active]) => (
+                  <tr key={wt}>
+                    <td className="px-4 py-2.5 font-sans font-semibold text-ink">{wt}</td>
+                    <td className="px-4 py-2.5">{rda}</td>
+                    <td className="px-4 py-2.5 font-bold text-accent-600 dark:text-accent-400">
+                      {active}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs">
             References: Jäger R et al. (2017),{' '}
             <em>Journal of the International Society of Sports Nutrition</em> · ICMR-NIN (2020)
-            Recommended Dietary Allowances · Last updated December 13, 2026 ·{' '}
+            Recommended Dietary Allowances · Last updated December 22, 2026 ·{' '}
             <Link href="/editorial-policy" className="underline hover:text-ink">
               Methodology
             </Link>

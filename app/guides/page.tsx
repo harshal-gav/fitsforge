@@ -4,7 +4,11 @@ import type { Metadata } from 'next';
 import { ArrowRight, Clock } from 'lucide-react';
 import { GUIDE_ARTICLES } from '@/lib/content/guides';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionItemListJsonLd,
+  JsonLd,
+} from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
@@ -16,16 +20,36 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     'Evidence-based guides on Indian food calorie tracking, veg/vegan/halal/keto meal plans, workout splits, and private account tracking.',
   path: '/guides',
+  keywords: [
+    'Indian food calorie guide',
+    'high protein vegetarian meal plan',
+    'halal muscle gain meal plan',
+    'Upper Lower vs Push Pull Legs',
+    'beginner workout split guide',
+  ],
 });
 
 export default function GuidesIndexPage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <JsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: 'Home', path: '/' },
-          { name: 'Guides', path: '/guides' },
-        ])}
+        data={[
+          buildCollectionItemListJsonLd({
+            name: 'FitsForge Nutrition & Training Guides',
+            description:
+              'Evidence-informed playbooks covering Indian, UK, European, and US nutrition, meal plans, and workout splits.',
+            path: '/guides',
+            items: GUIDE_ARTICLES.map((g) => ({
+              name: g.title,
+              path: `/guides/${g.slug}`,
+              description: g.directAnswer,
+            })),
+          }),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Guides', path: '/guides' },
+          ]),
+        ]}
       />
       <MarketingHeader />
 
@@ -36,9 +60,17 @@ export default function GuidesIndexPage() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
             Practical, citation-backed playbooks covering Indian, UK, European, and US foods,
-            protein meal plans, and proven resistance-training splits.{' '}
+            protein meal plans, and proven resistance-training splits. Pair any guide with our{' '}
+            <Link href="/calculators" className="font-semibold underline hover:text-ink">
+              free calculators
+            </Link>
+            ,{' '}
+            <Link href="/foods" className="font-semibold underline hover:text-ink">
+              327+ food database
+            </Link>
+            , and{' '}
             <Link href="/editorial-policy" className="underline hover:text-ink">
-              Editorial &amp; data methodology
+              editorial methodology
             </Link>
             .
           </p>

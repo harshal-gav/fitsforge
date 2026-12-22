@@ -15,6 +15,12 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     'Calculate your daily protein, carbs, fat, and fiber grams for fat loss, muscle gain, or ketogenic diets in metric or imperial units.',
   path: '/calculators/macro',
+  keywords: [
+    'macro calculator',
+    'keto macro calculator',
+    'macronutrient split calculator',
+    'macros for fat loss and muscle gain',
+  ],
 });
 
 const FAQS = [
@@ -69,10 +75,42 @@ export default function MacroCalculatorPage() {
 
         <FitnessCalculatorClient mode="macro" />
 
-        <Card padding="lg" className="space-y-3 text-sm text-ink-muted">
+        <Card padding="lg" className="space-y-4 text-sm text-ink-muted">
           <h2 className="text-xl font-bold text-ink">
-            Looking for Indian or Vegetarian Meal Ideas?
+            Recommended Macro Ratios by Fitness Goal
           </h2>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-surface-muted/70 text-xs uppercase text-ink-muted">
+                <tr>
+                  <th className="px-4 py-2.5">Goal / Diet</th>
+                  <th className="px-4 py-2.5">Calorie Target</th>
+                  <th className="px-4 py-2.5">Protein</th>
+                  <th className="px-4 py-2.5">Carbs &amp; Fat</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Fat Loss</td>
+                  <td className="px-4 py-2.5 font-mono">TDEE − 450 kcal</td>
+                  <td className="px-4 py-2.5 font-mono">2.0–2.1 g/kg</td>
+                  <td className="px-4 py-2.5">25–30% fat, remainder carbs</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Muscle Gain</td>
+                  <td className="px-4 py-2.5 font-mono">TDEE + 250 kcal</td>
+                  <td className="px-4 py-2.5 font-mono">1.8–2.0 g/kg</td>
+                  <td className="px-4 py-2.5">25% fat, higher carbs for training</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Keto / Low-Carb</td>
+                  <td className="px-4 py-2.5 font-mono">Goal-adjusted</td>
+                  <td className="px-4 py-2.5 font-mono">1.8 g/kg</td>
+                  <td className="px-4 py-2.5">&le;40 g carbs, remainder healthy fats</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p>
             Check our{' '}
             <Link href="/foods" className="font-semibold text-accent-600 underline">
@@ -85,7 +123,7 @@ export default function MacroCalculatorPage() {
             >
               High-Protein Vegetarian &amp; Vegan Meal Plan Guide
             </Link>
-            . Last updated December 13, 2026.
+            . Last updated December 22, 2026.
           </p>
         </Card>
 

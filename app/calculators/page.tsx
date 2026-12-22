@@ -3,17 +3,29 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowRight, Calculator } from 'lucide-react';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionItemListJsonLd,
+  buildFaqJsonLd,
+  JsonLd,
+} from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Free TDEE, BMR, Macro & Protein Tools',
+  title: 'Free TDEE, BMR, Macro & Protein Calculators',
   description:
-    'Evidence-based Mifflin-St Jeor TDEE, BMR, macro split, and daily protein calculators supporting kg/cm and lb/ft-in units.',
+    'Free Mifflin-St Jeor TDEE, BMR, macro split, keto, and daily protein calculators supporting kg/cm and lb/ft-in with instant meal previews.',
   path: '/calculators',
+  keywords: [
+    'TDEE calculator',
+    'BMR calculator',
+    'macro calculator',
+    'protein intake calculator',
+    'calorie calculator kg and lb',
+  ],
 });
 
 const CALCULATORS = [
@@ -39,14 +51,39 @@ const CALCULATORS = [
   },
 ];
 
+const FAQS = [
+  {
+    q: 'Which calorie formula do FitsForge calculators use?',
+    a: 'All FitsForge calorie calculators use the Mifflin-St Jeor (1990) Resting Energy Expenditure equation multiplied by standard physical activity factors (1.2 to 1.9), paired with International Society of Sports Nutrition protein guidelines (1.4–2.1 g/kg).',
+  },
+  {
+    q: 'Can I calculate macros in kilograms (kg) or pounds (lb)?',
+    a: 'Yes. Every calculator supports instant switching between metric (kg, cm) and imperial (lb, ft/in) units.',
+  },
+];
+
 export default function CalculatorsHubPage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <JsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: 'Home', path: '/' },
-          { name: 'Calculators', path: '/calculators' },
-        ])}
+        data={[
+          buildCollectionItemListJsonLd({
+            name: 'FitsForge Free Fitness & Nutrition Calculators',
+            description:
+              'Evidence-based TDEE, BMR, macro, and protein calculators in metric and imperial units.',
+            path: '/calculators',
+            items: CALCULATORS.map((c) => ({
+              name: c.title,
+              path: c.href,
+              description: c.desc,
+            })),
+          }),
+          buildFaqJsonLd(FAQS),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Calculators', path: '/calculators' },
+          ]),
+        ]}
       />
       <MarketingHeader />
 
@@ -79,6 +116,67 @@ export default function CalculatorsHubPage() {
                 </span>
               </Card>
             </Link>
+          ))}
+        </div>
+
+        {/* AEO/GEO Reference Table */}
+        <Card padding="lg" className="space-y-4">
+          <h2 className="text-xl font-bold text-ink">
+            Quick Calorie &amp; Protein Benchmark Reference
+          </h2>
+          <p className="text-sm text-ink-muted">
+            Summary of clinical equations and evidence-based targets used across FitsForge tools.
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-surface-muted/70 text-xs uppercase text-ink-muted">
+                <tr>
+                  <th className="px-4 py-2.5">Metric</th>
+                  <th className="px-4 py-2.5">Formula / Range</th>
+                  <th className="px-4 py-2.5">Source</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Resting BMR</td>
+                  <td className="px-4 py-2.5 font-mono text-ink-muted">
+                    10×kg + 6.25×cm − 5×age (+5 male / −161 female)
+                  </td>
+                  <td className="px-4 py-2.5 text-ink-muted">Mifflin-St Jeor (1990)</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Activity TDEE</td>
+                  <td className="px-4 py-2.5 font-mono text-ink-muted">
+                    BMR × 1.2 (sedentary) to 1.9 (athlete)
+                  </td>
+                  <td className="px-4 py-2.5 text-ink-muted">Standard PAL Multipliers</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Active Protein</td>
+                  <td className="px-4 py-2.5 font-mono text-ink-muted">
+                    1.4 – 2.1 g/kg body weight (0.64 – 0.95 g/lb)
+                  </td>
+                  <td className="px-4 py-2.5 text-ink-muted">ISSN Position Stand (2017)</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Dietary Fiber</td>
+                  <td className="px-4 py-2.5 font-mono text-ink-muted">
+                    14 g per 1,000 kcal (minimum 25 g/day)
+                  </td>
+                  <td className="px-4 py-2.5 text-ink-muted">USDA / ICMR-NIN</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        <div className="space-y-3">
+          <h2 className="text-xl font-bold text-ink">Frequently Asked Questions</h2>
+          {FAQS.map((f) => (
+            <Card key={f.q} padding="md">
+              <h3 className="text-sm font-bold text-ink">{f.q}</h3>
+              <p className="mt-1 text-sm text-ink-muted">{f.a}</p>
+            </Card>
           ))}
         </div>
 

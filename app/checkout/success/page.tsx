@@ -2,12 +2,13 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Crown, Loader2, RefreshCw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Crown, Loader2, RefreshCw } from 'lucide-react';
 import { AuthGuard } from '@/components/layout/AuthGuard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useAppStore } from '@/store/useAppStore';
 import { formatReadableDate } from '@/lib/utils/date';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { trackEvent } from '@/lib/analytics/ga';
@@ -15,6 +16,7 @@ import { trackEvent } from '@/lib/analytics/ga';
 function CheckoutSuccessInner() {
   const { user, getIdToken } = useAuth();
   const { plan, status, renewsAt, loading } = useSubscription();
+  const profile = useAppStore((s) => s.bundle.profile);
   const isUnlocked = plan === 'pro';
   const [syncing, setSyncing] = useState(false);
   const autoSyncedRef = useRef(false);
@@ -67,6 +69,8 @@ function CheckoutSuccessInner() {
     };
   }, [loading, isUnlocked, user, syncWithDodo]);
 
+  const needsSetup = !profile?.onboarded;
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4 py-12">
       <Card className="w-full max-w-lg text-center" padding="lg">
@@ -79,8 +83,9 @@ function CheckoutSuccessInner() {
               Welcome to {BRAND_CONFIG.name} Pro!
             </h1>
             <p className="mt-2 text-sm text-ink-muted">
-              Your Pro membership ($9.99 USD/month) is now active. Personalized workout splits, full
-              macro tracking, 7-day meal plans, progress forecasts, and weekly reports are unlocked.
+              {needsSetup
+                ? 'Your Pro membership ($9.99 USD/month) is active. Take 60 seconds to tell us your goal, equipment, and diet so we can generate your custom plan.'
+                : 'Your Pro membership ($9.99 USD/month) is active. Custom workouts, full macro tracking, 7-day meal plans, progress forecasts, and weekly reports are unlocked.'}
             </p>
             <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 p-4 text-left text-sm">
               <div className="flex items-center justify-between">
@@ -100,14 +105,35 @@ function CheckoutSuccessInner() {
               )}
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Link href="/dashboard">
-                <Button className="w-full sm:w-auto">Go to Dashboard</Button>
-              </Link>
-              <Link href="/nutrition/meal-plan">
-                <Button variant="outline" className="w-full sm:w-auto">
-                  Explore 7-Day Meal Plan
-                </Button>
-              </Link>
+              {needsSetup ? (
+                <>
+                  <Link href="/onboarding">
+                    <Button className="w-full sm:w-auto">
+                      Build My Custom Plan (60s)
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link href="/dashboard">
+                    <Button variant="outline" className="w-full sm:w-auto">
+                      Go to Dashboard
+                    </Button>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/dashboard">
+                    <Button className="w-full sm:w-auto">
+                      Go to Dashboard
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link href="/nutrition/meal-plan">
+                    <Button variant="outline" className="w-full sm:w-auto">
+                      Open 7-Day Meal Plan
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </>
         ) : (

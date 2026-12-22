@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { AUTH_COOKIE_NAME, ONBOARDED_COOKIE_NAME } from '@/lib/utils/cookies';
+import { AUTH_COOKIE_NAME } from '@/lib/utils/cookies';
 
 const PROTECTED_PREFIXES = [
   '/onboarding',
@@ -10,8 +10,6 @@ const PROTECTED_PREFIXES = [
   '/reports',
   '/settings',
 ];
-
-const AUTH_PAGES = ['/login', '/signup', '/forgot-password'];
 
 function matchesPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -36,12 +34,6 @@ export function middleware(request: NextRequest): NextResponse {
     }
   }
 
-  if (AUTH_PAGES.includes(pathname) && isAuthenticated) {
-    const res = NextResponse.redirect(new URL('/dashboard', request.url));
-    res.headers.set('Cache-Control', 'no-store');
-    return res;
-  }
-
   return NextResponse.next();
 }
 
@@ -54,8 +46,5 @@ export const config = {
     '/progress/:path*',
     '/reports/:path*',
     '/settings/:path*',
-    '/login',
-    '/signup',
-    '/forgot-password',
   ],
 };

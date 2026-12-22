@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles } from 'lucide-react';
+import { Crown } from 'lucide-react';
 import { Button, type ButtonProps } from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
@@ -14,7 +14,7 @@ export interface UpgradeButtonProps extends Omit<ButtonProps, 'onClick'> {
 }
 
 export function UpgradeButton({
-  label = `Upgrade to Pro · ${BRAND_CONFIG.pricing.pro.label}/mo`,
+  label = `Unlock Pro · ${BRAND_CONFIG.pricing.pro.label}/mo`,
   children,
   ...props
 }: UpgradeButtonProps) {
@@ -25,7 +25,7 @@ export function UpgradeButton({
 
   const handleCheckout = async () => {
     if (!user) {
-      router.push('/signup?next=/pricing');
+      router.push('/signup?next=/pricing&intent=pro');
       return;
     }
 
@@ -33,7 +33,7 @@ export function UpgradeButton({
     try {
       const token = await getIdToken();
       if (!token) {
-        router.push('/login?next=/pricing');
+        router.push('/login?next=/pricing&intent=pro');
         return;
       }
 
@@ -80,7 +80,7 @@ export function UpgradeButton({
     <Button onClick={handleCheckout} loading={loading} {...props}>
       {children ?? (
         <>
-          <Sparkles className="h-4 w-4" />
+          <Crown className="h-4 w-4" />
           {label}
         </>
       )}

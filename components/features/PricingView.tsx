@@ -2,7 +2,20 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Check, Crown, Minus } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import {
+  BarChart3,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  Crown,
+  Dumbbell,
+  Minus,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Utensils,
+} from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { PRICING_FAQS } from '@/lib/content/pricing';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,37 +25,89 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
+const DAY_ONE_OUTCOMES = [
+  {
+    icon: Dumbbell,
+    title: 'Custom Weekly Workouts',
+    desc: 'Home or gym splits with built-in rest timer, 1-tap swaps & weekly progression.',
+  },
+  {
+    icon: CalendarDays,
+    title: '7-Day Meal Plan + Grocery List',
+    desc: 'Veg, Non-Veg, Eggetarian, Vegan, Halal & Keto menus tailored to your calories.',
+  },
+  {
+    icon: Utensils,
+    title: '1-Tap Food, Macro & Water Log',
+    desc: 'Track 327+ Indian, UK, EU & US foods plus custom recipes and vitamins.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Goal Forecasts & Weekly PDFs',
+    desc: 'Smooth 7-day weight trend, goal date estimate, private photos & scorecards.',
+  },
+];
+
 const COMPARISON_ROWS: Array<{
   feature: string;
-  free: boolean;
-  pro: boolean;
+  free: string | boolean;
+  pro: string | boolean;
 }> = [
-  { feature: 'Free calorie, BMR, macro & protein calculators', free: true, pro: true },
-  { feature: '327+ Indian, UK, EU & US food nutrition lookup', free: true, pro: true },
-  { feature: '162+ exercise form guides & movement tips', free: true, pro: true },
-  { feature: 'Personal daily calorie, protein, carb, fat & water targets', free: false, pro: true },
-  { feature: 'Custom weekly workouts + live set tracker & rest timer', free: false, pro: true },
-  { feature: '1-tap exercise swaps & automatic next-week weight updates', free: false, pro: true },
   {
-    feature: 'Daily food & water log, custom recipes & full vitamin tracking',
+    feature: 'BMR, TDEE, Macro & Protein calculators',
+    free: true,
+    pro: true,
+  },
+  {
+    feature: '327+ Food nutrition lookup & 162+ exercise guides',
+    free: true,
+    pro: true,
+  },
+  {
+    feature: 'Personalized calorie, protein, carb, fat & water targets',
     free: false,
     pro: true,
   },
-  { feature: '7-day allergy-safe meal plans, 1-tap swaps & grocery list', free: false, pro: true },
   {
-    feature: 'Smooth weight trend chart, goal date, measurements & photos',
+    feature: 'Custom weekly workouts + live set tracker & rest timer',
     free: false,
     pro: true,
   },
-  { feature: 'Weekly progress report (PDF & image download)', free: false, pro: true },
   {
-    feature: '100% ad-free sync across devices, kg/lb switch & data backup',
+    feature: '1-tap exercise swaps & automatic next-week weights',
+    free: false,
+    pro: true,
+  },
+  {
+    feature: '7-day allergy-safe meal plans + 1-tap meal logging + grocery list',
+    free: false,
+    pro: true,
+  },
+  {
+    feature: 'Daily food & water log + custom homemade foods + vitamin totals',
+    free: false,
+    pro: true,
+  },
+  {
+    feature: 'Weight trend chart, goal date, body measurements & private photos',
+    free: false,
+    pro: true,
+  },
+  {
+    feature: 'Weekly progress scorecard (PDF & shareable image export)',
+    free: false,
+    pro: true,
+  },
+  {
+    feature: 'Ad-free multi-device sync, kg/lb switch & JSON backup',
     free: false,
     pro: true,
   },
 ];
 
 export function PricingView() {
+  const searchParams = useSearchParams();
+  const readyFromSignup = searchParams.get('ready') === '1';
   const { user } = useAuth();
   const { plan, status, renewsAt, cancelAtPeriodEnd } = useSubscription();
 
@@ -51,81 +116,57 @@ export function PricingView() {
       <div className="text-center">
         <Badge variant="pro" className="mb-3">
           <Crown className="h-3.5 w-3.5" />
-          Pro Membership · $9.99 USD / month
+          FitsForge Pro · $9.99/mo (~$0.33/day)
         </Badge>
         <h1 className="text-2xl font-extrabold text-ink sm:text-5xl">
-          One simple plan. Everything included.
+          Everything you need to hit your goal — in one simple app.
         </h1>
-        <p className="mx-auto mt-2.5 max-w-2xl text-sm text-ink-muted sm:mt-3 sm:text-base">
-          Get custom workouts, 7-day meal plans, daily food &amp; water tracking, weight goal
-          forecasts, and weekly reports — all for{' '}
-          <strong className="text-ink">$9.99 USD/month</strong>.
+        <p className="mx-auto mt-3 max-w-2xl text-sm text-ink-muted sm:text-base">
+          Skip juggling separate workout loggers, calorie counters, and meal planners. Get your
+          complete custom plan for <strong className="text-ink">$9.99 USD/month</strong>.
         </p>
       </div>
 
-      {/* Pricing Cards: 1-column $9.99 Pro on mobile (Free skipped on mobile), 2-column comparison on md+ */}
-      <div className="mt-7 grid gap-6 md:mt-10 md:grid-cols-2">
-        {/* Free ($0) card — hidden on mobile so users directly see the $9.99 subscription */}
-        <Card padding="lg" className="hidden flex-col justify-between md:flex">
-          <div>
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-ink">Free Tools</h2>
-              {user && plan === 'free' && <Badge variant="default">Current Plan</Badge>}
-            </div>
-            <p className="mt-3 font-mono text-4xl font-extrabold text-ink">
-              $0 <span className="text-sm font-normal text-ink-muted">/ forever</span>
-            </p>
-            <p className="mt-2 text-sm text-ink-muted">{BRAND_CONFIG.pricing.free.description}</p>
+      {readyFromSignup && user && plan === 'free' && (
+        <div className="mx-auto mt-6 flex max-w-2xl items-center gap-3 rounded-2xl border border-accent-500/40 bg-accent-500/10 px-4 py-3 text-xs sm:text-sm">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-accent-600 dark:text-accent-400" />
+          <p className="text-ink">
+            <strong>Step 2 of 2: Account ready ({user.email}).</strong> Click{' '}
+            <strong>Unlock Pro</strong> below to complete checkout and activate your custom plan
+            right away.
+          </p>
+        </div>
+      )}
 
-            <div className="mt-5">
-              <Link
-                href={user ? '/dashboard' : '/signup'}
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-border font-semibold text-ink transition hover:bg-surface-muted"
-              >
-                {user ? 'Go to Dashboard' : 'Create Free Account'}
-              </Link>
-            </div>
-
-            <ul className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
-              {COMPARISON_ROWS.map((row) => (
-                <li key={row.feature} className="flex items-start justify-between gap-2">
-                  <span className={row.free ? 'text-ink' : 'text-ink-muted/60 line-through'}>
-                    {row.feature}
-                  </span>
-                  {row.free ? (
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />
-                  ) : (
-                    <Minus className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted/40" />
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Card>
-
-        {/* Pro ($9.99/mo) card — 1-column primary card on mobile, right column on desktop */}
+      {/* Main Conversion Grid: Pro Hero Card + Free Card */}
+      <div className="mt-8 grid gap-6 md:grid-cols-5">
+        {/* Pro Card (takes 3 cols on desktop, 1st on mobile) */}
         <Card
           padding="lg"
-          className="flex flex-col justify-between border-2 border-accent-500 shadow-elevated"
+          className="order-1 flex flex-col justify-between border-2 border-accent-500 shadow-elevated md:order-2 md:col-span-3"
         >
           <div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-ink">Pro Monthly</h2>
+                <h2 className="text-xl font-extrabold text-ink sm:text-2xl">Pro Membership</h2>
                 <Crown className="h-5 w-5 text-accent-500" />
               </div>
               {user && plan === 'pro' ? (
                 <Badge variant="pro">Active ({status})</Badge>
               ) : (
-                <Badge variant="pro">Full Access</Badge>
+                <Badge variant="pro">Full System · Best Value</Badge>
               )}
             </div>
 
-            <p className="mt-3 font-mono text-4xl font-extrabold text-ink">
-              {BRAND_CONFIG.pricing.pro.label}{' '}
-              <span className="text-sm font-normal text-ink-muted">USD / month</span>
-            </p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-2">
+              <span className="font-mono text-4xl font-extrabold text-ink sm:text-5xl">
+                {BRAND_CONFIG.pricing.pro.label}
+              </span>
+              <span className="text-sm font-medium text-ink-muted">USD / month (~$0.33/day)</span>
+            </div>
+
             <p className="mt-2 text-sm text-ink-muted">{BRAND_CONFIG.pricing.pro.description}</p>
+
             {user && plan === 'pro' && renewsAt && (
               <p className="mt-2 text-xs font-semibold text-accent-600 dark:text-accent-400">
                 {status === 'cancelled' || cancelAtPeriodEnd
@@ -135,43 +176,142 @@ export function PricingView() {
               </p>
             )}
 
-            <div className="mt-5 space-y-2">
+            <div className="mt-5">
               {plan === 'pro' ? (
                 <Link
                   href="/dashboard"
-                  className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent-600 font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
+                  className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-accent-600 font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
                 >
                   Open App Dashboard
                 </Link>
               ) : (
                 <UpgradeButton
-                  label={`Subscribe to Pro · ${BRAND_CONFIG.pricing.pro.label}/mo`}
+                  label={`Unlock Pro Now · ${BRAND_CONFIG.pricing.pro.label}/mo`}
                   className="w-full"
                   size="lg"
                 />
               )}
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-ink-muted">
+                <span className="inline-flex items-center gap-1">
+                  <Sparkles className="h-3 w-3 text-accent-500" />
+                  Unlocks immediately
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Smartphone className="h-3 w-3 text-accent-500" />
+                  Phone, tablet &amp; laptop sync
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <ShieldCheck className="h-3 w-3 text-accent-500" />
+                  Cancel renewal anytime in 1 click
+                </span>
+              </div>
             </div>
 
-            <div className="mt-6 border-t border-border pt-5">
-              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-accent-600 dark:text-accent-400">
-                Everything included in Pro ($9.99/mo):
-              </p>
-              <ul className="space-y-3 text-sm">
-                {COMPARISON_ROWS.map((row) => (
-                  <li key={row.feature} className="flex items-start justify-between gap-2">
-                    <span className="font-medium text-ink">{row.feature}</span>
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />
-                  </li>
-                ))}
-              </ul>
+            {/* 4 Clear Outcomes */}
+            <div className="mt-6 grid gap-3 border-t border-border pt-5 sm:grid-cols-2">
+              {DAY_ONE_OUTCOMES.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-xl border border-border bg-surface-muted/45 p-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-4 w-4 shrink-0 text-accent-600 dark:text-accent-400" />
+                      <p className="text-xs font-bold text-ink">{item.title}</p>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
+                  </div>
+                );
+              })}
             </div>
+          </div>
+        </Card>
+
+        {/* Free Card (2 cols on desktop, 2nd on mobile) */}
+        <Card
+          padding="lg"
+          className="order-2 flex flex-col justify-between md:order-1 md:col-span-2"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-ink">Free Tools</h2>
+              {user && plan === 'free' && <Badge variant="default">Current Plan</Badge>}
+            </div>
+            <p className="mt-3 font-mono text-4xl font-extrabold text-ink">
+              $0 <span className="text-sm font-normal text-ink-muted">/ forever</span>
+            </p>
+            <p className="mt-2 text-sm text-ink-muted">
+              Great for quick one-off lookups without saving daily logs or building custom plans.
+            </p>
+
+            <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-ink-muted">
+              {[
+                'Calorie, BMR, macro & protein calculators',
+                '327+ Indian, UK, EU & US food nutrition lookup',
+                '162+ exercise form guides',
+                'Nutrition & split guides',
+              ].map((line) => (
+                <li key={line} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-6 space-y-2">
+            <Link
+              href={user ? '/dashboard' : '/calculators'}
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-border font-semibold text-ink transition hover:bg-surface-muted"
+            >
+              {user ? 'Go to Dashboard' : 'Try Free Calculators'}
+            </Link>
+            <p className="text-center text-[11px] text-ink-muted">
+              No card required for free tools
+            </p>
           </div>
         </Card>
       </div>
 
+      {/* Clear Side-by-Side Comparison Table (visible on all screen sizes) */}
+      <Card padding="none" className="mt-10 overflow-hidden">
+        <div className="border-b border-border bg-surface-muted/50 px-5 py-4">
+          <h2 className="text-lg font-bold text-ink">Free vs Pro: Side-by-Side Comparison</h2>
+          <p className="text-xs text-ink-muted">
+            See exactly why upgrading to Pro turns reference tools into daily results.
+          </p>
+        </div>
+        <div className="divide-y divide-border">
+          <div className="grid grid-cols-12 bg-surface-muted/30 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink-muted">
+            <div className="col-span-8">Feature</div>
+            <div className="col-span-2 text-center">Free</div>
+            <div className="col-span-2 text-center text-accent-600 dark:text-accent-400">Pro</div>
+          </div>
+          {COMPARISON_ROWS.map((row) => (
+            <div
+              key={row.feature}
+              className="grid grid-cols-12 items-center px-5 py-3 text-xs sm:text-sm"
+            >
+              <div className="col-span-8 pr-3 font-medium text-ink">{row.feature}</div>
+              <div className="col-span-2 flex justify-center">
+                {row.free ? (
+                  <Check className="h-4 w-4 text-accent-500" />
+                ) : (
+                  <Minus className="h-4 w-4 text-ink-muted/40" />
+                )}
+              </div>
+              <div className="col-span-2 flex justify-center">
+                <Check className="h-4 w-4 text-accent-600 dark:text-accent-400" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
       {/* Pricing FAQ */}
-      <div className="mt-14 sm:mt-16">
-        <h2 className="text-center text-2xl font-bold text-ink">Pricing FAQ</h2>
+      <div className="mt-14">
+        <h2 className="text-center text-2xl font-bold text-ink">Common Questions</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {PRICING_FAQS.map((faq) => (
             <Card key={faq.q} padding="md">
@@ -180,6 +320,13 @@ export function PricingView() {
             </Card>
           ))}
         </div>
+        <p className="mt-6 text-center text-xs text-ink-muted">
+          Questions about billing? View our{' '}
+          <Link href="/refund-policy" className="font-semibold underline hover:text-ink">
+            Cancellation &amp; Refund Policy
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeftRight, CalendarCheck2, Clock, Dumbbell, Play, RefreshCw } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, CalendarCheck2, Clock, Dumbbell, Play, RefreshCw } from 'lucide-react';
 import { findAlternativeExercises, generateWorkoutPlan } from '@/lib/generators/workoutGenerator';
 import { canUse, type GatedFeature } from '@/lib/config/features';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -18,6 +18,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProGate } from '@/components/subscription/ProGate';
+import { ProFeaturePreview } from '@/components/subscription/ProFeaturePreview';
 
 export function WorkoutPlanView() {
   const profile = useAppStore((s) => s.bundle.profile);
@@ -42,26 +43,17 @@ export function WorkoutPlanView() {
 
   if (tier !== 'pro') {
     return (
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink">
-            Custom Weekly Workouts &amp; Rest Timer
-          </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Follow a workout plan made for your home or gym gear, track sets with a built-in rest
-            timer, swap exercises in 1 tap, and level up weights every week with Pro ($9.99/mo).
+      <ProFeaturePreview
+        section="workouts"
+        footerLinks={
+          <p className="text-xs text-ink-muted">
+            Want to learn exercise form for free?{' '}
+            <Link href="/exercises" className="font-semibold text-accent-600 underline">
+              Browse the 162+ Exercise Guides →
+            </Link>
           </p>
-        </div>
-        <ProGate feature="workout_tracker">
-          <div />
-        </ProGate>
-        <p className="text-xs text-ink-muted">
-          Want to learn exercise form for free?{' '}
-          <Link href="/exercises" className="font-semibold text-accent-600 underline">
-            Browse the 162+ Exercise Guides →
-          </Link>
-        </p>
-      </div>
+        }
+      />
     );
   }
 
@@ -141,6 +133,12 @@ export function WorkoutPlanView() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Link href="/exercises">
+            <Button variant="outline">
+              <BookOpen className="h-4 w-4" />
+              Exercise Guides
+            </Button>
+          </Link>
           <Button variant="outline" onClick={handleAdaptiveRegen}>
             <RefreshCw className="h-4 w-4" />
             Adaptive Next Week

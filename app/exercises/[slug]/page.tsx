@@ -6,7 +6,7 @@ import { AlertTriangle, ArrowLeft, CheckCircle2, Dumbbell } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { getAllExercises, getExerciseBySlug } from '@/lib/generators/workoutGenerator';
 import { buildPageMetadata, compactSeoTitle } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
@@ -38,6 +38,12 @@ export async function generateMetadata({
     title: compactSeoTitle(exercise.name, ': Form & Muscles', 47),
     description: `How to do ${exercise.name} (${equipLabel}) for ${exercise.primaryMuscle}: step-by-step form cues, common mistakes, and ${exercise.defaultSets}x${exercise.defaultReps} rep guide.`,
     path: `/exercises/${exercise.slug}`,
+    keywords: [
+      `how to do ${exercise.name}`,
+      `${exercise.name} form`,
+      `${exercise.name} muscles worked`,
+      `${exercise.primaryMuscle} ${equipLabel} exercise`,
+    ],
   });
 }
 
@@ -54,12 +60,17 @@ export default async function PublicExerciseDetailPage({
   }
 
   const equipLabel = exercise.equipment.replace(/_/g, ' ');
+  const altExercises = exercise.alternatives
+    .map((s) => getExerciseBySlug(s))
+    .filter((ex): ex is NonNullable<typeof ex> => Boolean(ex));
 
   const howToJsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
     name: `How to Perform ${exercise.name}`,
     description: `Proper technique, target muscles (${exercise.primaryMuscle}), and common mistakes for ${exercise.name}.`,
+    totalTime: 'PT10M',
+    tool: [{ '@type': 'HowToTool', name: equipLabel }],
     step: exercise.instructions.map((text, idx) => ({
       '@type': 'HowToStep',
       position: idx + 1,
@@ -67,11 +78,35 @@ export default async function PublicExerciseDetailPage({
     })),
   };
 
+  const faqs = [
+    {
+      q: `What muscles does ${exercise.name} work?`,
+      a: `${exercise.name} primarily targets the ${exercise.primaryMuscle.toLowerCase()}${
+        exercise.secondaryMuscles.length > 0
+          ? `, with secondary involvement from ${exercise.secondaryMuscles.join(', ').toLowerCase()}`
+          : ''
+      }.`,
+    },
+    {
+      q: `How many sets and reps should I do for ${exercise.name}?`,
+      a: `Most ${exercise.difficulty} lifters start with ${exercise.defaultSets} working sets of ${exercise.defaultReps} reps and rest ${exercise.defaultRestSeconds} seconds between sets.`,
+    },
+    ...(altExercises.length > 0
+      ? [
+          {
+            q: `What are the best alternatives to ${exercise.name}?`,
+            a: `Great alternatives targeting similar muscles include ${altExercises.map((a) => a.name).join(', ')}.`,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <JsonLd
         data={[
           howToJsonLd,
+          buildFaqJsonLd(faqs),
           buildBreadcrumbJsonLd([
             { name: 'Home', path: '/' },
             { name: 'Exercises', path: '/exercises' },
@@ -151,32 +186,39 @@ export default async function PublicExerciseDetailPage({
             </div>
           </div>
 
-          {exercise.alternatives.length > 0 && (
+          {altExercises.length > 0 && (
             <div className="mt-8 border-t border-border pt-6">
               <h2 className="text-sm font-bold uppercase tracking-wider text-ink-muted">
                 What Are the Best Alternatives to {exercise.name}?
               </h2>
               <div className="mt-3 flex flex-wrap gap-2">
-                {exercise.alternatives.map((altSlug) => {
-                  const alt = getExerciseBySlug(altSlug);
-                  if (!alt) return null;
-                  return (
-                    <Link
-                      key={altSlug}
-                      href={`/exercises/${altSlug}`}
-                      className="rounded-xl border border-border bg-surface-muted/60 px-3.5 py-2 text-sm font-semibold text-ink transition hover:border-accent-500"
-                    >
-                      {alt.name}
-                    </Link>
-                  );
-                })}
+                {altExercises.map((alt) => (
+                  <Link
+                    key={alt.slug}
+                    href={`/exercises/${alt.slug}`}
+                    className="rounded-xl border border-border bg-surface-muted/60 px-3.5 py-2 text-sm font-semibold text-ink transition hover:border-accent-500"
+                  >
+                    {alt.name}
+                  </Link>
+                ))}
               </div>
             </div>
           )}
 
+          {/* FAQs */}
+          <div className="mt-8 space-y-3 border-t border-border pt-6">
+            <h2 className="text-lg font-bold text-ink">Frequently Asked Questions</h2>
+            {faqs.map((f) => (
+              <div key={f.q} className="rounded-xl bg-surface-muted/50 p-4">
+                <h3 className="text-sm font-bold text-ink">{f.q}</h3>
+                <p className="mt-1 text-sm text-ink-muted">{f.a}</p>
+              </div>
+            ))}
+          </div>
+
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-ink-muted">
             <span>
-              Last updated: December 13, 2026 ·{' '}
+              Last updated: December 22, 2026 ·{' '}
               <Link href="/editorial-policy" className="underline hover:text-ink">
                 Training Methodology
               </Link>{' '}

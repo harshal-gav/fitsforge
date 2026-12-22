@@ -8,6 +8,10 @@ export interface BuildPageMetadataOptions {
   noindex?: boolean;
   type?: 'website' | 'article';
   absoluteTitle?: boolean;
+  keywords?: string[];
+  publishedTime?: string;
+  modifiedTime?: string;
+  includeLlmsAlternate?: boolean;
 }
 
 export function compactSeoTitle(base: string, suffix: string, maxUnbrandedChars = 47): string {
@@ -24,6 +28,10 @@ export function buildPageMetadata({
   noindex = false,
   type = 'website',
   absoluteTitle = false,
+  keywords,
+  publishedTime,
+  modifiedTime,
+  includeLlmsAlternate = false,
 }: BuildPageMetadataOptions): Metadata {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const canonicalUrl = `${BRAND_CONFIG.url}${normalizedPath === '/' ? '' : normalizedPath}`;
@@ -32,6 +40,7 @@ export function buildPageMetadata({
   return {
     title: resolvedTitle,
     description,
+    keywords,
     alternates: noindex
       ? undefined
       : {
@@ -43,14 +52,35 @@ export function buildPageMetadata({
             'en-IN': canonicalUrl,
             'x-default': canonicalUrl,
           },
+          ...(includeLlmsAlternate
+            ? {
+                types: {
+                  'text/plain': `${BRAND_CONFIG.url}/llms.txt`,
+                },
+              }
+            : {}),
         },
-    robots: noindex ? { index: false, follow: false } : { index: true, follow: true },
+    robots: noindex
+      ? { index: false, follow: false }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-snippet': -1,
+            'max-image-preview': 'large',
+            'max-video-preview': -1,
+          },
+        },
     openGraph: {
       type,
       url: canonicalUrl,
       siteName: BRAND_CONFIG.name,
       title,
       description,
+      ...(type === 'article' && publishedTime ? { publishedTime } : {}),
+      ...(type === 'article' && modifiedTime ? { modifiedTime } : {}),
       images: [
         {
           url: `${BRAND_CONFIG.url}/opengraph-image`,

@@ -25,6 +25,18 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND_CONFIG.name}`,
   },
   description: BRAND_CONFIG.description,
+  keywords: [
+    'fitness app',
+    'workout planner',
+    '7-day meal plan',
+    'Indian food calorie tracker',
+    'TDEE calculator',
+    'BMR calculator',
+    'macro calculator',
+    'protein calculator',
+    'FitsForge',
+  ],
+  category: 'Health & Fitness',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [

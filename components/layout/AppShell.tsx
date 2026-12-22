@@ -8,12 +8,10 @@ import {
   BookOpen,
   Calculator,
   CalendarDays,
-  CreditCard,
   Crown,
   Dumbbell,
   FileText,
   Flame,
-  Home,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -33,26 +31,29 @@ import { UnitToggle } from '@/components/ui/UnitToggle';
 import { ThemeToggle } from './ThemeProvider';
 import { cn } from '@/lib/utils/cn';
 
-const PRIMARY_NAV = [
+const CORE_NAV = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/workouts', label: 'Workouts', icon: Dumbbell },
-  { href: '/nutrition', label: 'Nutrition', icon: Utensils },
-  { href: '/progress', label: 'Progress', icon: TrendingUp },
-];
-
-const SECONDARY_NAV = [
-  { href: '/nutrition/meal-plan', label: 'Meal Plan', icon: CalendarDays },
-  { href: '/reports', label: 'Reports', icon: BarChart3 },
+  { href: '/nutrition', label: 'Nutrition', icon: Utensils, matchPrefixes: ['/nutrition'] },
+  {
+    href: '/progress',
+    label: 'Progress',
+    icon: TrendingUp,
+    matchPrefixes: ['/progress', '/reports'],
+  },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
-const WEBSITE_NAV = [
-  { href: '/', label: 'Home Page', icon: Home },
+const QUICK_SUB_LINKS = [
+  { href: '/nutrition/meal-plan', label: '7-Day Meal Plan', icon: CalendarDays },
+  { href: '/reports', label: 'Weekly Reports', icon: BarChart3 },
+];
+
+const FREE_TOOLS_NAV = [
   { href: '/calculators', label: 'Calculators', icon: Calculator },
-  { href: '/foods', label: 'Foods DB', icon: Utensils },
-  { href: '/exercises', label: 'Exercises', icon: BookOpen },
-  { href: '/guides', label: 'Guides', icon: FileText },
-  { href: '/pricing', label: 'Pricing', icon: CreditCard },
+  { href: '/foods', label: 'Food Lookup', icon: Utensils },
+  { href: '/exercises', label: 'Exercise Guides', icon: BookOpen },
+  { href: '/guides', label: 'Fitness Guides', icon: FileText },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -64,11 +65,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const profile = useAppStore((s) => s.bundle.profile);
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const isActive = (href: string) => {
-    if (href === '/' || href === '/nutrition') {
-      return pathname === href;
+  const isNavActive = (item: { href: string; matchPrefixes?: string[] }) => {
+    if (item.matchPrefixes) {
+      return item.matchPrefixes.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+      );
     }
-    return pathname === href || pathname.startsWith(`${href}/`);
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
 
   const handleLogout = async () => {
@@ -98,10 +101,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+          {/* 5 Simple Core App Areas */}
           <div className="space-y-1">
-            {[...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => {
+            {CORE_NAV.map((item) => {
               const Icon = item.icon;
-              const active = isActive(item.href);
+              const active = isNavActive(item);
               return (
                 <Link
                   key={item.href}
@@ -120,12 +124,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </div>
 
+          {/* Direct Shortcuts to Meal Plan & Reports */}
           <div className="border-t border-border pt-4">
             <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-              Website
+              Shortcuts
             </p>
             <div className="space-y-1">
-              {WEBSITE_NAV.map((item) => {
+              {QUICK_SUB_LINKS.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition',
+                      active
+                        ? 'bg-accent-500/15 font-semibold text-accent-700 dark:text-accent-300'
+                        : 'text-ink-muted hover:bg-surface-muted hover:text-ink',
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Free Public Reference Tools */}
+          <div className="border-t border-border pt-4">
+            <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              Free Tools
+            </p>
+            <div className="space-y-1">
+              {FREE_TOOLS_NAV.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
@@ -146,15 +179,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {plan === 'free' && (
             <Link
               href="/pricing"
-              className="flex items-center justify-between rounded-xl bg-accent-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-soft transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
+              className="block rounded-xl bg-gradient-to-r from-accent-600 to-teal-600 p-3 text-white shadow-soft transition hover:opacity-95 dark:from-accent-500 dark:to-teal-500 dark:text-slate-950"
             >
-              <span className="inline-flex items-center gap-1.5">
-                <Crown className="h-3.5 w-3.5" />
-                Upgrade to Pro
-              </span>
-              <span>{BRAND_CONFIG.pricing.pro.label}/mo</span>
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="inline-flex items-center gap-1.5">
+                  <Crown className="h-3.5 w-3.5" />
+                  Unlock Pro
+                </span>
+                <span>{BRAND_CONFIG.pricing.pro.label}/mo</span>
+              </div>
+              <p className="mt-1 text-[11px] opacity-90">
+                Custom workouts, 7-day meals &amp; daily tracking
+              </p>
             </Link>
           )}
+
           <div className="flex items-center justify-between gap-2">
             {plan === 'pro' ? (
               <UnitToggle value={unitSystem} onChange={setUnitSystem} />
@@ -163,11 +202,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href="/pricing"
                 className="text-xs font-semibold text-accent-600 hover:underline dark:text-accent-400"
               >
-                Compare Free vs Pro
+                See Free vs Pro →
               </Link>
             )}
             <ThemeToggle />
           </div>
+
           <div className="flex items-center justify-between rounded-xl bg-surface-muted/70 px-3 py-2">
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-ink">
@@ -203,15 +243,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="truncate font-extrabold text-ink">{BRAND_CONFIG.name}</span>
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <Link
-              href="/"
-              aria-label="Go to Home page"
-              title="Back to Home page"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface-card text-ink-muted transition hover:bg-surface-muted hover:text-ink"
-            >
-              <Home className="h-4 w-4" />
-            </Link>
-            <PlanBadge />
+            {plan === 'free' ? (
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1 rounded-pill bg-accent-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-soft dark:bg-accent-500 dark:text-slate-950"
+              >
+                <Crown className="h-3 w-3" />
+                Pro · $9.99
+              </Link>
+            ) : (
+              <PlanBadge />
+            )}
             <ThemeToggle />
             <button
               type="button"
@@ -224,15 +266,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Mobile Drawer for Workspace & Website Routes */}
+        {/* Mobile Drawer */}
         {moreOpen && (
           <div className="no-print fixed inset-0 top-14 z-40 overflow-y-auto bg-surface p-4 pb-24 lg:hidden">
+            {plan === 'free' && (
+              <Link
+                href="/pricing"
+                onClick={() => setMoreOpen(false)}
+                className="mb-4 block rounded-2xl bg-gradient-to-r from-accent-600 to-teal-600 p-4 text-white shadow-soft dark:from-accent-500 dark:to-teal-500 dark:text-slate-950"
+              >
+                <div className="flex items-center justify-between text-sm font-extrabold">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Crown className="h-4 w-4" />
+                    Unlock FitsForge Pro
+                  </span>
+                  <span>{BRAND_CONFIG.pricing.pro.label}/mo</span>
+                </div>
+                <p className="mt-1 text-xs opacity-90">
+                  Custom workouts, 7-day meal plans, daily food &amp; weight tracking — 100% ad-free.
+                </p>
+              </Link>
+            )}
+
             <div className="space-y-1">
               <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                App Workspace
+                App Sections
               </p>
-              {[...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => {
+              {[...CORE_NAV, ...QUICK_SUB_LINKS].map((item) => {
                 const Icon = item.icon;
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}
@@ -240,7 +302,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     onClick={() => setMoreOpen(false)}
                     className={cn(
                       'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium',
-                      isActive(item.href)
+                      active
                         ? 'bg-accent-500/15 font-semibold text-accent-700 dark:text-accent-300'
                         : 'text-ink-muted hover:bg-surface-muted',
                     )}
@@ -254,10 +316,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="mt-5 space-y-1 border-t border-border pt-4">
               <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                Website &amp; Resources
+                Free Tools
               </p>
               <div className="grid grid-cols-2 gap-1.5">
-                {WEBSITE_NAV.map((item) => {
+                {FREE_TOOLS_NAV.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
@@ -275,19 +337,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              {plan === 'free' && (
-                <Link
-                  href="/pricing"
-                  onClick={() => setMoreOpen(false)}
-                  className="flex w-full items-center justify-between rounded-xl bg-accent-600 px-4 py-2.5 text-xs font-bold text-white dark:bg-accent-500 dark:text-slate-950"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <Crown className="h-3.5 w-3.5" />
-                    Unlock Pro Membership
-                  </span>
-                  <span>{BRAND_CONFIG.pricing.pro.label} USD/mo</span>
-                </Link>
-              )}
               {plan === 'pro' && <UnitToggle value={unitSystem} onChange={setUnitSystem} />}
               <button
                 type="button"
@@ -313,9 +362,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Mobile navigation"
           className="no-print fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-border bg-surface-card/95 px-1 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
         >
-          {PRIMARY_NAV.map((item) => {
+          {CORE_NAV.slice(0, 4).map((item) => {
             const Icon = item.icon;
-            const active = isActive(item.href);
+            const active = isNavActive(item);
             return (
               <Link
                 key={item.href}

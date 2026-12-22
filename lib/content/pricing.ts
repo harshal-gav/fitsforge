@@ -5,8 +5,12 @@ export interface PricingFaqItem {
 
 export const PRICING_FAQS: PricingFaqItem[] = [
   {
+    q: 'Why upgrade from Free tools to Pro?',
+    a: 'Free gives you one-off calorie calculators, food lookup, and exercise guides. Pro ($9.99/mo) connects everything into your personal daily system: custom home/gym workouts with a live rest timer, 7-day allergy-safe meal plans with a grocery checklist, 1-tap food & water logging, weight goal forecasts, and weekly PDF reports — synced across phone and laptop with zero ads.',
+  },
+  {
     q: 'How do payments work worldwide?',
-    a: 'Pro is $9.99 USD/month and works globally via Dodo Payments, supporting major international cards and regional payment methods.',
+    a: 'Pro is $9.99 USD/month (about $0.33/day) and works globally via Dodo Payments, supporting major international cards and regional payment methods.',
   },
   {
     q: 'Does my plan sync across phone and computer?',
@@ -14,7 +18,11 @@ export const PRICING_FAQS: PricingFaqItem[] = [
   },
   {
     q: 'How fast does Pro unlock after I subscribe?',
-    a: 'Right away! As soon as payment finishes, your Pro access unlocks immediately — giving you custom workouts, 7-day meal plans, daily food tracking, weight forecasts, and weekly reports.',
+    a: 'Right away! As soon as payment finishes, your Pro access unlocks immediately so you can finish your 60-second setup and start using your workouts, meal plans, and trackers.',
+  },
+  {
+    q: 'Can I cancel renewal anytime?',
+    a: 'Yes. You can cancel future monthly renewals in 1 click directly from the Cancellation Policy page with zero cancellation fees, and your Pro access continues through the end of the billing period you paid for.',
   },
   {
     q: 'Can I switch kg/lb or change my diet later?',

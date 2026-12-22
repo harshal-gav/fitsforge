@@ -11,10 +11,16 @@ import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'BMR Calculator — Mifflin-St Jeor',
+  title: 'BMR Calculator — Mifflin-St Jeor (kg & lb)',
   description:
     'Calculate your Basal Metabolic Rate (BMR) using the validated Mifflin-St Jeor formula in kg/cm or lb/ft-in.',
   path: '/calculators/bmr',
+  keywords: [
+    'BMR calculator',
+    'basal metabolic rate calculator',
+    'Mifflin St Jeor calculator',
+    'resting calorie burn calculator',
+  ],
 });
 
 const FAQS = [
@@ -68,14 +74,37 @@ export default function BmrCalculatorPage() {
 
         <FitnessCalculatorClient mode="bmr" />
 
-        <Card padding="lg" className="space-y-3 text-sm text-ink-muted">
-          <h2 className="text-xl font-bold text-ink">Next Step: Multiply BMR by Activity</h2>
+        <Card padding="lg" className="space-y-4 text-sm text-ink-muted">
+          <h2 className="text-xl font-bold text-ink">Mifflin-St Jeor BMR Formula Comparison</h2>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-surface-muted/70 text-xs uppercase text-ink-muted">
+                <tr>
+                  <th className="px-4 py-2.5">Profile</th>
+                  <th className="px-4 py-2.5">Mifflin-St Jeor Equation</th>
+                  <th className="px-4 py-2.5">Example Result</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Male</td>
+                  <td className="px-4 py-2.5 font-mono">10×kg + 6.25×cm − 5×age + 5</td>
+                  <td className="px-4 py-2.5">80 kg, 180 cm, 30 yrs = 1,780 kcal</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-ink">Female</td>
+                  <td className="px-4 py-2.5 font-mono">10×kg + 6.25×cm − 5×age − 161</td>
+                  <td className="px-4 py-2.5">60 kg, 165 cm, 28 yrs = 1,330 kcal</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p>
             Once you know your resting BMR, use our{' '}
             <Link href="/calculators/tdee" className="font-semibold text-accent-600 underline">
               TDEE Calculator
             </Link>{' '}
-            to estimate your total daily calorie burn. Last updated December 13, 2026.
+            to estimate your total daily calorie burn. Last updated December 22, 2026.
           </p>
         </Card>
 

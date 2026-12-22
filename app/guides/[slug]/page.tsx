@@ -37,6 +37,9 @@ export async function generateMetadata({
     description: guide.metaDescription,
     path: `/guides/${guide.slug}`,
     type: 'article',
+    publishedTime: `${guide.lastUpdated}T00:00:00Z`,
+    modifiedTime: `${guide.lastUpdated}T00:00:00Z`,
+    keywords: [guide.category, guide.title, BRAND_CONFIG.name],
   });
 }
 
@@ -47,11 +50,25 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
     notFound();
   }
 
+  const wordCount =
+    guide.directAnswer.split(/\s+/).length +
+    guide.sections.reduce(
+      (sum, s) =>
+        sum +
+        s.paragraphs.join(' ').split(/\s+/).length +
+        (s.bullets ? s.bullets.join(' ').split(/\s+/).length : 0),
+      0,
+    );
+
   const articleJsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: guide.title,
     description: guide.metaDescription,
+    image: `${BRAND_CONFIG.url}/opengraph-image`,
+    articleSection: guide.category,
+    inLanguage: 'en',
+    wordCount,
     datePublished: guide.lastUpdated,
     dateModified: guide.lastUpdated,
     author: {
@@ -63,6 +80,14 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
       '@type': 'Organization',
       name: BRAND_CONFIG.name,
       url: BRAND_CONFIG.url,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${BRAND_CONFIG.url}/opengraph-image`,
+      },
+    },
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', '[data-aeo-answer]'],
     },
     citation: guide.citations.map((c) => c.url),
     mainEntityOfPage: `${BRAND_CONFIG.url}/guides/${guide.slug}`,
@@ -120,7 +145,10 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
             </p>
 
             {/* AEO Lead Answer Card */}
-            <div className="mt-6 rounded-2xl border border-accent-500/30 bg-accent-500/5 p-5 text-sm leading-relaxed text-ink">
+            <div
+              data-aeo-answer="true"
+              className="mt-6 rounded-2xl border border-accent-500/30 bg-accent-500/5 p-5 text-sm leading-relaxed text-ink"
+            >
               <p className="mb-1 text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
                 Direct Answer
               </p>
