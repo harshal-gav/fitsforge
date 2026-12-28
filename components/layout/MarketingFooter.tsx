@@ -50,6 +50,16 @@ export function MarketingFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/compare" className="hover:text-ink">
+                  App Comparisons
+                </Link>
+              </li>
+              <li>
+                <Link href="/use-cases" className="hover:text-ink">
+                  Use Cases
+                </Link>
+              </li>
+              <li>
                 <Link href="/pricing" className="hover:text-ink">
                   Pricing
                 </Link>

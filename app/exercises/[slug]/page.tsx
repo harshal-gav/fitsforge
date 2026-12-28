@@ -4,7 +4,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Dumbbell } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
-import { getAllExercises, getExerciseBySlug } from '@/lib/generators/workoutGenerator';
+import {
+  exerciseMuscleToSlug,
+  getAllExercises,
+  getExerciseBySlug,
+  getExerciseMuscleHubBySlug,
+} from '@/lib/generators/workoutGenerator';
 import { buildPageMetadata, compactSeoTitle } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
@@ -69,6 +74,7 @@ export default async function PublicExerciseDetailPage({
   }
 
   const equipLabel = exercise.equipment.replace(/_/g, ' ');
+  const muscleHub = getExerciseMuscleHubBySlug(exerciseMuscleToSlug(exercise.primaryMuscle));
   const altExercises = exercise.alternatives
     .map((s) => getExerciseBySlug(s))
     .filter((ex): ex is NonNullable<typeof ex> => Boolean(ex));
@@ -126,6 +132,9 @@ export default async function PublicExerciseDetailPage({
           buildBreadcrumbJsonLd([
             { name: 'Home', path: '/' },
             { name: 'Exercises', path: '/exercises' },
+            ...(muscleHub
+              ? [{ name: muscleHub.muscle, path: `/exercises/muscle/${muscleHub.slug}` }]
+              : []),
             { name: exercise.name, path: `/exercises/${exercise.slug}` },
           ]),
         ]}
@@ -133,13 +142,23 @@ export default async function PublicExerciseDetailPage({
       <MarketingHeader />
 
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-        <Link
-          href="/exercises"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          All 162 Exercises
-        </Link>
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-ink-muted">
+          <Link href="/exercises" className="inline-flex items-center gap-1.5 hover:text-ink">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            All 162 Exercises
+          </Link>
+          {muscleHub && (
+            <>
+              <span>·</span>
+              <Link
+                href={`/exercises/muscle/${muscleHub.slug}`}
+                className="text-accent-600 hover:underline dark:text-accent-400"
+              >
+                {muscleHub.muscle} Exercises ({muscleHub.exercises.length})
+              </Link>
+            </>
+          )}
+        </div>
 
         <Card padding="lg">
           <div className="flex flex-wrap items-start justify-between gap-4">

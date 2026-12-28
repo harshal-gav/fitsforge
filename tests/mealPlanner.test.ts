@@ -5,6 +5,8 @@ import {
   generateMealPlan,
   generateSwapMeal,
   getAllFoods,
+  getFoodCategoryHubBySlug,
+  getFoodCategoryHubs,
   normalizeCuisinePreference,
 } from '@/lib/generators/mealPlanner';
 import { generateWeeklyReport } from '@/lib/generators/weeklyReport';
@@ -80,6 +82,13 @@ describe('Meal planner & dietary filtering', () => {
     const swapped = generateSwapMeal(sampleProfile, 'lunch', 'Yellow Dal Tadka');
     expect(swapped.slot).toBe('lunch');
     expect(swapped.calories).toBeGreaterThan(0);
+  });
+
+  it('exposes substantial food category hubs without thin categories', () => {
+    const hubs = getFoodCategoryHubs();
+    expect(hubs.length).toBeGreaterThanOrEqual(8);
+    expect(hubs.every((h) => h.foods.length >= 10)).toBe(true);
+    expect(getFoodCategoryHubBySlug(hubs[0]!.slug)?.category).toBe(hubs[0]!.category);
   });
 });
 

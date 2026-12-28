@@ -582,6 +582,29 @@ export default function LandingPage() {
                   </tbody>
                 </table>
               </div>
+              <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold">
+                <Link
+                  href="/compare/fitsforge-vs-cronometer"
+                  className="text-accent-600 hover:underline dark:text-accent-400"
+                >
+                  FitsForge vs Cronometer →
+                </Link>
+                <Link
+                  href="/compare/fitsforge-vs-macrofactor"
+                  className="text-accent-600 hover:underline dark:text-accent-400"
+                >
+                  FitsForge vs MacroFactor →
+                </Link>
+                <Link
+                  href="/guides/best-ad-free-myfitnesspal-alternative"
+                  className="text-accent-600 hover:underline dark:text-accent-400"
+                >
+                  MyFitnessPal Alternative →
+                </Link>
+                <Link href="/use-cases" className="text-ink-muted hover:text-ink hover:underline">
+                  Home &amp; Allergy Use Cases →
+                </Link>
+              </div>
             </div>
 
             <div>

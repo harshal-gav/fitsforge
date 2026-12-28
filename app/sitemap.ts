@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { COMPARISON_PAGES } from '@/lib/content/comparisons';
 import { GUIDE_ARTICLES } from '@/lib/content/guides';
-import { getAllFoods } from '@/lib/generators/mealPlanner';
-import { getAllExercises } from '@/lib/generators/workoutGenerator';
+import { USE_CASE_PAGES } from '@/lib/content/useCases';
+import { getAllFoods, getFoodCategoryHubs } from '@/lib/generators/mealPlanner';
+import { getAllExercises, getExerciseMuscleHubs } from '@/lib/generators/workoutGenerator';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUpdated = new Date(`${BRAND_CONFIG.contentLastUpdated}T00:00:00Z`);
@@ -24,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/foods', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/exercises', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/guides', priority: 0.9, changeFrequency: 'weekly' },
+    { path: '/compare', priority: 0.85, changeFrequency: 'monthly' },
+    { path: '/use-cases', priority: 0.85, changeFrequency: 'monthly' },
     { path: '/about', priority: 0.7, changeFrequency: 'monthly' },
     { path: '/authors', priority: 0.7, changeFrequency: 'monthly' },
     { path: '/editorial-policy', priority: 0.7, changeFrequency: 'monthly' },
@@ -41,11 +45,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: r.priority,
   }));
 
+  const comparisonEntries: MetadataRoute.Sitemap = COMPARISON_PAGES.map((c) => ({
+    url: `${baseUrl}/compare/${c.slug}`,
+    lastModified: siteUpdated,
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }));
+
+  const useCaseEntries: MetadataRoute.Sitemap = USE_CASE_PAGES.map((u) => ({
+    url: `${baseUrl}/use-cases/${u.slug}`,
+    lastModified: siteUpdated,
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }));
+
   const guideEntries: MetadataRoute.Sitemap = GUIDE_ARTICLES.map((g) => ({
     url: `${baseUrl}/guides/${g.slug}`,
     lastModified: new Date(`${g.lastUpdated}T00:00:00Z`),
     changeFrequency: 'monthly',
     priority: 0.85,
+  }));
+
+  const foodCategoryEntries: MetadataRoute.Sitemap = getFoodCategoryHubs().map((hub) => ({
+    url: `${baseUrl}/foods/category/${hub.slug}`,
+    lastModified: dataUpdated,
+    changeFrequency: 'weekly',
+    priority: 0.8,
   }));
 
   const foodEntries: MetadataRoute.Sitemap = getAllFoods().map((food) => ({
@@ -55,6 +80,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.65,
   }));
 
+  const exerciseMuscleEntries: MetadataRoute.Sitemap = getExerciseMuscleHubs().map((hub) => ({
+    url: `${baseUrl}/exercises/muscle/${hub.slug}`,
+    lastModified: dataUpdated,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
   const exerciseEntries: MetadataRoute.Sitemap = getAllExercises().map((ex) => ({
     url: `${baseUrl}/exercises/${ex.slug}`,
     lastModified: dataUpdated,
@@ -62,5 +94,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticEntries, ...guideEntries, ...foodEntries, ...exerciseEntries];
+  return [
+    ...staticEntries,
+    ...comparisonEntries,
+    ...useCaseEntries,
+    ...guideEntries,
+    ...foodCategoryEntries,
+    ...foodEntries,
+    ...exerciseMuscleEntries,
+    ...exerciseEntries,
+  ];
 }

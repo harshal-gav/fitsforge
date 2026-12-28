@@ -34,6 +34,20 @@ export function LocalCurrencyPrice({
   } = useLocalCurrency();
 
   if (!ready) {
+    if (variant === 'card' && showSelector) {
+      return (
+        <div
+          className={cn(
+            'mt-2 flex min-h-[48px] items-center justify-between gap-2 rounded-xl border border-border/80 bg-surface-muted/55 px-3 py-2 text-[11px] text-ink-muted',
+            className,
+          )}
+        >
+          <span>
+            Billed in USD (${amountUsd} USD{suffix}) worldwide.
+          </span>
+        </div>
+      );
+    }
     return null;
   }
 

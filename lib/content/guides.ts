@@ -802,6 +802,108 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       { label: 'See Full Pricing', href: '/pricing' },
     ],
   },
+  {
+    slug: 'push-pull-legs-workout-plan',
+    title: 'Push Pull Legs Workout Plan: 5-Day & 6-Day Split Guide',
+    metaTitle: 'Push Pull Legs Workout Plan (5–6 Days)',
+    metaDescription:
+      'Structure a 5-day or 6-day Push Pull Legs (PPL) workout plan with exercise order, weekly volume (10–20 sets/muscle), and progressive overload rules.',
+    category: 'Workouts',
+    readMinutes: 6,
+    lastUpdated: '2026-12-28',
+    directAnswer:
+      'A Push/Pull/Legs (PPL) split groups training by movement pattern: Push (chest, shoulders, triceps), Pull (back, rear delts, biceps), and Legs (quads, hamstrings, glutes, calves). Running PPL 5 to 6 days per week delivers 10–20 weekly working sets per muscle group while giving each pattern 48–72 hours of recovery.',
+    sections: [
+      {
+        heading: 'How Do You Organize a 5-Day or 6-Day Push Pull Legs Week?',
+        paragraphs: [
+          'Unlike once-weekly body-part splits, a 6-day PPL routine hits every major muscle group twice every seven days without marathon 90-minute gym sessions. If you prefer two rest days, a 5-day rotating PPL schedule simply picks up with the next session in order.',
+        ],
+        table: {
+          caption: 'Sample 6-Day Push Pull Legs weekly structure',
+          headers: ['Day', 'Session Focus', 'Core Exercises', 'Target Sets × Reps'],
+          rows: [
+            [
+              'Day 1',
+              'Push A (Chest Focus)',
+              'Barbell Bench Press, Seated Dumbbell Shoulder Press, Incline Dumbbell Fly, Cable Triceps Pushdown',
+              '3–4 × 6–12',
+            ],
+            [
+              'Day 2',
+              'Pull A (Width Focus)',
+              'Lat Pulldown or Pull-Up, Chest-Supported Row, Face Pull, Barbell Bicep Curl',
+              '3–4 × 8–15',
+            ],
+            [
+              'Day 3',
+              'Legs A (Quad Focus)',
+              'Barbell Back Squat or Leg Press, Romanian Deadlift, Leg Extension, Standing Calf Raise',
+              '3–4 × 6–15',
+            ],
+            [
+              'Day 4',
+              'Push B (Shoulder Focus)',
+              'Overhead Press, Incline Dumbbell Press, Dumbbell Lateral Raise, Overhead Rope Extension',
+              '3–4 × 8–15',
+            ],
+            [
+              'Day 5',
+              'Pull B (Thickness Focus)',
+              'Barbell Bent-Over Row, Close-Grip Lat Pulldown, Reverse Pec Deck Fly, Hammer Curl',
+              '3–4 × 8–15',
+            ],
+            [
+              'Day 6',
+              'Legs B (Posterior Focus)',
+              'Hip Thrust, Bulgarian Split Squat, Seated Leg Curl, Seated Calf Raise, Hanging Knee Raise',
+              '3–4 × 8–15',
+            ],
+          ],
+        },
+      },
+      {
+        heading: 'How Much Weekly Volume and Progression Should You Use on PPL?',
+        paragraphs: [
+          'Research on weekly resistance-training volume indicates most intermediate lifters build muscle efficiently at 10–20 hard sets per muscle group per week—roughly 5–8 sets per session across two weekly appearances.',
+        ],
+        bullets: [
+          'Start with 3 working sets per movement so recovery stays ahead of joint soreness',
+          'Use double progression: keep load fixed until every set hits the top of the target rep range with 1–2 reps in reserve, then add 2.5 kg (5 lb)',
+          'Rest 90–120 seconds between heavy compound lifts and 45–60 seconds on isolations',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is Push Pull Legs better than Upper/Lower for muscle growth?',
+        a: 'When weekly sets per muscle group are equal, both splits produce comparable hypertrophy. Choose Upper/Lower if you train 4 days per week and Push/Pull/Legs if you train 5–6 days per week and enjoy shorter focused sessions.',
+      },
+      {
+        q: 'Can I run Push Pull Legs at home with dumbbells?',
+        a: 'Yes. Dumbbell bench presses, incline presses, lateral raises, one-arm dumbbell rows, goblet squats, Bulgarian split squats, and dumbbell RDLs map directly into a home PPL schedule.',
+      },
+    ],
+    citations: [
+      {
+        label:
+          'Schoenfeld et al. (2016) Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy',
+        source: 'Sports Medicine (PubMed)',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/',
+      },
+      {
+        label:
+          'Schoenfeld et al. (2017) Dose-response relationship between weekly resistance training volume and muscle mass',
+        source: 'Journal of Sports Sciences',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/',
+      },
+    ],
+    relatedLinks: [
+      { label: 'Upper/Lower vs Push Pull Legs', href: '/guides/upper-lower-vs-push-pull-legs' },
+      { label: '4-Day Workout Split Guide', href: '/guides/4-day-workout-split-guide' },
+      { label: 'Browse All 162 Exercises', href: '/exercises' },
+    ],
+  },
 ];
 
 export function getGuideBySlug(slug: string): GuideArticle | undefined {

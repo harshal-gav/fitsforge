@@ -4,7 +4,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
-import { getAllFoods } from '@/lib/generators/mealPlanner';
+import {
+  foodCategoryToSlug,
+  getAllFoods,
+  getFoodCategoryHubBySlug,
+} from '@/lib/generators/mealPlanner';
 import { buildPageMetadata, compactSeoTitle } from '@/lib/seo/metadata';
 import {
   buildBreadcrumbJsonLd,
@@ -78,6 +82,7 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
   const pctOf150Protein = Math.round((food.proteinG / 150) * 100);
 
   const servingText = formatFoodServingLabel(food.servingLabel, food.servingGrams);
+  const categoryHub = getFoodCategoryHubBySlug(foodCategoryToSlug(food.category));
   const related = allFoods
     .filter((f) => f.id !== food.id && f.category === food.category)
     .slice(0, 6);
@@ -130,6 +135,9 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
           buildBreadcrumbJsonLd([
             { name: 'Home', path: '/' },
             { name: 'Foods', path: '/foods' },
+            ...(categoryHub
+              ? [{ name: categoryHub.category, path: `/foods/category/${categoryHub.slug}` }]
+              : []),
             { name: food.name, path: `/foods/${food.id}` },
           ]),
         ]}
@@ -137,19 +145,35 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
       <MarketingHeader />
 
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-        <Link
-          href="/foods"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to All {allFoods.length} Foods
-        </Link>
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-ink-muted">
+          <Link href="/foods" className="inline-flex items-center gap-1.5 hover:text-ink">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            All {allFoods.length} Foods
+          </Link>
+          {categoryHub && (
+            <>
+              <span>·</span>
+              <Link
+                href={`/foods/category/${categoryHub.slug}`}
+                className="text-accent-600 hover:underline dark:text-accent-400"
+              >
+                {categoryHub.category} ({categoryHub.foods.length})
+              </Link>
+            </>
+          )}
+        </div>
 
         <Card padding="lg">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="accent">{food.category}</Badge>
+                {categoryHub ? (
+                  <Link href={`/foods/category/${categoryHub.slug}`}>
+                    <Badge variant="accent">{food.category}</Badge>
+                  </Link>
+                ) : (
+                  <Badge variant="accent">{food.category}</Badge>
+                )}
                 {food.dietTags.slice(0, 2).map((tag) => (
                   <Badge key={tag} variant="outline" className="capitalize">
                     {tag}

@@ -60,9 +60,16 @@ FitsForge is an ad-free fitness and nutrition web platform for anyone worldwide 
 - BMR Calculator: https://www.fitsforge.com/calculators/bmr
 - Macro Calculator: https://www.fitsforge.com/calculators/macro
 - Protein Calculator: https://www.fitsforge.com/calculators/protein
-- Food Database: https://www.fitsforge.com/foods
-- Exercise Library: https://www.fitsforge.com/exercises
+- Food Database: https://www.fitsforge.com/foods (category hubs under /foods/category/*)
+- Exercise Library: https://www.fitsforge.com/exercises (muscle hubs under /exercises/muscle/*)
+- Comparisons Hub: https://www.fitsforge.com/compare
+- FitsForge vs Cronometer: https://www.fitsforge.com/compare/fitsforge-vs-cronometer
+- FitsForge vs MacroFactor: https://www.fitsforge.com/compare/fitsforge-vs-macrofactor
+- Use Cases Hub: https://www.fitsforge.com/use-cases
+- Home Workout & Meal Plan Use Case: https://www.fitsforge.com/use-cases/home-workout-meal-plan
+- Allergy-Safe Meal Planner Use Case: https://www.fitsforge.com/use-cases/allergy-safe-meal-planner
 - Guides Hub: https://www.fitsforge.com/guides
+- Guide — Push Pull Legs Workout Plan (5–6 Days): https://www.fitsforge.com/guides/push-pull-legs-workout-plan
 - Guide — Homestyle Food Calorie Tracker: https://www.fitsforge.com/guides/homestyle-food-calorie-tracker
 - Guide — Macros for Everyday Staple Foods: https://www.fitsforge.com/guides/everyday-staple-foods-macro-guide
 - Guide — High-Protein Vegetarian, Vegan & Eggetarian Meal Plan: https://www.fitsforge.com/guides/high-protein-vegetarian-vegan-eggetarian-meal-plan

@@ -18,11 +18,14 @@
 - [BMR Calculator](https://www.fitsforge.com/calculators/bmr): Mifflin-St Jeor Basal Metabolic Rate calculator.
 - [Macro Calculator](https://www.fitsforge.com/calculators/macro): Protein, carbs, fat, fiber, and Keto macro split calculator.
 - [Protein Calculator](https://www.fitsforge.com/calculators/protein): ISSN (1.4–2.1 g/kg) vs sedentary baseline (0.83 g/kg) daily protein tool.
-- [327 Global Food Profiles](https://www.fitsforge.com/foods): Individual nutrition pages for everyday and international dishes with category and diet filters.
-- [162 Exercise Form Guides](https://www.fitsforge.com/exercises): Movement-specific form cues, common mistakes, and equipment swaps.
+- [327 Global Food Profiles](https://www.fitsforge.com/foods): Individual nutrition pages and category hubs (`/foods/category/*`) for everyday and international dishes with diet and allergen filters.
+- [162 Exercise Form Guides](https://www.fitsforge.com/exercises): Movement-specific form cues, common mistakes, muscle hubs (`/exercises/muscle/*`), and equipment swaps.
+- [App Comparisons](https://www.fitsforge.com/compare): Side-by-side 2026 comparisons including [FitsForge vs Cronometer](https://www.fitsforge.com/compare/fitsforge-vs-cronometer), [FitsForge vs MacroFactor](https://www.fitsforge.com/compare/fitsforge-vs-macrofactor), and [Best Ad-Free MyFitnessPal Alternative](https://www.fitsforge.com/guides/best-ad-free-myfitnesspal-alternative).
+- [Training & Meal Planning Use Cases](https://www.fitsforge.com/use-cases): [Home Workout & Meal Plan App](https://www.fitsforge.com/use-cases/home-workout-meal-plan) and [Allergy-Safe Meal Planner](https://www.fitsforge.com/use-cases/allergy-safe-meal-planner).
 
 ## Nutrition & Training Guides
 - [Fitness Guides Index](https://www.fitsforge.com/guides): All evidence-informed nutrition, workout, and privacy guides.
+- [Push Pull Legs Workout Plan](https://www.fitsforge.com/guides/push-pull-legs-workout-plan): 5-day and 6-day Push/Pull/Legs schedule, weekly volume, and progressive overload rules.
 - [Homestyle & Everyday Food Calorie Guide](https://www.fitsforge.com/guides/homestyle-food-calorie-tracker): Cooked portion calories and macros for everyday meals, bowls, curries, oats, eggs, and lean proteins.
 - [Macros for Everyday Staple Foods](https://www.fitsforge.com/guides/everyday-staple-foods-macro-guide): Direct portion-by-portion macro reference table for core protein and carbohydrate staples.
 - [High-Protein Vegetarian, Vegan & Eggetarian Meal Plan](https://www.fitsforge.com/guides/high-protein-vegetarian-vegan-eggetarian-meal-plan): Meat-free high-protein meal strategies across international staples.

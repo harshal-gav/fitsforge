@@ -3,6 +3,8 @@ import {
   chooseSplitType,
   findAlternativeExercises,
   generateWorkoutPlan,
+  getExerciseMuscleHubBySlug,
+  getExerciseMuscleHubs,
 } from '@/lib/generators/workoutGenerator';
 import type { WorkoutLog } from '@/types';
 
@@ -93,5 +95,12 @@ describe('Workout generator', () => {
     ]);
     expect(alts.length).toBeGreaterThan(0);
     expect(alts.every((a) => a.slug !== 'barbell-bench-press')).toBe(true);
+  });
+
+  it('exposes muscle group hubs with >= 5 exercises', () => {
+    const hubs = getExerciseMuscleHubs();
+    expect(hubs.length).toBeGreaterThanOrEqual(10);
+    expect(hubs.every((h) => h.exercises.length >= 5)).toBe(true);
+    expect(getExerciseMuscleHubBySlug(hubs[0]!.slug)?.muscle).toBe(hubs[0]!.muscle);
   });
 });

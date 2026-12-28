@@ -364,3 +364,38 @@ export function findAlternativeExercises(
   }
   return Array.from(combined.values()).slice(0, 12);
 }
+
+export interface ExerciseMuscleHub {
+  slug: string;
+  muscle: string;
+  exercises: Exercise[];
+}
+
+export function exerciseMuscleToSlug(muscle: string): string {
+  return muscle
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** Returns muscle group hubs (>=5 movements) to avoid thin single-exercise pages. */
+export function getExerciseMuscleHubs(): ExerciseMuscleHub[] {
+  const byMuscle = new Map<string, Exercise[]>();
+  for (const ex of ALL_EXERCISES) {
+    const list = byMuscle.get(ex.primaryMuscle) ?? [];
+    list.push(ex);
+    byMuscle.set(ex.primaryMuscle, list);
+  }
+  return Array.from(byMuscle.entries())
+    .filter(([, list]) => list.length >= 5)
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([muscle, exercises]) => ({
+      slug: exerciseMuscleToSlug(muscle),
+      muscle,
+      exercises,
+    }));
+}
+
+export function getExerciseMuscleHubBySlug(slug: string): ExerciseMuscleHub | undefined {
+  return getExerciseMuscleHubs().find((hub) => hub.slug === slug);
+}

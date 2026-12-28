@@ -9,7 +9,7 @@ import {
   buildFaqJsonLd,
   JsonLd,
 } from '@/lib/seo/jsonld';
-import { getAllExercises } from '@/lib/generators/workoutGenerator';
+import { getAllExercises, getExerciseMuscleHubs } from '@/lib/generators/workoutGenerator';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { ExerciseLibrary } from '@/components/features/ExerciseLibrary';
@@ -42,6 +42,7 @@ const FAQS = [
 
 export default function PublicExercisesPage() {
   const exercises = getAllExercises();
+  const muscleHubs = getExerciseMuscleHubs();
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
@@ -98,6 +99,18 @@ export default function PublicExercisesPage() {
             </p>
           </div>
         </div>
+
+        <nav aria-label="Exercises by muscle group" className="flex flex-wrap gap-2">
+          {muscleHubs.map((hub) => (
+            <Link
+              key={hub.slug}
+              href={`/exercises/muscle/${hub.slug}`}
+              className="inline-flex min-h-[36px] items-center rounded-pill border border-border bg-surface-card px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-accent-500/50 hover:text-ink"
+            >
+              {hub.muscle} ({hub.exercises.length})
+            </Link>
+          ))}
+        </nav>
 
         <ExerciseLibrary />
 

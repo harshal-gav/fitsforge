@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND_CONFIG } from '@/lib/config/brand';
-import { getAllFoods } from '@/lib/generators/mealPlanner';
+import { getAllFoods, getFoodCategoryHubs } from '@/lib/generators/mealPlanner';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import {
   buildBreadcrumbJsonLd,
@@ -64,6 +64,7 @@ export default async function FoodsIndexPage({
   const { q } = await searchParams;
   const initialQuery = typeof q === 'string' ? q.trim() : '';
   const foods = getAllFoods();
+  const categoryHubs = getFoodCategoryHubs();
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
@@ -110,6 +111,18 @@ export default async function FoodsIndexPage({
         </div>
 
         <ProPromoBanner compact headline={`Log any of these ${foods.length} foods in 1 tap with Pro`} />
+
+        <nav aria-label="Food categories" className="flex flex-wrap gap-2">
+          {categoryHubs.map((hub) => (
+            <Link
+              key={hub.slug}
+              href={`/foods/category/${hub.slug}`}
+              className="inline-flex min-h-[36px] items-center rounded-pill border border-border bg-surface-card px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-accent-500/50 hover:text-ink"
+            >
+              {hub.category} ({hub.foods.length})
+            </Link>
+          ))}
+        </nav>
 
         <PublicFoodDirectory foods={foods} initialQuery={initialQuery} />
 

@@ -42,6 +42,8 @@ export default function robots(): MetadataRoute.Robots {
         '/calculators/',
         '/foods/',
         '/exercises/',
+        '/compare/',
+        '/use-cases/',
         '/pricing',
         '/about',
         '/authors',

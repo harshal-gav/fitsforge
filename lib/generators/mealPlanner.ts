@@ -361,3 +361,30 @@ export function generateSwapMeal(
     Date.now(),
   );
 }
+
+export interface FoodCategoryHub {
+  slug: string;
+  category: string;
+  foods: FoodItem[];
+}
+
+export function foodCategoryToSlug(category: string): string {
+  return category
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** Returns substantial food category hubs (>=10 items) to avoid thin doorway pages. */
+export function getFoodCategoryHubs(): FoodCategoryHub[] {
+  return FOOD_CATEGORIES.map((category) => ({
+    slug: foodCategoryToSlug(category),
+    category,
+    foods: BUILTIN_FOODS.filter((f) => f.category === category),
+  })).filter((hub) => hub.foods.length >= 10);
+}
+
+export function getFoodCategoryHubBySlug(slug: string): FoodCategoryHub | undefined {
+  return getFoodCategoryHubs().find((hub) => hub.slug === slug);
+}
