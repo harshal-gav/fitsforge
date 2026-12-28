@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CancelSubscriptionButton } from './CancelSubscriptionButton';
+import { LocalCurrencyPrice } from './LocalCurrencyPrice';
 
 export function CancelSubscriptionSection() {
   const { user, loading: authLoading } = useAuth();
@@ -84,7 +85,8 @@ export function CancelSubscriptionSection() {
                       Current Plan
                     </span>
                     <span className="mt-0.5 block text-sm font-bold text-ink">
-                      {BRAND_CONFIG.name} Pro ({BRAND_CONFIG.pricing.pro.label}/month)
+                      {BRAND_CONFIG.name} Pro ({BRAND_CONFIG.pricing.pro.label}/month USD
+                      <LocalCurrencyPrice suffix="/month" />)
                     </span>
                   </div>
                   {renewsAt && (
@@ -121,7 +123,7 @@ export function CancelSubscriptionSection() {
                   Compare Free vs Pro
                 </Button>
               </Link>
-              <Link href="/dashboard">
+              <Link href="/dashboard" rel="nofollow">
                 <Button variant="outline" size="sm">
                   Open App
                 </Button>

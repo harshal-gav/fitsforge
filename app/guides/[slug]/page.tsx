@@ -55,10 +55,16 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
     guide.sections.reduce(
       (sum, s) =>
         sum +
+        s.heading.split(/\s+/).length +
         s.paragraphs.join(' ').split(/\s+/).length +
-        (s.bullets ? s.bullets.join(' ').split(/\s+/).length : 0),
+        (s.bullets ? s.bullets.join(' ').split(/\s+/).length : 0) +
+        (s.table
+          ? [s.table.caption, ...s.table.headers, ...s.table.rows.flat()].join(' ').split(/\s+/)
+              .length
+          : 0),
       0,
-    );
+    ) +
+    guide.faqs.reduce((sum, f) => sum + `${f.q} ${f.a}`.split(/\s+/).length, 0);
 
   const articleJsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -82,7 +88,9 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
       url: BRAND_CONFIG.url,
       logo: {
         '@type': 'ImageObject',
-        url: `${BRAND_CONFIG.url}/opengraph-image`,
+        url: `${BRAND_CONFIG.url}/apple-icon`,
+        width: 180,
+        height: 180,
       },
     },
     speakable: {
@@ -149,9 +157,9 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
               data-aeo-answer="true"
               className="mt-6 rounded-2xl border border-accent-500/30 bg-accent-500/5 p-5 text-sm leading-relaxed text-ink"
             >
-              <p className="mb-1 text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
-                Direct Answer
-              </p>
+              <h2 className="mb-1 text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+                Quick Answer
+              </h2>
               <p>{guide.directAnswer}</p>
             </div>
 

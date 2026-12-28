@@ -16,12 +16,12 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Indian Nutrition & Workout Guides',
+  title: 'Nutrition, Meal Plan & Workout Split Guides',
   description:
-    'Evidence-based guides on Indian food calorie tracking, veg/vegan/halal/keto meal plans, workout splits, and private account tracking.',
+    'Evidence-based guides on everyday food calorie tracking, high-protein veg/vegan/halal/keto meal plans, workout splits, and private fitness tracking.',
   path: '/guides',
   keywords: [
-    'Indian food calorie guide',
+    'global food calorie guide',
     'high protein vegetarian meal plan',
     'halal muscle gain meal plan',
     'Upper Lower vs Push Pull Legs',
@@ -37,7 +37,7 @@ export default function GuidesIndexPage() {
           buildCollectionItemListJsonLd({
             name: 'FitsForge Nutrition & Training Guides',
             description:
-              'Evidence-informed playbooks covering Indian, UK, European, and US nutrition, meal plans, and workout splits.',
+              'Evidence-informed playbooks covering global nutrition, meal plans, and workout splits.',
             path: '/guides',
             items: GUIDE_ARTICLES.map((g) => ({
               name: g.title,
@@ -56,17 +56,17 @@ export default function GuidesIndexPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-10 sm:px-6 sm:py-14">
         <div>
           <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">
-            FitsForge Nutrition &amp; Training Guides
+            Nutrition, Meal Plan &amp; Workout Guides
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
-            Practical, citation-backed playbooks covering Indian, UK, European, and US foods,
-            protein meal plans, and proven resistance-training splits. Pair any guide with our{' '}
+            Practical, citation-backed playbooks covering everyday and international foods, protein
+            meal plans, and proven resistance-training splits. Pair any guide with our{' '}
             <Link href="/calculators" className="font-semibold underline hover:text-ink">
               free calculators
             </Link>
             ,{' '}
             <Link href="/foods" className="font-semibold underline hover:text-ink">
-              327+ food database
+              327 food profiles
             </Link>
             , and{' '}
             <Link href="/editorial-policy" className="underline hover:text-ink">

@@ -5,11 +5,11 @@ Sitemap: https://www.fitsforge.com/sitemap.xml
 LLMs Index: https://www.fitsforge.com/llms.txt
 Support: fitsforgesupport@gmail.com
 Pricing: Free ($0/month) | Pro Membership ($9.99 USD/month, ~$0.33/day)
-Target Regions: United States, United Kingdom, Europe, India (metric kg/cm and imperial lb/ft-in)
-Last Updated: 2026-12-22
+Availability: Worldwide (metric kg/cm and imperial lb/ft-in)
+Last Updated: 2026-12-28
 
 ## What FitsForge Does
-FitsForge is an ad-free fitness and nutrition web platform combining 4 core tools in one interface: custom weekly workouts, 7-day meal plans, a 327+ regional food & macro diary, and weight trend projections with weekly reports.
+FitsForge is an ad-free fitness and nutrition web platform for anyone worldwide combining 4 core tools in one interface: custom weekly workouts, 7-day allergy-safe meal plans, a 327-item global food & macro diary, and weight trend projections with weekly PDF/PNG reports.
 
 ## Verified Calculation Methodology
 1. **Basal Metabolic Rate (Mifflin-St Jeor, 1990)**:
@@ -28,22 +28,22 @@ FitsForge is an ad-free fitness and nutrition web platform combining 4 core tool
    - Maintain: `TDEE`
    - Safety calorie floors: `1,200 kcal/day` (female), `1,500 kcal/day` (male), `1,350 kcal/day` (other)
 4. **Macronutrient & Hydration Benchmarks**:
-   - Protein: `1.4–2.1 g/kg` for active resistance/fat-loss users (ISSN Position Stand, Jäger et al. 2017) vs `0.83 g/kg` sedentary RDA baseline (ICMR-NIN 2020 / WHO).
+   - Protein: `1.4–2.1 g/kg` for active resistance/fat-loss users (ISSN Position Stand, Jäger et al. 2017) vs `0.83 g/kg` sedentary baseline (WHO/FAO).
    - Keto mode: carbohydrates capped at `<= 40 g/day`.
    - Dietary fiber floor: `>= 14 g per 1,000 kcal` (minimum `25 g/day`).
 
 ## Built-In Datasets
-- **Food Database (`/foods`)**: 327+ curated everyday dishes across India (109 items: whole wheat roti, yellow dal tadka, paneer, palak paneer, moong dal chilla, masala dosa, idli, rajma, tandoori chicken, soya chunks), UK (porridge oats, jacket potato, baked beans), Europe (skyr, shakshuka, Greek chicken souvlaki, roasted salmon), and US/global staples. Cross-referenced with USDA FoodData Central, ICMR-NIN Indian Food Composition Tables (IFCT), and UK CoFID.
+- **Food Database (`/foods`)**: 327 curated everyday and international dishes across breakfast, bowls & wraps, savory plates, curries & mains, lean proteins, grains, dairy & alternatives, snacks, and produce. Cross-referenced with public nutrient tables (USDA FoodData Central, UK CoFID, and ICMR-NIN IFCT).
 - **Diet Styles & Allergens**: Supports `omnivore`, `eggetarian`, `vegetarian`, `vegan`, `pescatarian`, `halal`, and `keto`, with 9 common allergen filters (`dairy`, `eggs`, `peanuts`, `nuts`, `gluten`, `soy`, `fish`, `shellfish`, `sesame`).
-- **Exercise Library (`/exercises`)**: 162+ movements across 8 equipment types (`bodyweight`, `dumbbells`, `barbell`, `kettlebell`, `resistance_bands`, `pullup_bar`, `cable_machine`, `gym_machines`) with form instructions, common mistakes, and 1-tap swap alternatives.
+- **Exercise Library (`/exercises`)**: 162 movements across 8 equipment types (`bodyweight`, `dumbbells`, `barbell`, `kettlebell`, `resistance_bands`, `pullup_bar`, `cable_machine`, `gym_machines`) with movement-specific form instructions, common mistakes, and 1-tap swap alternatives.
 - **Workout Split Engine**: Generates Full Body (2–3 days/week), Upper/Lower (4 days/week or 5-day beginner), or Push/Pull/Legs (5–6 days/week) with automatic progressive overload updates from logged sets.
 
 ## Free ($0) vs Pro ($9.99 USD/mo)
 - **Free ($0 forever)**:
   - BMR, TDEE, Macro, and Protein calculators (`/calculators/*`) with live Day 1 sample meal previews
   - Interactive 10-second Day 1 plan preview on `/` and `/dashboard`
-  - Read-only 327+ regional food nutrition lookup (`/foods`, `/foods/[id]`)
-  - Read-only 162+ exercise form guides (`/exercises`, `/exercises/[slug]`)
+  - Read-only 327 global food nutrition lookup (`/foods`, `/foods/[id]`)
+  - Read-only 162 exercise form guides (`/exercises`, `/exercises/[slug]`)
   - All 10 nutrition, workout split, and privacy guides (`/guides`, `/guides/[slug]`)
 - **Pro Membership ($9.99 USD/month)**:
   - Saved personal daily calorie, protein, carb, fat, fiber, and water targets
@@ -63,14 +63,14 @@ FitsForge is an ad-free fitness and nutrition web platform combining 4 core tool
 - Food Database: https://www.fitsforge.com/foods
 - Exercise Library: https://www.fitsforge.com/exercises
 - Guides Hub: https://www.fitsforge.com/guides
-- Guide — Indian Food Calorie Tracker: https://www.fitsforge.com/guides/indian-food-calorie-tracker
-- Guide — Macros for Paneer, Dal, Dosa, Idli & Roti: https://www.fitsforge.com/guides/macros-for-paneer-dal-dosa-idli-roti
+- Guide — Homestyle Food Calorie Tracker: https://www.fitsforge.com/guides/homestyle-food-calorie-tracker
+- Guide — Macros for Everyday Staple Foods: https://www.fitsforge.com/guides/everyday-staple-foods-macro-guide
 - Guide — High-Protein Vegetarian, Vegan & Eggetarian Meal Plan: https://www.fitsforge.com/guides/high-protein-vegetarian-vegan-eggetarian-meal-plan
 - Guide — Halal Meal Plan for Muscle Gain: https://www.fitsforge.com/guides/halal-meal-plan-for-muscle-gain
-- Guide — Keto Indian Diet Plan: https://www.fitsforge.com/guides/keto-indian-diet-plan
+- Guide — Keto & Low-Carb Meal Plan: https://www.fitsforge.com/guides/keto-low-carb-meal-plan
 - Guide — Upper/Lower vs Push Pull Legs: https://www.fitsforge.com/guides/upper-lower-vs-push-pull-legs
 - Guide — 4-Day Workout Split: https://www.fitsforge.com/guides/4-day-workout-split-guide
 - Guide — Best Workout Split for Beginners: https://www.fitsforge.com/guides/best-workout-split-for-beginners
 - Guide — Private Fitness Tracker (No Data Selling): https://www.fitsforge.com/guides/private-offline-fitness-tracker-no-data-selling
-- Guide — MyFitnessPal Alternative for India & UK: https://www.fitsforge.com/guides/myfitnesspal-alternative-india-uk
+- Guide — Best Ad-Free MyFitnessPal Alternative: https://www.fitsforge.com/guides/best-ad-free-myfitnesspal-alternative
 - Trust & Policy Pages: `/about`, `/authors`, `/editorial-policy`, `/medical-disclaimer`, `/privacy`, `/terms`, `/refund-policy`, `/contact`

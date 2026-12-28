@@ -3,10 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { onAuthStateChanged } from 'firebase/auth';
 import { ArrowRight, Crown, Dumbbell, Menu, X } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
-import { getFirebaseAuth } from '@/lib/firebase/client';
 import { AUTH_COOKIE_NAME, clearClientSessionCookies } from '@/lib/utils/cookies';
 import { cn } from '@/lib/utils/cn';
 import { ThemeToggle } from './ThemeProvider';
@@ -25,21 +23,39 @@ export function MarketingHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    if (!auth) {
-      setSignedIn(document.cookie.split('; ').some((c) => c === `${AUTH_COOKIE_NAME}=1`));
+    const hasSessionCookie = document.cookie
+      .split('; ')
+      .some((c) => c === `${AUTH_COOKIE_NAME}=1`);
+    if (!hasSessionCookie) {
+      setSignedIn(false);
       return;
     }
 
-    const unsub = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firebaseUser) {
-        setSignedIn(true);
-      } else {
-        clearClientSessionCookies();
-        setSignedIn(false);
-      }
-    });
-    return () => unsub();
+    setSignedIn(true);
+    let cancelled = false;
+    let unsub: (() => void) | undefined;
+
+    // Lazy-load Firebase Auth only when a session cookie exists so anonymous visitors avoid SDK JS
+    void Promise.all([import('firebase/auth'), import('@/lib/firebase/client')]).then(
+      ([{ onAuthStateChanged }, { getFirebaseAuth }]) => {
+        if (cancelled) return;
+        const auth = getFirebaseAuth();
+        if (!auth) return;
+        unsub = onAuthStateChanged(auth, (firebaseUser) => {
+          if (firebaseUser) {
+            setSignedIn(true);
+          } else {
+            clearClientSessionCookies();
+            setSignedIn(false);
+          }
+        });
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
   }, []);
 
   const isActive = (href: string) =>

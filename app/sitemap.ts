@@ -5,8 +5,8 @@ import { getAllFoods } from '@/lib/generators/mealPlanner';
 import { getAllExercises } from '@/lib/generators/workoutGenerator';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUpdated = new Date('2026-12-22T00:00:00Z');
-  const dataUpdated = new Date('2026-12-15T00:00:00Z');
+  const siteUpdated = new Date(`${BRAND_CONFIG.contentLastUpdated}T00:00:00Z`);
+  const dataUpdated = new Date(`${BRAND_CONFIG.contentLastUpdated}T00:00:00Z`);
   const baseUrl = BRAND_CONFIG.url;
 
   const staticRoutes: Array<{

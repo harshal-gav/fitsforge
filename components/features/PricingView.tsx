@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -23,6 +23,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { formatReadableDate } from '@/lib/utils/date';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 const DAY_ONE_OUTCOMES = [
@@ -34,12 +35,12 @@ const DAY_ONE_OUTCOMES = [
   {
     icon: CalendarDays,
     title: '7-Day Meal Plan + Grocery List',
-    desc: 'Veg, Non-Veg, Eggetarian, Vegan, Halal & Keto menus tailored to your calories.',
+    desc: 'Omnivore, Veg, Eggetarian, Vegan, Halal & Keto menus tailored to your calories.',
   },
   {
     icon: Utensils,
     title: '1-Tap Food, Macro & Water Log',
-    desc: 'Track 327+ Indian, UK, EU & US foods plus custom recipes and vitamins.',
+    desc: 'Track 327 everyday & international foods plus custom recipes and vitamins.',
   },
   {
     icon: BarChart3,
@@ -59,7 +60,7 @@ const COMPARISON_ROWS: Array<{
     pro: true,
   },
   {
-    feature: '327+ Food nutrition lookup & 162+ exercise guides',
+    feature: '327 Food nutrition profiles & 162 exercise form guides',
     free: true,
     pro: true,
   },
@@ -105,9 +106,21 @@ const COMPARISON_ROWS: Array<{
   },
 ];
 
-export function PricingView() {
+function ReadyFromSignupBanner({ email }: { email: string | null }) {
   const searchParams = useSearchParams();
-  const readyFromSignup = searchParams.get('ready') === '1';
+  if (searchParams.get('ready') !== '1' || !email) return null;
+  return (
+    <div className="mx-auto mt-6 flex max-w-2xl items-center gap-3 rounded-2xl border border-accent-500/40 bg-accent-500/10 px-4 py-3 text-xs sm:text-sm">
+      <CheckCircle2 className="h-5 w-5 shrink-0 text-accent-600 dark:text-accent-400" />
+      <p className="text-ink">
+        <strong>Step 2 of 2: Account ready ({email}).</strong> Click <strong>Unlock Pro</strong>{' '}
+        below to complete checkout and activate your custom plan right away.
+      </p>
+    </div>
+  );
+}
+
+export function PricingView() {
   const { user } = useAuth();
   const { plan, status, renewsAt, cancelAtPeriodEnd } = useSubscription();
 
@@ -117,25 +130,39 @@ export function PricingView() {
         <Badge variant="pro" className="mb-3">
           <Crown className="h-3.5 w-3.5" />
           FitsForge Pro · $9.99/mo (~$0.33/day)
+          <LocalCurrencyPrice />
         </Badge>
         <h1 className="text-2xl font-extrabold text-ink sm:text-5xl">
-          Everything you need to hit your goal — in one simple app.
+          Simple Pricing: Free Fitness Tools or $9.99/mo Pro Plan
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm text-ink-muted sm:text-base">
           Skip juggling separate workout loggers, calorie counters, and meal planners. Get your
-          complete custom plan for <strong className="text-ink">$9.99 USD/month</strong>.
+          complete ad-free workout, meal plan, and tracking system for{' '}
+          <strong className="text-ink">
+            $9.99 USD/month
+            <LocalCurrencyPrice suffix="/month" />
+          </strong>
+          .
         </p>
       </div>
 
-      {readyFromSignup && user && plan === 'free' && (
-        <div className="mx-auto mt-6 flex max-w-2xl items-center gap-3 rounded-2xl border border-accent-500/40 bg-accent-500/10 px-4 py-3 text-xs sm:text-sm">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-accent-600 dark:text-accent-400" />
-          <p className="text-ink">
-            <strong>Step 2 of 2: Account ready ({user.email}).</strong> Click{' '}
-            <strong>Unlock Pro</strong> below to complete checkout and activate your custom plan
-            right away.
-          </p>
-        </div>
+      {/* Direct AEO Answer */}
+      <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-accent-500/25 bg-accent-500/5 p-4 text-left text-xs leading-relaxed text-ink sm:text-sm">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+          What Do You Get With FitsForge Pro for $9.99/Month?
+        </h2>
+        <p className="mt-1">
+          FitsForge Free ($0) includes Mifflin-St Jeor calorie and macro calculators, 327 food
+          nutrition profiles, and 162 exercise guides with zero ads. Pro ($9.99 USD/month, cancel
+          anytime) unlocks custom weekly workouts with a live rest timer, 7-day allergy-safe meal
+          plans, daily food and water tracking, weight goal projections, and weekly PDF reports.
+        </p>
+      </div>
+
+      {user && plan === 'free' && (
+        <Suspense fallback={null}>
+          <ReadyFromSignupBanner email={user.email} />
+        </Suspense>
       )}
 
       {/* Main Conversion Grid: Pro Hero Card + Free Card */}
@@ -165,7 +192,9 @@ export function PricingView() {
               <span className="text-sm font-medium text-ink-muted">USD / month (~$0.33/day)</span>
             </div>
 
-            <p className="mt-2 text-sm text-ink-muted">{BRAND_CONFIG.pricing.pro.description}</p>
+            <LocalCurrencyPrice variant="card" suffix="/month" showSelector />
+
+            <p className="mt-2.5 text-sm text-ink-muted">{BRAND_CONFIG.pricing.pro.description}</p>
 
             {user && plan === 'pro' && renewsAt && (
               <p className="mt-2 text-xs font-semibold text-accent-600 dark:text-accent-400">
@@ -248,7 +277,7 @@ export function PricingView() {
             <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-ink-muted">
               {[
                 'Calorie, BMR, macro & protein calculators',
-                '327+ Indian, UK, EU & US food nutrition lookup',
+                '327+ global & everyday food nutrition lookup',
                 '162+ exercise form guides',
                 'Nutrition & split guides',
               ].map((line) => (

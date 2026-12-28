@@ -42,7 +42,7 @@ export default function OpenGraphImage() {
             {BRAND_CONFIG.name}
           </span>
           <span style={{ fontSize: '16px', color: '#475569', fontWeight: 600 }}>
-            US · UK · Europe · India
+            Global Fitness &amp; Nutrition
           </span>
         </div>
         <span
@@ -72,8 +72,8 @@ export default function OpenGraphImage() {
           Simple Workouts. Real Meals. Real Results.
         </div>
         <div style={{ fontSize: '25px', color: '#334155', lineHeight: 1.4, fontWeight: 500 }}>
-          Custom weekly workouts, 7-day allergy-safe meal plans, 327+ Indian/UK/EU/US foods, daily
-          food &amp; weight tracking, and weekly reports — $9.99/mo.
+          Custom weekly workouts, 7-day allergy-safe meal plans, 327+ everyday &amp; international
+          foods, daily food &amp; weight tracking, and weekly reports — $9.99/mo.
         </div>
       </div>
 

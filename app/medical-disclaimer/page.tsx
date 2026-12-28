@@ -10,9 +10,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Medical & Nutrition Disclaimer',
+  title: 'Medical, Nutrition & Exercise Disclaimer',
   description:
-    'Important health safety notice regarding FitsForge BMR/TDEE estimates, workout splits, meal plans, and food allergen tags.',
+    'Important health safety notice regarding FitsForge BMR/TDEE estimates, workout splits, 7-day meal plans, and top-9 food allergen filters.',
   path: '/medical-disclaimer',
 });
 

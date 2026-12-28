@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useDeferredValue, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, BookOpen, CheckCircle2, Dumbbell, Search } from 'lucide-react';
 import { getAllExercises, getExerciseBySlug } from '@/lib/generators/workoutGenerator';
@@ -16,6 +16,7 @@ import { Select } from '@/components/ui/Select';
 export function ExerciseLibrary() {
   const exercises = useMemo(() => getAllExercises(), []);
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [muscleFilter, setMuscleFilter] = useState('all');
   const [equipmentFilter, setEquipmentFilter] = useState('all');
   const [difficultyFilter, setDifficultyFilter] = useState('all');
@@ -31,7 +32,7 @@ export function ExerciseLibrary() {
   );
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return exercises.filter((ex) => {
       if (muscleFilter !== 'all' && ex.primaryMuscle !== muscleFilter) return false;
       if (equipmentFilter !== 'all' && ex.equipment !== equipmentFilter) return false;
@@ -46,7 +47,7 @@ export function ExerciseLibrary() {
       }
       return true;
     });
-  }, [exercises, query, muscleFilter, equipmentFilter, difficultyFilter]);
+  }, [exercises, deferredQuery, muscleFilter, equipmentFilter, difficultyFilter]);
 
   const resetFilters = () => {
     setQuery('');
@@ -59,9 +60,9 @@ export function ExerciseLibrary() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Exercise Library</h1>
+          <h2 className="text-2xl font-extrabold text-ink">Browse All {exercises.length} Exercises</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            {exercises.length} curated movements with form cues, common mistakes, and swaps.
+            Filter by target muscle, home or gym equipment, and experience level.
           </p>
         </div>
         <Badge variant="accent">{filtered.length} shown</Badge>
@@ -134,7 +135,7 @@ export function ExerciseLibrary() {
           {filtered.map((ex) => (
             <Card
               key={ex.slug}
-              className="flex flex-col justify-between transition hover:border-accent-500/40"
+              className="card-cv flex flex-col justify-between transition hover:border-accent-500/40"
               padding="sm"
             >
               <div>
@@ -154,7 +155,7 @@ export function ExerciseLibrary() {
                     {ex.difficulty}
                   </Badge>
                 </div>
-                <h2 className="mt-3 text-base font-bold text-ink">{ex.name}</h2>
+                <h3 className="mt-3 text-base font-bold text-ink">{ex.name}</h3>
                 <p className="mt-1 text-xs capitalize text-ink-muted">
                   {ex.primaryMuscle} · {ex.equipment.replace(/_/g, ' ')} · {ex.defaultSets} ×{' '}
                   {ex.defaultReps}

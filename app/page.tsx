@@ -28,24 +28,25 @@ import {
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { PlanPreviewBuilder } from '@/components/features/PlanPreviewBuilder';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'FitsForge — Simple Workouts, Meal Plans & Calorie Tracker ($9.99/mo)',
+  title: 'FitsForge: Ad-Free Workout, Meal Plan & Calorie Tracker',
   description:
-    'Free TDEE, BMR, macro & protein calculators, 327+ Indian/UK/EU/US foods & 162+ exercise guides — or unlock Pro ($9.99/mo) for custom workouts, 7-day meal plans & tracking.',
+    'Build custom weekly workouts, 7-day meal plans & track 327 foods in one ad-free fitness app. Start with free calculators or unlock Pro for $9.99/mo.',
   path: '/',
   absoluteTitle: true,
   includeLlmsAlternate: true,
   keywords: [
     'FitsForge',
-    'calorie tracker Indian food',
+    'ad-free workout and meal planner',
+    'global food calorie tracker',
     '7-day meal plan generator',
     'custom workout planner',
     'free TDEE calculator',
     'macro calculator',
-    'ad-free fitness tracker',
   ],
 });
 
@@ -58,12 +59,12 @@ const PRO_PILLARS = [
   {
     icon: CalendarDays,
     title: '7-Day Meal Plans + Grocery Checklist',
-    desc: 'Allergy-safe Indian, UK, European & US menus matched to your calories and diet (Veg, Non-Veg, Eggetarian, Vegan, Halal, Keto).',
+    desc: 'Allergy-safe global & everyday menus matched to your calories and diet (Omnivore, Veg, Eggetarian, Vegan, Halal, Keto).',
   },
   {
     icon: Utensils,
     title: '1-Tap Food, Protein & Water Log',
-    desc: 'Log from 327+ regional foods or save homemade recipes. Track calories, protein, carbs, fat, fiber, vitamins & water effortlessly.',
+    desc: 'Log from 327+ everyday & international foods or save homemade recipes. Track calories, protein, carbs, fat, fiber, vitamins & water effortlessly.',
   },
   {
     icon: TrendingUp,
@@ -82,14 +83,14 @@ const FREE_TOOLS = [
   },
   {
     icon: Utensils,
-    title: '327+ Food Nutrition Lookup',
-    desc: 'Check calories, protein & vitamins across Indian, UK, EU & US foods.',
+    title: '327 Food Nutrition Profiles',
+    desc: 'Check calories, protein & vitamins across 327 everyday & international foods.',
     href: '/foods',
     cta: 'Browse Foods',
   },
   {
     icon: BookOpen,
-    title: '162+ Exercise Form Guides',
+    title: '162 Exercise Form Guides',
     desc: 'Step-by-step form instructions, common mistakes & alternatives.',
     href: '/exercises',
     cta: 'Browse Exercises',
@@ -103,30 +104,88 @@ const FREE_TOOLS = [
   },
 ];
 
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: '1. Calculate Targets',
+    detail:
+      'Enter your age, height, weight (kg or lb), activity, and goal to compute resting BMR, TDEE, daily protein, carbs, fat, fiber, and water targets.',
+  },
+  {
+    step: '2. Build Your Routine',
+    detail:
+      'Generate a Full Body, Upper/Lower, or Push/Pull/Legs split matched to your home or gym equipment, plus a 7-day allergy-safe meal plan and grocery list.',
+  },
+  {
+    step: '3. Log Daily in 1 Tap',
+    detail:
+      'Track workouts with a live rest timer and 1-tap exercise swaps, and log meals from 327 global foods or custom homemade recipes.',
+  },
+  {
+    step: '4. Track & Export Progress',
+    detail:
+      'Follow your smoothed 7-day weight trend, estimated goal date, measurements, private check-in photos, and weekly PDF/PNG reports.',
+  },
+];
+
+const COMPETITOR_ROWS = [
+  {
+    app: 'FitsForge',
+    price: '$0 Free · $9.99/mo Pro',
+    ads: '100% Ad-Free (Free & Pro)',
+    workouts: 'Custom splits + live timer + auto progression',
+    meals: '7-day allergy-safe meal plans + grocery list',
+    db: '327 curated foods (metric & imperial)',
+  },
+  {
+    app: 'MyFitnessPal',
+    price: '$0 Free · $19.99/mo Premium · $24.99/mo Premium+',
+    ads: 'Ads on Free tier',
+    workouts: 'Manual exercise log only',
+    meals: 'Meal planning gated to $24.99/mo Premium+',
+    db: 'Large crowdsourced database',
+  },
+  {
+    app: 'Cronometer',
+    price: '$0 Basic · $10.99/mo Gold',
+    ads: 'Ads on Free Basic tier',
+    workouts: 'Activity log only (no custom splits)',
+    meals: 'No 7-day automated meal plans',
+    db: 'Verified nutrition & micronutrients',
+  },
+  {
+    app: 'MacroFactor',
+    price: 'No free tier · $11.99/mo per app',
+    ads: 'Ad-Free',
+    workouts: 'Separate MacroFactor Workouts app',
+    meals: 'Macro coaching only (no fixed meal plans)',
+    db: 'Verified food & expenditure coaching',
+  },
+];
+
 const FAQS = [
   {
     q: 'What is FitsForge and who is it built for?',
-    a: 'FitsForge is an ad-free fitness and nutrition platform built for people in the US, UK, Europe, and India. It pairs free calorie/macro calculators, a 327+ regional food database, and 162+ exercise form guides with a $9.99/month Pro system for custom workouts, 7-day meal plans, daily food & water logs, weight trend forecasts, and weekly reports.',
+    a: 'FitsForge is an ad-free fitness and nutrition web platform for anyone worldwide in kg/cm or lb/ft-in. It pairs free Mifflin-St Jeor calculators, 327 food nutrition profiles, and 162 exercise guides with a $9.99/month Pro system for custom workouts, 7-day meal plans, daily logging, and weekly PDF reports.',
   },
   {
     q: 'Why upgrade from Free tools to Pro ($9.99/month)?',
-    a: 'Free tools only give one-off numbers. Pro ($9.99/mo, ~$0.33/day) builds your complete weekly workout split, 7-day meal plan, grocery list, daily food/water log, weight goal forecast, and weekly PDF scorecards — synced privately across phone and laptop with zero ads.',
+    a: 'Free tools only provide one-off calculations and read-only lookups. Pro ($9.99 USD/month, ~$0.33/day) connects everything into a daily routine: custom home or gym splits, live rest timer, 7-day allergy-safe meal plans, grocery lists, 1-tap food and water tracking, weight goal forecasts, and weekly PDF scorecards.',
   },
   {
-    q: 'Can I use FitsForge with kg/cm or lb/ft-in?',
-    a: 'Yes! Switch between metric (kg/cm) and imperial (lb/ft-in) anytime — every calculator, workout weight, and progress chart updates automatically.',
+    q: 'How does FitsForge compare to MyFitnessPal, Cronometer, and MacroFactor?',
+    a: 'Unlike MyFitnessPal ($19.99/mo Premium, ads on free) or Cronometer ($10.99/mo Gold, no workout splits or meal plans), FitsForge includes custom weekly workouts, 7-day meal plans, a curated 327-food tracker, and progress analytics in one $9.99/mo ad-free subscription with free standalone calculators.',
   },
   {
-    q: 'Are everyday Indian, UK, European, and US foods included?',
-    a: 'Yes. Over 327 everyday foods are built in — including paneer bhurji, dal tadka, masala dosa, idli, roti, porridge oats, jacket potatoes, skyr, shakshuka, and chicken bowls — plus you can save custom homemade foods.',
+    q: 'Can I use FitsForge with kg/cm or lb/ft-in and international foods?',
+    a: 'Yes. Switch between metric (kg/cm) and imperial (lb/ft-in) anytime across all calculators, workouts, and charts. The database covers 327 everyday and international foods—including grilled poultry, fish, tofu, lentils, yogurt, oats, curries, and flatbreads—supporting 7 diet styles and 9 allergen filters.',
   },
   {
     q: 'Can I work out at home without gym equipment?',
-    a: 'Yes! Pick bodyweight, dumbbells, resistance bands, kettlebells, pull-up bar, or full gym equipment, and your weekly split builds around what you own.',
+    a: 'Yes. Choose from bodyweight, dumbbells, resistance bands, kettlebells, pull-up bar, cable machine, or full gym equipment during setup. FitsForge builds your Full Body, Upper/Lower, or Push/Pull/Legs schedule around what you own and lets you swap exercises in 1 tap.',
   },
   {
     q: 'Does FitsForge sell my health data or show ads?',
-    a: 'Never. FitsForge is 100% ad-free and keeps your workouts, meals, measurements, and check-in photos strictly private to your account without selling data to advertisers or third-party data brokers.',
+    a: 'Never. FitsForge is 100% ad-free on both Free and Pro plans. Your workouts, food logs, measurements, and private check-in photos remain isolated under your account without third-party ad tracking or data-broker sales, and you can export a portable JSON backup anytime.',
   },
 ];
 
@@ -153,9 +212,9 @@ export default function LandingPage() {
                 Simple Fitness &amp; Meal System · 100% Ad-Free
               </Badge>
               <h1 className="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl">
-                Simple workouts.{' '}
+                Simple Workouts,{' '}
                 <span className="text-accent-600 dark:text-accent-400">
-                  Real meals. Clear results.
+                  Real Meal Plans &amp; Calorie Tracking
                 </span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
@@ -178,7 +237,10 @@ export default function LandingPage() {
                   className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface-card px-5 text-base font-semibold text-ink transition hover:bg-surface-muted sm:w-auto"
                 >
                   <Crown className="h-4 w-4 text-accent-500" />
-                  See Pro · $9.99/mo
+                  <span>
+                    See Pro · $9.99/mo
+                    <LocalCurrencyPrice className="text-xs text-ink-muted" />
+                  </span>
                 </Link>
               </div>
 
@@ -189,7 +251,7 @@ export default function LandingPage() {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-accent-500" />
-                  Indian, UK, EU &amp; US meals
+                  Global &amp; everyday meals
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-accent-500" />
@@ -210,6 +272,7 @@ export default function LandingPage() {
                 <Badge variant="pro">
                   <Crown className="h-3 w-3" />
                   $9.99/mo
+                  <LocalCurrencyPrice />
                 </Badge>
               </div>
 
@@ -234,8 +297,8 @@ export default function LandingPage() {
                   Today&apos;s Meals &amp; Workout
                 </p>
                 {[
-                  ['Breakfast', 'Moong Dal Chilla + Low-Fat Curd', '302 kcal'],
-                  ['Lunch', 'Greek Chicken Souvlaki & Wholemeal Pita', '415 kcal'],
+                  ['Breakfast', 'Protein Oats with Mixed Berries', '320 kcal'],
+                  ['Lunch', 'Chicken Souvlaki & Wholemeal Pita', '415 kcal'],
                   ['Dinner', 'Herb-Roasted Salmon & Sweet Potato', '495 kcal'],
                   ['Workout', 'Upper Body · 4 exercises · Rest timer ready', '~45 min'],
                 ].map(([slot, name, meta]) => (
@@ -262,6 +325,32 @@ export default function LandingPage() {
           <PlanPreviewBuilder variant="landing" />
         </section>
 
+        {/* Step-by-Step How It Works (AEO) */}
+        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+          <div className="mb-6 text-center">
+            <h2 className="text-2xl font-extrabold text-ink sm:text-3xl">
+              How Does FitsForge Work From Day 1?
+            </h2>
+            <p className="mt-2 text-sm text-ink-muted">
+              Go from zero guesswork to a structured weekly workout and meal routine in four steps.
+            </p>
+          </div>
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {HOW_IT_WORKS_STEPS.map((item) => (
+              <li key={item.step}>
+                <Card padding="md" className="h-full bg-surface-card">
+                  <p className="text-sm font-extrabold text-accent-600 dark:text-accent-400">
+                    {item.step}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {item.detail}
+                  </p>
+                </Card>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {/* 4 Clear Reasons Members Pay for Pro */}
         <section id="pro-features" className="border-y border-border bg-surface-card py-14 sm:py-18">
           <div id="features" className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -269,6 +358,7 @@ export default function LandingPage() {
               <Badge variant="pro" className="mb-3">
                 <Crown className="h-3.5 w-3.5" />
                 Why Upgrade · $9.99/mo (~$0.33/day)
+                <LocalCurrencyPrice />
               </Badge>
               <h2 className="text-3xl font-extrabold text-ink sm:text-4xl">
                 4 apps combined into 1 simple routine
@@ -321,7 +411,7 @@ export default function LandingPage() {
                 <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
                   {[
                     'Calorie, BMR, macro & protein calculators',
-                    '327+ Indian, UK, EU & US food nutrition lookup',
+                    '327+ global & everyday food nutrition lookup',
                     '162+ exercise form guides',
                     'Diet & workout guides',
                   ].map((line) => (
@@ -362,7 +452,8 @@ export default function LandingPage() {
                 <p className="mt-2 font-mono text-4xl font-extrabold text-ink">
                   $9.99 <span className="text-base font-normal text-ink-muted">USD / month</span>
                 </p>
-                <p className="mt-1 text-sm text-ink-muted">
+                <LocalCurrencyPrice variant="card" suffix="/month" showSelector />
+                <p className="mt-2 text-sm text-ink-muted">
                   Your complete daily workout, meal plan &amp; progress system (~$0.33/day).
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink">
@@ -385,7 +476,10 @@ export default function LandingPage() {
                 className="mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent-600 font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
               >
                 <Crown className="h-4 w-4" />
-                Unlock Pro · $9.99/mo
+                <span>
+                  Unlock Pro · $9.99/mo
+                  <LocalCurrencyPrice className="text-xs" />
+                </span>
               </Link>
             </Card>
           </div>
@@ -441,21 +535,58 @@ export default function LandingPage() {
         <section id="faq" className="border-t border-border bg-surface py-12 sm:py-16">
           <div className="mx-auto max-w-4xl space-y-8 px-4 sm:px-6">
             <div className="rounded-2xl border border-accent-500/25 bg-accent-500/5 p-5 text-sm leading-relaxed text-ink">
-              <p className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
-                Quick Summary
-              </p>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+                What Is FitsForge? (Quick Summary)
+              </h2>
               <p className="mt-1.5">
-                <strong>FitsForge</strong> uses the validated Mifflin-St Jeor equation, ISSN
-                sports nutrition guidelines (1.4–2.1 g/kg protein), and a curated 327+ Indian, UK,
-                European, and US food database plus 162+ exercises. Use calculators, food lookup,
-                and exercise guides free forever, or upgrade to Pro ($9.99 USD/month) for custom
-                workouts, 7-day meal plans, daily tracking, weight forecasts, and weekly PDF reports.
+                <strong>FitsForge</strong> (fitsforge.com) is an ad-free fitness and nutrition
+                platform for users worldwide supporting metric (kg/cm) and imperial (lb/ft-in)
+                units. Built on the Mifflin-St Jeor (1990) equation and ISSN protein guidelines
+                (1.4–2.1 g/kg), it offers free calculators, 327 food nutrition profiles, and 162
+                exercise guides, or Pro ($9.99 USD/month) for custom workouts, 7-day allergy-safe
+                meal plans, daily logging, weight trend projections, and weekly PDF reports.
               </p>
             </div>
 
             <div>
+              <h2 className="text-xl font-extrabold text-ink sm:text-2xl">
+                How Does FitsForge Compare to Other Fitness Apps?
+              </h2>
+              <p className="mt-1.5 text-sm text-ink-muted">
+                Comparison based on published 2026 US standard list pricing and core features.
+              </p>
+              <div className="mt-4 overflow-x-auto rounded-2xl border border-border bg-surface-card">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-surface-muted/70 text-xs uppercase text-ink-muted">
+                    <tr>
+                      <th className="px-4 py-3">Platform</th>
+                      <th className="px-4 py-3">Pricing</th>
+                      <th className="px-4 py-3">Ads</th>
+                      <th className="px-4 py-3">Workouts</th>
+                      <th className="px-4 py-3">Meal Plans</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {COMPETITOR_ROWS.map((row) => (
+                      <tr
+                        key={row.app}
+                        className={row.app === 'FitsForge' ? 'bg-accent-500/5' : undefined}
+                      >
+                        <td className="px-4 py-3 font-bold text-ink">{row.app}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-ink">{row.price}</td>
+                        <td className="px-4 py-3 text-ink-muted">{row.ads}</td>
+                        <td className="px-4 py-3 text-ink-muted">{row.workouts}</td>
+                        <td className="px-4 py-3 text-ink-muted">{row.meals}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
               <h2 className="text-center text-2xl font-extrabold text-ink sm:text-3xl">
-                Frequently Asked Questions
+                Questions Buyers Ask Before Choosing FitsForge
               </h2>
               <div className="mt-6 space-y-3">
                 {FAQS.map((item) => (

@@ -37,6 +37,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.card-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 130px;
+}
+
 @media print {
   .no-print {
     display: none !important;

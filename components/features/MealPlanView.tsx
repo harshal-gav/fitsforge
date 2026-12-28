@@ -314,12 +314,9 @@ function DayMealGrid({
                   <Badge variant="accent" className="capitalize">
                     {slot}
                   </Badge>
-                  <div className="flex items-center gap-2 text-xs text-ink-muted">
+                  <div className="flex items-center gap-1.5 text-xs text-ink-muted">
                     <Clock className="h-3.5 w-3.5" />
                     <span>{meal.prepMinutes} min</span>
-                    <Badge variant="outline" className="uppercase">
-                      {meal.region}
-                    </Badge>
                   </div>
                 </div>
 

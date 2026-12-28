@@ -8,6 +8,7 @@ import { AlertTriangle, Crown, Download, RefreshCw, Trash2, Upload } from 'lucid
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { computeBmr, computeCalorieTarget, computeTdee } from '@/lib/calculators/bmr';
 import { computeMacroTargets, computeWaterTargetMl } from '@/lib/calculators/macros';
+import { MEAL_STYLE_OPTIONS, normalizeCuisinePreference } from '@/lib/generators/mealPlanner';
 import { kgToLb, lbToKg } from '@/lib/calculators/units';
 import { exportBundleToJson, importBundleFromJson } from '@/lib/storage';
 import { formatReadableDate, toDateKey } from '@/lib/utils/date';
@@ -27,6 +28,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
 import { ProGate } from '@/components/subscription/ProGate';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 
 export function SettingsView() {
@@ -51,7 +53,7 @@ export function SettingsView() {
     profile?.dietPreference ?? 'omnivore',
   );
   const [cuisinePreference, setCuisinePreference] = useState<CuisinePreference>(
-    profile?.cuisinePreference ?? 'mixed',
+    normalizeCuisinePreference(profile?.cuisinePreference),
   );
   const [targetWeightInput, setTargetWeightInput] = useState<string>(() =>
     profile
@@ -239,7 +241,7 @@ export function SettingsView() {
       <div>
         <h1 className="text-2xl font-extrabold text-ink">Settings</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Manage your profile, regional units, appearance, and personal data backup.
+          Manage your profile, measurement units, appearance, and personal data backup.
         </p>
       </div>
 
@@ -293,7 +295,7 @@ export function SettingsView() {
 
       {/* Preferences Card */}
       <Card>
-        <h2 className="text-base font-bold text-ink">Display &amp; Regional Units</h2>
+        <h2 className="text-base font-bold text-ink">Display &amp; Measurement Units</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5">
             <div className="min-w-0">
@@ -387,14 +389,15 @@ export function SettingsView() {
                 </Select>
 
                 <Select
-                  label="Cuisine focus"
+                  label="Meal style"
                   value={cuisinePreference}
                   onChange={(e) => setCuisinePreference(e.target.value as CuisinePreference)}
                 >
-                  <option value="mixed">Global Mix</option>
-                  <option value="indian">Indian</option>
-                  <option value="european">European</option>
-                  <option value="western">US &amp; UK</option>
+                  {MEAL_STYLE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </Select>
               </div>
 
@@ -431,9 +434,15 @@ export function SettingsView() {
       <Card>
         <h2 className="text-base font-bold text-ink">Data Export, Import &amp; Account</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          {plan === 'pro'
-            ? 'Download a backup copy of your workouts, meals, and body progress anytime, or restore from a saved file.'
-            : 'Upgrade to Pro ($9.99 USD/month) to unlock custom workouts, 7-day meal plans, daily food tracking, and data backups.'}
+          {plan === 'pro' ? (
+            'Download a backup copy of your workouts, meals, and body progress anytime, or restore from a saved file.'
+          ) : (
+            <>
+              Upgrade to Pro ($9.99 USD/month
+              <LocalCurrencyPrice suffix="/month" />) to unlock custom workouts, 7-day meal plans,
+              daily food tracking, and data backups.
+            </>
+          )}
         </p>
 
         {plan === 'pro' && (

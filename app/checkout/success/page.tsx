@@ -11,6 +11,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { useAppStore } from '@/store/useAppStore';
 import { formatReadableDate } from '@/lib/utils/date';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { trackEvent } from '@/lib/analytics/ga';
 
 function CheckoutSuccessInner() {
@@ -83,9 +84,19 @@ function CheckoutSuccessInner() {
               Welcome to {BRAND_CONFIG.name} Pro!
             </h1>
             <p className="mt-2 text-sm text-ink-muted">
-              {needsSetup
-                ? 'Your Pro membership ($9.99 USD/month) is active. Take 60 seconds to tell us your goal, equipment, and diet so we can generate your custom plan.'
-                : 'Your Pro membership ($9.99 USD/month) is active. Custom workouts, full macro tracking, 7-day meal plans, progress forecasts, and weekly reports are unlocked.'}
+              {needsSetup ? (
+                <>
+                  Your Pro membership ($9.99 USD/month
+                  <LocalCurrencyPrice suffix="/month" />) is active. Take 60 seconds to tell us your
+                  goal, equipment, and diet so we can generate your custom plan.
+                </>
+              ) : (
+                <>
+                  Your Pro membership ($9.99 USD/month
+                  <LocalCurrencyPrice suffix="/month" />) is active. Custom workouts, full macro
+                  tracking, 7-day meal plans, progress forecasts, and weekly reports are unlocked.
+                </>
+              )}
             </p>
             <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 p-4 text-left text-sm">
               <div className="flex items-center justify-between">

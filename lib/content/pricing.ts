@@ -10,7 +10,7 @@ export const PRICING_FAQS: PricingFaqItem[] = [
   },
   {
     q: 'How do payments work worldwide?',
-    a: 'Pro is $9.99 USD/month (about $0.33/day) and works globally via Dodo Payments, supporting major international cards and regional payment methods.',
+    a: 'Pro is billed at $9.99 USD/month (about $0.33/day) and works globally via Dodo Payments, supporting major international cards and local payment methods. We also show an estimated converted price in your local currency using updated exchange rates for quick reference.',
   },
   {
     q: 'Does my plan sync across phone and computer?',

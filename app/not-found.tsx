@@ -21,10 +21,10 @@ export default function NotFoundPage() {
           Back Home
         </Link>
         <Link
-          href="/dashboard"
+          href="/calculators"
           className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface-card px-5 text-sm font-semibold text-ink transition hover:bg-surface-muted"
         >
-          Dashboard
+          Free Calculators
         </Link>
       </div>
     </div>

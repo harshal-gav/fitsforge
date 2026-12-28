@@ -34,75 +34,75 @@ export interface GuideArticle {
 
 export const GUIDE_ARTICLES: GuideArticle[] = [
   {
-    slug: 'indian-food-calorie-tracker',
-    title: 'Calorie Counter for Indian Food: Paneer, Dal, Dosa & Roti Guide',
-    metaTitle: 'Indian Food Calorie Tracker (2026)',
+    slug: 'homestyle-food-calorie-tracker',
+    title: 'Calorie Counter for Homestyle & Everyday Meals: Complete Guide',
+    metaTitle: 'Everyday & Homestyle Food Calorie Guide',
     metaDescription:
-      'Track accurate calories and macros for Indian meals including paneer, dal tadka, masala dosa, idli, and roti with cross-device cloud sync.',
+      'Track accurate calories and macros for everyday cooked meals including grain bowls, curries, oats, eggs, flatbreads, and lean proteins.',
     category: 'Nutrition',
     readMinutes: 6,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'Tracking Indian food requires portion-aware entries for cooked dishes rather than raw dry ingredients. A standard whole wheat roti (40 g) provides 105 kcal and 3.5 g protein, a 200 g bowl of yellow dal tadka adds 195 kcal and 11 g protein, and 100 g fresh paneer supplies 265 kcal and 18 g protein.',
+      'Tracking everyday meals accurately requires portion-aware entries for cooked dishes rather than raw dry ingredients. For example, 150 g cooked chicken breast supplies 248 kcal and 46.5 g protein, a 200 g bowl of yellow dal tadka adds 195 kcal and 11 g protein, 100 g fresh paneer provides 265 kcal and 18 g protein, and a 250 g bowl of rolled oats with berries provides ~260 kcal.',
     sections: [
       {
-        heading: 'Why Do Generic Calorie Trackers Miss Indian Meals?',
+        heading: 'Why Do Generic Calorie Trackers Miss Homestyle Meals?',
         paragraphs: [
-          'Most Western calorie apps rely primarily on packaged supermarket barcodes from the US or UK. When users search for homestyle Indian dishes like poha, moong dal chilla, rajma masala, or palak paneer, crowdsourced databases often return inconsistent serving weights or unverified estimates.',
-          'FitsForge bundles 109 curated Indian food entries alongside 218 UK, European, US, and global staples in a verified browser database—each with standardized cooked serving weights, full macronutrients, fiber, and micronutrient highlights (iron, calcium, potassium, vitamin C).',
+          'Many legacy calorie apps rely heavily on packaged supermarket barcodes from a single market. When users search for everyday cooked meals—such as oatmeal, grilled grain bowls, lentil stews, curries, flatbreads, or home-prepared plates—crowdsourced databases often return inconsistent serving weights or unverified estimates.',
+          'FitsForge bundles 327+ curated everyday and international entries in a verified browser database—each with standardized cooked serving weights, full macronutrients, fiber, and micronutrient highlights (iron, calcium, potassium, vitamin C).',
         ],
         bullets: [
-          'Standardized cooked portions (e.g., 1 medium roti = 40 g, 1 bowl dal = 200 g, 2 idlis = 120 g)',
-          'Dietary tags for vegetarian, eggetarian, vegan, halal, and low-carb/keto filtering',
-          'Allergen exclusions for dairy, peanuts, tree nuts, gluten, soy, and sesame',
+          'Standardized cooked portions (e.g., 150 g chicken breast, 200 g cooked lentils, 1 medium roti = 40 g, 1 bowl oats = 250 g)',
+          'Dietary tags for omnivore, vegetarian, eggetarian, vegan, pescatarian, halal, and low-carb/keto filtering',
+          'Allergen exclusions for dairy, eggs, peanuts, tree nuts, gluten, soy, fish, shellfish, and sesame',
         ],
       },
       {
-        heading: 'How Many Calories and Protein Are in Everyday Indian Staples?',
+        heading: 'How Many Calories and Protein Are in Everyday Staples?',
         paragraphs: [
           'Use the reference table below from the FitsForge nutrition database to estimate daily meals before scaling portions in your diary.',
         ],
         table: {
-          caption: 'Calories and macros for common Indian dishes (FitsForge Food Database)',
+          caption: 'Calories and macros for common everyday dishes (FitsForge Food Database)',
           headers: ['Food Item', 'Serving Size', 'Calories', 'Protein', 'Carbs', 'Fat'],
           rows: [
-            ['Whole Wheat Roti', '1 medium (40 g)', '105 kcal', '3.5 g', '21 g', '0.8 g'],
+            ['Grilled Chicken Breast', '150 g cooked', '248 kcal', '46.5 g', '0 g', '5.4 g'],
+            ['Herb-Roasted Salmon & Asparagus', '1 plate (260 g)', '390 kcal', '35 g', '6 g', '24 g'],
+            ['Porridge Oats with Berries', '1 bowl (260 g)', '260 kcal', '9 g', '44 g', '4.5 g'],
             ['Yellow Dal Tadka', '1 bowl (200 g)', '195 kcal', '11 g', '26 g', '5 g'],
             ['Paneer (Fresh)', '100 g cube', '265 kcal', '18 g', '3 g', '21 g'],
-            ['Moong Dal Chilla', '2 chillas (160 g)', '230 kcal', '14 g', '30 g', '5 g'],
-            ['Steamed Idli', '2 idlis (120 g)', '155 kcal', '5 g', '31 g', '1 g'],
-            ['Masala Dosa', '1 dosa (210 g)', '345 kcal', '8 g', '54 g', '11 g'],
-            ['Tandoori Chicken (Skinless)', '200 g portion', '290 kcal', '44 g', '4 g', '10 g'],
+            ['Whole Wheat Roti / Flatbread', '1 medium (40 g)', '105 kcal', '3.5 g', '21 g', '0.8 g'],
+            ['Boiled Whole Eggs', '2 large (100 g)', '155 kcal', '12.6 g', '1.1 g', '10.6 g'],
           ],
         },
       },
       {
-        heading: 'How Can You Increase Protein in a Typical Indian Diet?',
+        heading: 'How Can You Increase Protein in Everyday Meals?',
         paragraphs: [
-          'Traditional Indian plates often skew toward refined grains and starchy sides, leaving daily protein near the minimum RDA (0.83 g/kg/day per ICMR-NIN 2020) rather than the 1.4–2.0 g/kg/day range recommended by the International Society of Sports Nutrition (ISSN) for active individuals building muscle or retaining lean mass in a fat-loss phase.',
+          'Traditional home-cooked plates often skew toward refined grains and starchy sides, leaving daily protein near the sedentary baseline (0.83 g/kg/day per WHO/FAO) rather than the 1.4–2.0 g/kg/day range recommended by the International Society of Sports Nutrition (ISSN) for active individuals building muscle or retaining lean mass during fat loss.',
         ],
         bullets: [
-          'Swap plain wheat rotis for besan/moong dal chillas or missi roti (+6–10 g protein per meal)',
-          'Add 100 g paneer, 150 g firm tofu, or 50 g dry boiled soya chunks (26 g protein) to lunch or dinner',
-          'Pair dal-chawal with 150 g low-fat dahi (+6.5 g protein) or grilled chicken tikka (+42 g protein per 180 g)',
+          'Anchor breakfast with eggs, Greek yogurt / skyr, protein oats, or lentil crepes (+18–30 g protein)',
+          'Add 100 g paneer, 150 g firm tofu, 50 g dry soya chunks (26 g protein), or lean poultry/fish to lunch and dinner',
+          'Pair grains or flatbreads with concentrated protein sides instead of relying on starch alone',
         ],
       },
     ],
     faqs: [
       {
-        q: 'How accurate are homemade Indian dish calories?',
-        a: 'Oil and ghee account for the largest calorie variance in homemade Indian cooking. Logging the base dish plus any extra cooking oil (1 tbsp ghee = 126 kcal) keeps estimates within roughly 10% of measured lab values.',
+        q: 'How accurate are homemade dish calories?',
+        a: 'Cooking oils, butter, and ghee account for the largest calorie variance in home cooking. Logging the base dish plus any extra added fats (1 tbsp oil or ghee ≈ 120–126 kcal) keeps estimates accurate across cuisines.',
       },
       {
-        q: 'Does FitsForge support vegetarian and eggetarian Indian diets?',
-        a: 'Yes. During onboarding you can select vegetarian, vegan, eggetarian, halal, keto, or omnivore and filter your 7-day meal plan and food search automatically.',
+        q: 'Does FitsForge support vegetarian, eggetarian, halal, and vegan diets?',
+        a: 'Yes. During onboarding you can select omnivore, vegetarian, vegan, eggetarian, pescatarian, halal, or keto and filter your 7-day meal plan and food search automatically.',
       },
     ],
     citations: [
       {
-        label: 'ICMR-NIN (2020) Nutrient Requirements for Indians & IFCT Food Composition',
-        source: 'ICMR - National Institute of Nutrition',
-        url: 'https://www.nin.res.in/',
+        label: 'WHO / FAO Protein and Amino Acid Requirements in Human Nutrition',
+        source: 'World Health Organization',
+        url: 'https://www.who.int/publications/i/item/9789241209359',
       },
       {
         label:
@@ -115,80 +115,80 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       { label: 'Explore All 327+ Foods', href: '/foods' },
       { label: 'Calculate Your Daily Macros', href: '/calculators/macro' },
       {
-        label: 'Macros for Paneer, Dal, Dosa, Idli & Roti',
-        href: '/guides/macros-for-paneer-dal-dosa-idli-roti',
+        label: 'Macros for Everyday Staple Foods',
+        href: '/guides/everyday-staple-foods-macro-guide',
       },
     ],
   },
   {
-    slug: 'macros-for-paneer-dal-dosa-idli-roti',
-    title: 'Macros for Paneer, Dal, Dosa, Idli & Roti (2026 Nutrition Breakdown)',
-    metaTitle: 'Macros for Paneer, Dal, Dosa & Roti',
+    slug: 'everyday-staple-foods-macro-guide',
+    title: 'Macros for Everyday Staple Foods: Protein, Carbs & Fat Guide (2026)',
+    metaTitle: 'Macros for Everyday Staple Foods',
     metaDescription:
-      'Complete calorie, protein, carb, fat, and fiber macro tables for paneer, dal tadka, masala dosa, idli, and chapati/roti.',
+      'Complete calorie, protein, carb, fat, and fiber macro tables for chicken, salmon, eggs, yogurt, paneer, lentils, oats, rice, and flatbreads.',
     category: 'Nutrition',
     readMinutes: 5,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'Per standard cooked serving, 100 g paneer delivers 265 kcal (18 g protein, 3 g carbs, 21 g fat), 200 g yellow dal tadka gives 195 kcal (11 g protein), 2 steamed idlis supply 155 kcal (5 g protein), 1 masala dosa has 345 kcal, and 1 roti provides 105 kcal.',
+      'Per standard cooked serving, 150 g grilled chicken breast delivers 248 kcal (46.5 g protein), 170 g Icelandic skyr gives 108 kcal (19 g protein), 100 g fresh paneer supplies 265 kcal (18 g protein), 200 g cooked lentils provide 195 kcal (11 g protein, 6 g fiber), and 150 g cooked brown rice adds 168 kcal.',
     sections: [
       {
-        heading: 'What Are the Exact Macros for Paneer, Dal, Dosa, Idli, and Roti?',
+        heading: 'What Are the Exact Macros for Core Protein and Carb Staples?',
         paragraphs: [
-          'Knowing exact macro splits helps you hit daily protein and calorie goals without banning traditional meals. Below are the exact per-serving values used across FitsForge meal plans.',
+          'Knowing exact macro splits helps you hit daily protein and calorie goals without banning your favorite meals. Below are representative per-serving values used across FitsForge meal plans.',
         ],
         table: {
-          caption: 'Macro & fiber breakdown of core Indian vegetarian foods',
-          headers: ['Dish', 'Portion', 'Calories', 'Protein', 'Carbs', 'Fat', 'Fiber'],
+          caption: 'Macro & fiber breakdown of core everyday staples',
+          headers: ['Food', 'Portion', 'Calories', 'Protein', 'Carbs', 'Fat', 'Fiber'],
           rows: [
+            ['Grilled Chicken Breast', '150 g', '248', '46.5 g', '0 g', '5.4 g', '0 g'],
+            ['Icelandic Skyr (0% Fat)', '170 g', '108', '19 g', '7 g', '0.4 g', '0 g'],
             ['Paneer (Fresh)', '100 g', '265', '18 g', '3 g', '21 g', '0 g'],
-            ['Palak Paneer', '220 g', '290', '15 g', '11 g', '21 g', '4 g'],
-            ['Yellow Dal Tadka', '200 g', '195', '11 g', '26 g', '5 g', '6 g'],
-            ['Dal Makhani', '220 g', '280', '12 g', '30 g', '12 g', '7 g'],
-            ['Steamed Idli (2 pcs)', '120 g', '155', '5 g', '31 g', '1 g', '2 g'],
-            ['Plain Dosa', '110 g', '195', '5 g', '32 g', '5 g', '2 g'],
-            ['Masala Dosa', '210 g', '345', '8 g', '54 g', '11 g', '5 g'],
+            ['Extra-Firm Tofu', '150 g', '144', '16.5 g', '3.5 g', '7.5 g', '1.8 g'],
+            ['Yellow Dal / Cooked Lentils', '200 g', '195', '11 g', '26 g', '5 g', '6 g'],
+            ['Dry Rolled Oats', '60 g dry', '230', '8 g', '40 g', '4 g', '6 g'],
+            ['Cooked Brown Rice', '150 g', '168', '3.8 g', '35 g', '1.4 g', '2.7 g'],
             ['Whole Wheat Roti', '40 g', '105', '3.5 g', '21 g', '0.8 g', '3 g'],
           ],
         },
       },
       {
-        heading: 'How Do You Balance High-Carb Dishes Like Dosa or Roti?',
+        heading: 'How Do You Balance High-Carb Grains and Flatbreads?',
         paragraphs: [
-          'Fermented rice-lentil batters (idli and dosa) and wheat flatbreads (roti) provide quick-digesting energy and prebiotic benefits, but they are low in protein relative to total calories. Pairing them with a dedicated protein source stabilizes post-meal satiety and supports lean mass.',
+          'Grains, oats, rice, sourdough, and flatbreads provide reliable training energy and dietary fiber, but they are relatively low in protein compared to total calories. Pairing them with a dedicated protein source stabilizes post-meal satiety and supports lean mass.',
         ],
         bullets: [
-          'Pair 2 idlis with 200 g vegetable sambar (+5 g protein) and 2 boiled eggs or 100 g paneer bhurji',
-          'Keep rotis to 1–2 pieces (105–210 kcal) and allocate calories toward dal, soya chunks, tofu, or lean meat',
-          'Choose pesarattu (green moong dosa, 13 g protein per 2 crepes) when craving a crisp breakfast crepe',
+          'Pair oats or toast with Greek yogurt, skyr, egg whites, or a scoop of whey/pea protein',
+          'Keep rice or flatbread portions measured (105–210 kcal) and anchor the plate with poultry, fish, tofu, paneer, or lentils',
+          'Include 2+ servings of fibrous vegetables daily to hit >= 25 g/day of dietary fiber',
         ],
       },
     ],
     faqs: [
       {
-        q: 'Is paneer high in fat or protein?',
-        a: 'Full-fat paneer contains both: roughly 18 g protein and 21 g fat per 100 g (69% of calories from fat). It works best for muscle gain, keto, or balanced vegetarian diets when portioned to 80–120 g.',
+        q: 'Which plant or dairy foods pack the highest protein per calorie?',
+        a: 'Fat-free skyr / Greek yogurt (~19 g protein in 108 kcal), soya chunks / TVP (~26 g in 172 kcal), extra-firm tofu (~16.5 g in 144 kcal), and egg whites (~14.4 g in 68 kcal) deliver dense protein with minimal fat.',
       },
       {
-        q: 'Which dal has the highest protein per calorie?',
-        a: 'Moong dal and red masoor dal cooked without heavy cream or excess tadka provide ~11–12 g protein and ~6 g fiber for roughly 185–195 kcal per 200 g bowl.',
+        q: 'Do I weigh foods raw or cooked when tracking?',
+        a: 'FitsForge uses standardized cooked portions for prepared dishes (rice, pasta, lentils, grilled meats) and clearly states dry vs cooked weight on every food page.',
       },
     ],
     citations: [
-      {
-        label: 'ICMR-NIN Indian Food Composition Tables (IFCT)',
-        source: 'National Institute of Nutrition, India',
-        url: 'https://www.nin.res.in/',
-      },
       {
         label: 'USDA FoodData Central Nutrient Reference',
         source: 'U.S. Department of Agriculture',
         url: 'https://fdc.nal.usda.gov/',
       },
+      {
+        label: 'UK McCance and Widdowson Composition of Foods (CoFID)',
+        source: 'GOV.UK / Public Health England',
+        url: 'https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid',
+      },
     ],
     relatedLinks: [
-      { label: 'Paneer Nutrition Page', href: '/foods/ind-paneer-100' },
-      { label: 'Yellow Dal Tadka Nutrition', href: '/foods/ind-dal-tadka' },
+      { label: 'Grilled Chicken Breast Nutrition', href: '/foods/us-chicken-breast-grilled' },
+      { label: 'Icelandic Skyr Nutrition', href: '/foods/eur-skyr-plain' },
       { label: 'Protein Intake Calculator', href: '/calculators/protein' },
     ],
   },
@@ -230,7 +230,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
             ],
             ['Tempeh (Steamed)', 'Vegan / Veg / Eggetarian', '120 g', '232 kcal', '23 g'],
             ['Icelandic Skyr (0% Fat)', 'Veg / Eggetarian', '170 g pot', '108 kcal', '19 g'],
-            ['Indian Egg Bhurji (3 Eggs)', 'Eggetarian', '175 g', '275 kcal', '19 g'],
+            ['Egg Bhurji / Spiced Scramble (3 Eggs)', 'Eggetarian', '175 g', '275 kcal', '19 g'],
             ['Extra-Firm Tofu', 'Vegan / Veg / Eggetarian', '150 g', '144 kcal', '16.5 g'],
           ],
         },
@@ -238,13 +238,13 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       {
         heading: 'What Does a Sample 2,100 kcal / 135 g Protein Day Look Like?',
         paragraphs: [
-          'Combining Indian and European/global staples prevents diet fatigue and supplies complete essential amino acids across the day.',
+          'Combining diverse whole-food staples prevents diet fatigue and supplies complete essential amino acids across the day.',
         ],
         bullets: [
-          'Breakfast: 2 Moong Dal Chillas + 150 g Low-Fat Curd (or Tofu Bhurji on Sourdough for vegans) — ~21–24 g protein',
-          'Lunch: High-Protein Soya Chunk Pulao or Lentil Bolognese with Whole-Wheat Pasta — ~23–26 g protein',
-          'Snack: 170 g Skyr (or Pea Protein Shake with Unsweetened Soy Milk) + Berries — ~24–31 g protein',
-          'Dinner: Palak Paneer (or Spiced Tofu Bhurji) + 2 Whole-Wheat Rotis + Salad — ~22–24 g protein',
+          'Breakfast: Scrambled Tofu on Sourdough (or 2 Lentil Chillas + Low-Fat Yogurt) — ~21–24 g protein',
+          'Lunch: Lentil Bolognese with Whole-Wheat Pasta or Soya Chunk Rice Bowl — ~23–26 g protein',
+          'Snack: 170 g Skyr (or Pea Protein Shake with Soy Milk) + Berries — ~24–31 g protein',
+          'Dinner: Palak Paneer (or Tempeh & Quinoa Bowl) + Whole-Grain Side + Salad — ~22–24 g protein',
         ],
       },
     ],
@@ -282,7 +282,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     title: 'Halal Meal Plan for Muscle Gain: Macros & Weekly Framework',
     metaTitle: 'Halal Meal Plan for Muscle Gain',
     metaDescription:
-      'Build lean muscle on a halal diet with high-protein chicken, lamb, fish, eggs, and dairy meals across Indian, UK, EU, and US cuisines.',
+      'Build lean muscle on a halal diet with high-protein chicken, lamb, fish, eggs, and dairy meals across diverse global cuisines.',
     category: 'Nutrition',
     readMinutes: 5,
     lastUpdated: '2026-12-13',
@@ -296,24 +296,24 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         ],
         bullets: [
           'Protein: 2.0 g/kg body weight (e.g., 150 g/day for a 75 kg lifter)',
-          'Dietary fat: ~25% of total calories from olive oil, desi ghee, avocado, eggs, and fatty fish',
-          'Carbohydrates: remaining ~45–55% of calories from basmati rice, oats, rotis, sweet potatoes, and fruit',
+          'Dietary fat: ~25% of total calories from olive oil, ghee, avocado, eggs, and fatty fish',
+          'Carbohydrates: remaining ~45–55% of calories from rice, oats, flatbreads, sweet potatoes, and fruit',
         ],
       },
       {
         heading: 'Which Halal Meals Deliver 35–45 g of Protein per Serving?',
         paragraphs: [
-          'FitsForge tags halal-compatible foods explicitly so pork products are excluded automatically across all cuisines.',
+          'FitsForge tags halal-compatible foods explicitly so pork products are excluded automatically across all meal styles.',
         ],
         table: {
           caption: 'High-protein halal meal ideas from the FitsForge database',
-          headers: ['Meal', 'Cuisine', 'Calories', 'Protein', 'Carbs', 'Fat'],
+          headers: ['Meal', 'Style', 'Calories', 'Protein', 'Carbs', 'Fat'],
           rows: [
-            ['Tandoori Chicken (Skinless, 200 g)', 'Indian', '290 kcal', '44 g', '4 g', '10 g'],
-            ['Greek Chicken Souvlaki & Pita', 'European', '415 kcal', '36 g', '38 g', '12 g'],
-            ['Chicken, Black Bean & Rice Bowl', 'US', '520 kcal', '42 g', '54 g', '14 g'],
-            ['Herb-Roasted Salmon & Asparagus', 'European', '390 kcal', '35 g', '6 g', '24 g'],
-            ['Roast Turkey, Greens & Potatoes', 'UK', '425 kcal', '42 g', '40 g', '9.5 g'],
+            ['Tandoori Chicken (Skinless, 200 g)', 'Grilled & Spiced', '290 kcal', '44 g', '4 g', '10 g'],
+            ['Greek Chicken Souvlaki & Pita', 'Mediterranean', '415 kcal', '36 g', '38 g', '12 g'],
+            ['Chicken, Black Bean & Rice Bowl', 'Grain Bowl', '520 kcal', '42 g', '54 g', '14 g'],
+            ['Herb-Roasted Salmon & Asparagus', 'Seafood Plate', '390 kcal', '35 g', '6 g', '24 g'],
+            ['Roast Turkey, Greens & Potatoes', 'Roast Plate', '425 kcal', '42 g', '40 g', '9.5 g'],
           ],
         },
       },
@@ -342,44 +342,44 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     ],
   },
   {
-    slug: 'keto-indian-diet-plan',
-    title: 'Keto Indian Diet Plan: Low-Carb Veg & Non-Veg Foods with Macros',
-    metaTitle: 'Keto Indian Diet Plan & Foods List',
+    slug: 'keto-low-carb-meal-plan',
+    title: 'Keto & Low-Carb Meal Plan: Veg & Non-Veg Foods Under 40g Carbs',
+    metaTitle: 'Keto & Low-Carb Meal Plan & Foods',
     metaDescription:
-      'Follow a low-carb ketogenic Indian diet using paneer, eggs, tandoori chicken, palak, and coconut fish curry while keeping net carbs under 40g.',
+      'Follow a low-carb ketogenic diet using eggs, salmon, chicken, paneer, tofu, avocado, and leafy greens while keeping net carbs under 40g.',
     category: 'Nutrition',
     readMinutes: 5,
     lastUpdated: '2026-12-13',
     directAnswer:
-      'An Indian ketogenic diet keeps daily carbohydrates between 20–40 g by replacing rice, roti, and potatoes with high-protein, low-carb staples such as paneer, palak paneer, egg bhurji, spiced tofu bhurji, tandoori chicken, fish curry, and sautéed greens cooked in ghee or olive oil.',
+      'A ketogenic meal plan keeps daily carbohydrates between 20–40 g by replacing rice, bread, pasta, and potatoes with high-protein, low-carb staples such as eggs, salmon, grilled poultry, paneer, firm tofu, avocado, and sautéed leafy greens cooked in olive oil, butter, or ghee.',
     sections: [
       {
-        heading: 'Which Indian Foods Fit Under a 20–40 g Daily Carb Limit?',
+        heading: 'Which Everyday Foods Fit Under a 20–40 g Daily Carb Limit?',
         paragraphs: [
-          'Because traditional Indian grains (roti, rice, idli, poha) contain 20–45 g carbs per serving, a keto plan swaps the base starch for leafy vegetables, paneer, tofu, eggs, or grilled meats.',
+          'Because traditional grains (bread, rice, oats, pasta, flatbreads) contain 20–45 g carbs per serving, a keto plan swaps the base starch for fibrous vegetables, avocado, cheese, tofu, eggs, fish, or grilled meats.',
         ],
         table: {
-          caption: 'Keto-compatible Indian foods in FitsForge',
+          caption: 'Keto-compatible foods in FitsForge',
           headers: ['Food Item', 'Serving', 'Calories', 'Protein', 'Carbs', 'Fat'],
           rows: [
+            ['Herb-Roasted Salmon & Asparagus', '260 g', '390 kcal', '35 g', '6 g', '24 g'],
             ['Paneer (Fresh)', '100 g', '265 kcal', '18 g', '3 g', '21 g'],
-            ['Indian Egg Bhurji (3 Eggs)', '175 g', '275 kcal', '19 g', '5 g', '20 g'],
+            ['Spiced Egg Scramble (3 Eggs)', '175 g', '275 kcal', '19 g', '5 g', '20 g'],
             ['Tandoori Chicken (Skinless)', '200 g', '290 kcal', '44 g', '4 g', '10 g'],
             ['Palak Paneer', '220 g', '290 kcal', '15 g', '11 g', '21 g'],
             ['Spiced Tofu Bhurji', '180 g', '210 kcal', '18 g', '7 g', '12 g'],
-            ['Kerala Coconut Fish Curry', '220 g', '280 kcal', '26 g', '8 g', '16 g'],
           ],
         },
       },
       {
-        heading: 'What Micronutrients Should You Watch on an Indian Keto Diet?',
+        heading: 'What Micronutrients Should You Watch on a Keto Diet?',
         paragraphs: [
           'Cutting grains and legumes quickly drops fiber, potassium, and magnesium intake. Prioritize low-carb vegetables and hydration.',
         ],
         bullets: [
-          'Include sautéed spinach (6.4 mg iron and 839 mg potassium per cup), okra/bhindi, and roasted cauliflower',
-          'Add 2 tbsp chia seeds (9.8 g fiber) or ground flaxseed to chaas or plain curd',
-          'Drink 3+ liters of water daily and keep sodium/electrolytes balanced (spiced chaas helps)',
+          'Include sautéed spinach (6.4 mg iron and 839 mg potassium per cup), broccoli, zucchini, and avocado',
+          'Add 2 tbsp chia seeds (9.8 g fiber) or ground flaxseed to plain yogurt or smoothies',
+          'Drink 3+ liters of water daily and keep sodium and electrolytes balanced',
         ],
       },
     ],
@@ -713,21 +713,21 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     ],
   },
   {
-    slug: 'myfitnesspal-alternative-india-uk',
-    title: 'Best MyFitnessPal Alternative for India & the UK (2026)',
-    metaTitle: 'MyFitnessPal Alternative (India & UK)',
+    slug: 'best-ad-free-myfitnesspal-alternative',
+    title: 'Best Ad-Free MyFitnessPal Alternative Worldwide (2026)',
+    metaTitle: 'Best Ad-Free Calorie Tracker Alternative',
     metaDescription:
-      'Compare FitsForge vs generic calorie apps for India and UK users: regional foods, no banner ads, workout splits, and $9.99/mo Pro.',
+      'Compare FitsForge vs generic ad-heavy calorie apps: 327+ everyday & international foods, no banner ads, custom workouts, and $9.99/mo Pro.',
     category: 'Comparisons',
     readMinutes: 5,
     lastUpdated: '2026-12-15',
     directAnswer:
-      'For users in India, the UK, and Europe, the biggest pain point in legacy calorie trackers is cluttered crowdsourced US food databases, banner ads, and high annual paywalls. FitsForge combines 327+ verified regional foods (Indian, UK, European, US), custom weekly workouts, 7-day meal plans, and private ad-free tracking—Free tools or $9.99/mo Pro.',
+      'For people anywhere in the world, the biggest pain point in legacy calorie trackers is cluttered crowdsourced food databases, banner ads, and juggling separate workout apps. FitsForge combines 327+ verified everyday and international foods, custom weekly workouts, 7-day meal plans, and private ad-free tracking—Free tools or $9.99/mo Pro.',
     sections: [
       {
-        heading: 'Why Look for a MyFitnessPal Alternative in India or the UK?',
+        heading: 'Why Look for an Ad-Free Calorie & Workout Alternative?',
         paragraphs: [
-          'Generic global calorie apps often struggle outside North America. Searching for simple meals like dal tadka, poha, porridge with berries, or a jacket potato with baked beans returns dozens of duplicate, inaccurate user submissions.',
+          'Generic calorie apps often suffer from bloated, unverified user submissions and distracting banner ads. Searching for everyday cooked meals like grilled chicken bowls, oatmeal with berries, lentil stew, or jacket potatoes returns dozens of inconsistent entries.',
         ],
         bullets: [
           'Crowdsourced entries often omit fiber, micronutrients, or accurate cooked weights',
@@ -741,11 +741,11 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
           'FitsForge puts your workouts, 7-day meal plans, and daily food tracking in one simple ad-free app with instant kg/cm and lb/ft-in switching.',
         ],
         table: {
-          caption: 'FitsForge capabilities built for India, UK, Europe, and US users',
+          caption: 'FitsForge Free vs Pro capabilities for users worldwide',
           headers: ['Capability', 'FitsForge Free ($0)', 'FitsForge Pro ($9.99/mo)'],
           rows: [
             [
-              '327+ Indian, UK, EU & US foods',
+              '327+ everyday & international foods',
               'Read-Only Public Nutrition Lookup',
               'Daily Food & Water Log + Any Past Day + Vitamins + Custom Recipes',
             ],
@@ -780,24 +780,24 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         a: 'Yes. FitsForge has a persistent metric/imperial toggle in the sidebar and Settings that converts body weight, height, measurements, and workout loads immediately.',
       },
       {
-        q: 'Does FitsForge work in INR, GBP, EUR, and USD regions?',
-        a: 'Yes. FitsForge displays pricing in USD ($9.99/mo Pro) and processes global cards and regional payment methods via Dodo Payments.',
+        q: 'Does FitsForge work worldwide across different currencies?',
+        a: 'Yes. FitsForge displays clear pricing in USD ($9.99/mo Pro) and processes major international cards and local payment methods globally via Dodo Payments.',
       },
     ],
     citations: [
+      {
+        label: 'USDA FoodData Central Nutrient Reference',
+        source: 'U.S. Department of Agriculture',
+        url: 'https://fdc.nal.usda.gov/',
+      },
       {
         label: 'UK McCance and Widdowson Composition of Foods Integrated Dataset',
         source: 'GOV.UK / Public Health England',
         url: 'https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid',
       },
-      {
-        label: 'ICMR-NIN Indian Food Composition Tables',
-        source: 'National Institute of Nutrition, India',
-        url: 'https://www.nin.res.in/',
-      },
     ],
     relatedLinks: [
-      { label: 'Browse Indian, UK & EU Foods', href: '/foods' },
+      { label: 'Browse All 327+ Foods', href: '/foods' },
       { label: 'Free TDEE Calculator', href: '/calculators/tdee' },
       { label: 'See Full Pricing', href: '/pricing' },
     ],

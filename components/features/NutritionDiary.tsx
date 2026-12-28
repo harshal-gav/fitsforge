@@ -13,14 +13,14 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import { getAllFoods } from '@/lib/generators/mealPlanner';
+import { FOOD_CATEGORIES, getAllFoods } from '@/lib/generators/mealPlanner';
 import { canUse } from '@/lib/config/features';
 import { customFoodInputSchema, quickAddCaloriesSchema } from '@/lib/validation/schemas';
 import { addDays, formatReadableDate, toDateKey } from '@/lib/utils/date';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useToast } from '@/hooks/useToast';
 import { useAppStore } from '@/store/useAppStore';
-import type { FoodItem, FoodLogEntry, FoodRegion, MealSlot } from '@/types';
+import type { FoodItem, FoodLogEntry, MealSlot } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -45,13 +45,9 @@ const MEAL_SLOTS: Array<{ id: MealSlot; label: string }> = [
   { id: 'snacks', label: 'Snacks' },
 ];
 
-const REGION_FILTERS: Array<{ id: FoodRegion | 'all'; label: string }> = [
-  { id: 'all', label: 'All Regions' },
-  { id: 'indian', label: 'Indian' },
-  { id: 'uk', label: 'UK' },
-  { id: 'european', label: 'European' },
-  { id: 'us', label: 'US' },
-  { id: 'global', label: 'Global' },
+const CATEGORY_FILTERS: Array<{ id: string; label: string }> = [
+  { id: 'all', label: 'All Foods' },
+  ...FOOD_CATEGORIES.map((c) => ({ id: c, label: c })),
 ];
 
 export function NutritionDiary() {
@@ -74,7 +70,7 @@ export function NutritionDiary() {
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
-  const [regionFilter, setRegionFilter] = useState<FoodRegion | 'all'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [servingsMap, setServingsMap] = useState<Record<string, number>>({});
 
   // Custom food form
@@ -100,14 +96,14 @@ export function NutritionDiary() {
     const q = searchQuery.trim().toLowerCase();
     return allFoods
       .filter((f) => {
-        if (regionFilter !== 'all' && f.region !== regionFilter) return false;
+        if (categoryFilter !== 'all' && f.category !== categoryFilter) return false;
         if (q && !f.name.toLowerCase().includes(q) && !f.category.toLowerCase().includes(q)) {
           return false;
         }
         return true;
       })
       .slice(0, 40);
-  }, [allFoods, searchQuery, regionFilter]);
+  }, [allFoods, searchQuery, categoryFilter]);
 
   const dayEntries = useMemo(
     () => foodLogs.filter((entry) => entry.date === selectedDate),
@@ -288,7 +284,7 @@ export function NutritionDiary() {
         <div>
           <h1 className="text-2xl font-extrabold text-ink">Nutrition Diary</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Search {allFoods.length}+ foods across Indian, UK, European, and US cuisines.
+            Search {allFoods.length}+ everyday and international foods.
           </p>
         </div>
 
@@ -600,7 +596,7 @@ export function NutritionDiary() {
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-muted" />
               <Input
-                placeholder="Search paneer, dosa, porridge, skyr, chicken..."
+                placeholder="Search chicken, oats, yogurt, salmon, tofu, lentils..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
@@ -608,18 +604,18 @@ export function NutritionDiary() {
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {REGION_FILTERS.map((r) => (
+              {CATEGORY_FILTERS.map((cat) => (
                 <button
-                  key={r.id}
+                  key={cat.id}
                   type="button"
-                  onClick={() => setRegionFilter(r.id)}
+                  onClick={() => setCategoryFilter(cat.id)}
                   className={`rounded-pill px-3 py-1 text-xs font-semibold transition ${
-                    regionFilter === r.id
+                    categoryFilter === cat.id
                       ? 'bg-accent-500/20 text-accent-700 dark:text-accent-300'
                       : 'bg-surface-muted text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {r.label}
+                  {cat.label}
                 </button>
               ))}
             </div>
@@ -635,9 +631,7 @@ export function NutritionDiary() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <p className="truncate text-sm font-semibold text-ink">{food.name}</p>
-                        <Badge variant="outline" className="uppercase">
-                          {food.region}
-                        </Badge>
+                        <Badge variant="outline">{food.category}</Badge>
                       </div>
                       <p className="text-xs text-ink-muted">
                         {food.servingLabel} ·{' '}

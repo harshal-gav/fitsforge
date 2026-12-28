@@ -6,7 +6,11 @@ import { ArrowLeft, ArrowRight, Check, Flame, Sparkles } from 'lucide-react';
 import { computeBmr, computeCalorieTarget, computeTdee } from '@/lib/calculators/bmr';
 import { computeMacroTargets, computeWaterTargetMl } from '@/lib/calculators/macros';
 import { cmToFtIn, ftInToCm, kgToLb, lbToKg } from '@/lib/calculators/units';
-import { generateMealPlan } from '@/lib/generators/mealPlanner';
+import {
+  generateMealPlan,
+  MEAL_STYLE_OPTIONS,
+  normalizeCuisinePreference,
+} from '@/lib/generators/mealPlanner';
 import { generateWorkoutPlan } from '@/lib/generators/workoutGenerator';
 import { onboardingInputSchema } from '@/lib/validation/schemas';
 import { BRAND_CONFIG } from '@/lib/config/brand';
@@ -108,7 +112,7 @@ export function OnboardingWizard() {
     existingProfile?.dietPreference ?? 'omnivore',
   );
   const [cuisinePreference, setCuisinePreference] = useState<CuisinePreference>(
-    existingProfile?.cuisinePreference ?? 'mixed',
+    normalizeCuisinePreference(existingProfile?.cuisinePreference),
   );
   const [allergies, setAllergies] = useState<string[]>(existingProfile?.allergies ?? []);
 
@@ -621,7 +625,7 @@ export function OnboardingWizard() {
                   <div>
                     <h1 className="text-xl font-bold text-ink">Diet, Allergies & Daily Targets</h1>
                     <p className="mt-1 text-sm text-ink-muted">
-                      Includes Indian, UK, European, and US foods matched to your preferences.
+                      Includes 327+ everyday and international foods matched to your preferences.
                     </p>
                   </div>
 
@@ -641,14 +645,15 @@ export function OnboardingWizard() {
                     </Select>
 
                     <Select
-                      label="Preferred cuisine style"
+                      label="Preferred meal style"
                       value={cuisinePreference}
                       onChange={(e) => setCuisinePreference(e.target.value as CuisinePreference)}
                     >
-                      <option value="mixed">Global Mix (Indian, UK, EU, US)</option>
-                      <option value="indian">Indian Focus</option>
-                      <option value="european">European & Mediterranean</option>
-                      <option value="western">US & UK Favorites</option>
+                      {MEAL_STYLE_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
                     </Select>
                   </div>
 

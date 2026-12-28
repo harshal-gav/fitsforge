@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, Crown } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { Card } from '@/components/ui/Card';
+import { LocalCurrencyPrice } from './LocalCurrencyPrice';
 
 export interface ProPromoBannerProps {
   compact?: boolean;
@@ -26,6 +27,7 @@ export function ProPromoBanner({
             <span className="inline-flex items-center gap-1 rounded-pill bg-accent-600 px-2.5 py-0.5 text-[11px] font-bold text-white dark:bg-accent-500 dark:text-slate-950">
               <Crown className="h-3 w-3" />
               PRO · {BRAND_CONFIG.pricing.pro.label}/mo (~$0.33/day)
+              <LocalCurrencyPrice />
             </span>
             <span className="text-xs font-semibold text-ink-muted">100% ad-free</span>
           </div>
@@ -54,6 +56,7 @@ export function ProPromoBanner({
             Unlock Pro · {BRAND_CONFIG.pricing.pro.label}/mo
             <ArrowRight className="h-4 w-4" />
           </Link>
+          <LocalCurrencyPrice variant="pill" className="text-center text-ink-muted" />
           <span className="text-center text-[11px] text-ink-muted">
             Instant unlock · Cancel anytime
           </span>

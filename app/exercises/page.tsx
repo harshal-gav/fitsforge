@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { BRAND_CONFIG } from '@/lib/config/brand';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import {
   buildBreadcrumbJsonLd,
@@ -16,9 +17,9 @@ import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: '162+ Exercise Form Library & Swaps',
+  title: '162 Exercise Form Guides, Mistakes & Swaps',
   description:
-    'Browse 162+ strength, bodyweight, dumbbell, and barbell exercises with step-by-step form instructions, common mistakes to avoid, and equipment swaps.',
+    'Browse 162 strength, bodyweight, dumbbell, barbell & mobility exercises with step-by-step form cues, common mistakes to avoid, and equipment swaps.',
   path: '/exercises',
   keywords: [
     'exercise form library',
@@ -31,7 +32,7 @@ export const metadata: Metadata = buildPageMetadata({
 const FAQS = [
   {
     q: 'How many exercises and equipment options are included?',
-    a: 'FitsForge includes 162+ guided exercises spanning 8 equipment categories: bodyweight, dumbbells, barbell & rack, kettlebells, resistance bands, pull-up bar, cable machine, and gym machines.',
+    a: 'FitsForge includes 162 guided exercises spanning 8 equipment categories: bodyweight, dumbbells, barbell & rack, kettlebells, resistance bands, pull-up bar, cable machine, and gym machines.',
   },
   {
     q: 'Does FitsForge suggest alternatives if I train at home?',
@@ -49,9 +50,9 @@ export default function PublicExercisesPage() {
           buildCollectionItemListJsonLd({
             name: 'FitsForge Exercise Form Library',
             description:
-              '162+ strength, hypertrophy, core, and mobility movements with step-by-step cues and swaps.',
+              '162 strength, hypertrophy, core, and mobility movements with step-by-step cues, common mistakes, and swaps.',
             path: '/exercises',
-            items: exercises.slice(0, 24).map((ex) => ({
+            items: exercises.map((ex) => ({
               name: ex.name,
               path: `/exercises/${ex.slug}`,
               description: `${ex.primaryMuscle} (${ex.equipment.replace(/_/g, ' ')}) — ${ex.defaultSets}x${ex.defaultReps}`,
@@ -67,27 +68,35 @@ export default function PublicExercisesPage() {
       <MarketingHeader />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-12">
-        <div className="rounded-2xl border border-accent-500/25 bg-accent-500/5 p-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
-            Quick Summary · Updated December 22, 2026
-          </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink">
-            The FitsForge Exercise Library includes {exercises.length} strength, hypertrophy, core,
-            and mobility movements across 8 equipment categories—complete with set/rep targets,
-            step-by-step execution cues, common errors, and equipment alternatives. Not sure how to
-            structure your week? Compare splits in our{' '}
-            <Link
-              href="/guides/upper-lower-vs-push-pull-legs"
-              className="font-semibold underline"
-            >
-              Upper/Lower vs Push Pull Legs Guide
-            </Link>{' '}
-            or{' '}
-            <Link href="/guides/best-workout-split-for-beginners" className="font-semibold underline">
-              Beginner Split Guide
-            </Link>
-            .
-          </p>
+        <div>
+          <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">
+            Exercise Form Library &amp; Movement Swaps ({exercises.length} Exercises)
+          </h1>
+          <div className="mt-4 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              What Does the FitsForge Exercise Library Include?
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink">
+              The FitsForge Exercise Library covers {exercises.length} strength, hypertrophy, core,
+              cardio, and mobility movements across 8 equipment categories—complete with set/rep
+              targets, step-by-step execution cues, common errors, and equipment swaps. Compare
+              splits in our{' '}
+              <Link
+                href="/guides/upper-lower-vs-push-pull-legs"
+                className="font-semibold underline"
+              >
+                Upper/Lower vs Push Pull Legs Guide
+              </Link>{' '}
+              or{' '}
+              <Link
+                href="/guides/best-workout-split-for-beginners"
+                className="font-semibold underline"
+              >
+                Beginner Split Guide
+              </Link>
+              . Updated {BRAND_CONFIG.contentLastUpdatedLabel}.
+            </p>
+          </div>
         </div>
 
         <ExerciseLibrary />

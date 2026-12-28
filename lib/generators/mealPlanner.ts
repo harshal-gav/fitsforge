@@ -15,6 +15,48 @@ import type {
 
 const BUILTIN_FOODS = foodsData as FoodItem[];
 
+export const FOOD_CATEGORIES = [
+  'Breakfast',
+  'Bowls & Wraps',
+  'Savory Plates',
+  'Curries & Mains',
+  'Protein',
+  'Snacks & Shakes',
+  'Grains & Bread',
+  'Dairy & Alternatives',
+  'Fruits & Veg',
+  'Fats & Oils',
+] as const;
+
+export const MEAL_STYLE_OPTIONS: Array<{
+  value: 'mixed' | 'bowls_grills' | 'fresh_plates' | 'curries';
+  label: string;
+}> = [
+  { value: 'mixed', label: 'Balanced Global Mix (All Foods)' },
+  { value: 'bowls_grills', label: 'Bowls, Grills & Wraps' },
+  { value: 'fresh_plates', label: 'Salads, Pasta & Seafood' },
+  { value: 'curries', label: 'Curries, Lentils & Flatbreads' },
+];
+
+/** Normalizes legacy regional cuisine identifiers to general meal-style keys. */
+export function normalizeCuisinePreference(
+  pref?: CuisinePreference,
+): 'mixed' | 'bowls_grills' | 'fresh_plates' | 'curries' {
+  switch (pref) {
+    case 'western':
+    case 'bowls_grills':
+      return 'bowls_grills';
+    case 'european':
+    case 'fresh_plates':
+      return 'fresh_plates';
+    case 'indian':
+    case 'curries':
+      return 'curries';
+    default:
+      return 'mixed';
+  }
+}
+
 export function getAllFoods(customFoods: FoodItem[] = []): FoodItem[] {
   return [...customFoods, ...BUILTIN_FOODS];
 }
@@ -44,6 +86,9 @@ export function filterEligibleFoods(
 
   const preferredRegions: Record<CuisinePreference, FoodRegion[]> = {
     mixed: ['indian', 'uk', 'european', 'us', 'global'],
+    bowls_grills: ['us', 'uk', 'global'],
+    fresh_plates: ['european', 'uk', 'global'],
+    curries: ['indian', 'global'],
     indian: ['indian', 'global'],
     western: ['us', 'uk', 'global'],
     european: ['european', 'uk', 'global'],
@@ -72,9 +117,9 @@ function classifySlotPool(foods: FoodItem[], slot: MealSlot): FoodItem[] {
   // Lunch & Dinner prefer mains, bowls, or protein dishes
   const mains = foods.filter(
     (f) =>
-      f.category === 'Indian Mains' ||
-      f.category === 'European & UK' ||
-      f.category === 'US & Bowls' ||
+      f.category === 'Curries & Mains' ||
+      f.category === 'Savory Plates' ||
+      f.category === 'Bowls & Wraps' ||
       f.category === 'Protein',
   );
   return mains.length >= 4 ? mains : foods;

@@ -93,15 +93,18 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink">
-              4. Regional Rights (US, UK, EU &amp; India)
-            </h2>
+            <h2 className="text-lg font-bold text-ink">4. Global Privacy &amp; Data Rights</h2>
             <p>
-              Regardless of whether you use {BRAND_CONFIG.name} under GDPR / UK GDPR, CCPA/CPRA, or
-              India&apos;s DPDP framework, you can export a portable JSON copy of all cloud data,
+              Wherever you use {BRAND_CONFIG.name} around the world—including rights under GDPR, UK
+              GDPR, CCPA/CPRA, DPDP, or other local data-protection frameworks—you can export a
+              portable JSON copy of all cloud data,
               clear your stored logs, or permanently delete your Firebase account and Firestore data
               anytime inside{' '}
-              <Link href="/settings" className="font-semibold text-accent-600 underline">
+              <Link
+                href="/settings"
+                rel="nofollow"
+                className="font-semibold text-accent-600 underline"
+              >
                 Settings
               </Link>
               , or email{' '}

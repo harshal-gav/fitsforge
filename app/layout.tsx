@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     'fitness app',
     'workout planner',
     '7-day meal plan',
-    'Indian food calorie tracker',
+    'global food calorie tracker',
     'TDEE calculator',
     'BMR calculator',
     'macro calculator',

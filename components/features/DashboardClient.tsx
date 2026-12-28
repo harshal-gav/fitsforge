@@ -32,6 +32,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 import { PlanPreviewBuilder } from '@/components/features/PlanPreviewBuilder';
 
@@ -127,9 +128,14 @@ export function DashboardClient() {
               </Badge>
             </div>
             <p className="mt-1 text-sm text-ink-muted">
-              {plan === 'pro'
-                ? 'Finish your 60-second setup to build your custom workouts, daily targets, and 7-day meal plan.'
-                : 'Preview your personalized Day 1 plan below, or unlock Pro ($9.99/mo) to save and track everything.'}
+              {plan === 'pro' ? (
+                'Finish your 60-second setup to build your custom workouts, daily targets, and 7-day meal plan.'
+              ) : (
+                <>
+                  Preview your personalized Day 1 plan below, or unlock Pro ($9.99/mo
+                  <LocalCurrencyPrice />) to save and track everything.
+                </>
+              )}
             </p>
           </div>
 
@@ -162,7 +168,7 @@ export function DashboardClient() {
               {
                 href: '/foods',
                 title: '327+ Global Foods Database',
-                desc: 'Browse calories, macros & micronutrients across Indian, UK, EU & US foods.',
+                desc: 'Browse calories, macros & micronutrients across everyday & international foods.',
                 icon: Utensils,
               },
               {
@@ -174,7 +180,7 @@ export function DashboardClient() {
               {
                 href: '/guides',
                 title: 'Nutrition & Split Guides',
-                desc: 'Read meal-plan guides, Indian food calorie breakdowns & split comparisons.',
+                desc: 'Read meal-plan guides, macro breakdowns & split comparisons.',
                 icon: BarChart3,
               },
             ].map((tool) => {
@@ -611,7 +617,7 @@ export function DashboardClient() {
             {
               href: '/foods',
               title: 'Food Lookup (327+)',
-              desc: 'Indian, UK, EU & US foods',
+              desc: 'Everyday & international foods',
               icon: Utensils,
             },
           ].map((item) => {

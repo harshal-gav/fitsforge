@@ -3,7 +3,12 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildWebApplicationJsonLd,
+  JsonLd,
+} from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { FitnessCalculatorClient } from '@/components/features/FitnessCalculatorClient';
@@ -11,9 +16,9 @@ import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Free TDEE Calculator (kg & lb)',
+  title: 'Free TDEE & Maintenance Calorie Calculator',
   description:
-    'Calculate your Total Daily Energy Expenditure (TDEE) using the Mifflin-St Jeor equation for fat loss, muscle gain, or maintenance.',
+    'Calculate your Total Daily Energy Expenditure (TDEE) in kg or lb using the Mifflin-St Jeor formula, with fat-loss, maintenance & muscle-gain targets.',
   path: '/calculators/tdee',
   keywords: [
     'TDEE calculator',
@@ -39,15 +44,18 @@ const FAQS = [
 ];
 
 export default function TdeeCalculatorPage() {
-  const webAppJsonLd: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  const webAppJsonLd = buildWebApplicationJsonLd({
     name: 'FitsForge TDEE Calculator',
-    applicationCategory: 'HealthApplication',
-    operatingSystem: 'Web',
-    url: `${BRAND_CONFIG.url}/calculators/tdee`,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  };
+    description:
+      'Free Total Daily Energy Expenditure (TDEE) calculator using Mifflin-St Jeor in kg/cm and lb/ft-in with fat-loss and muscle-gain calorie targets.',
+    path: '/calculators/tdee',
+    featureList: [
+      'Mifflin-St Jeor BMR calculation',
+      '5 physical activity level multipliers (1.2x to 1.9x)',
+      'Metric (kg/cm) and imperial (lb/ft-in) toggle',
+      'Goal calorie targets and Day 1 meal preview',
+    ],
+  });
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
@@ -67,20 +75,42 @@ export default function TdeeCalculatorPage() {
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-10 sm:px-6">
         <div>
           <h1 className="text-3xl font-extrabold text-ink">
-            TDEE Calculator (Total Daily Calories)
+            Free TDEE Calculator (Total Daily Calories)
           </h1>
           <div className="mt-4 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-4 text-sm leading-relaxed text-ink">
-            <strong>Direct Answer:</strong> Your Total Daily Energy Expenditure (TDEE) equals your
-            Mifflin-St Jeor Basal Metabolic Rate multiplied by your activity factor (1.2 to 1.9).
-            Eating at TDEE maintains weight, subtracting 450 kcal drives steady fat loss, and adding
-            250 kcal fuels lean muscle growth.
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              What Is TDEE and How Do You Calculate Maintenance Calories?
+            </h2>
+            <p className="mt-1">
+              Total Daily Energy Expenditure (TDEE) is the total calories you burn each day, found
+              by multiplying your Mifflin-St Jeor BMR by an activity factor from 1.2 (sedentary) to
+              1.9 (athlete). Eating at TDEE maintains weight, subtracting 450 kcal drives fat loss,
+              and adding 250 kcal supports muscle growth.
+            </p>
           </div>
         </div>
 
         <FitnessCalculatorClient mode="tdee" />
 
         <Card padding="lg" className="space-y-4 text-sm leading-relaxed text-ink-muted">
-          <h2 className="text-xl font-bold text-ink">TDEE Activity Multipliers Explained</h2>
+          <h2 className="text-xl font-bold text-ink">How to Use Your TDEE Result in 3 Steps</h2>
+          <ol className="list-decimal space-y-1.5 pl-5">
+            <li>
+              Select metric (<span className="font-mono">kg/cm</span>) or imperial (
+              <span className="font-mono">lb/ft-in</span>) and enter your sex, age, height, and
+              weight.
+            </li>
+            <li>
+              Pick the activity multiplier that best matches both your weekly workouts and daily
+              step count.
+            </li>
+            <li>
+              Track your weight 3–7 mornings per week for 14 days and adjust daily intake by ±150
+              kcal if your 7-day trend stalls.
+            </li>
+          </ol>
+
+          <h2 className="pt-2 text-xl font-bold text-ink">TDEE Activity Multipliers Explained</h2>
           <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-surface-muted/70 text-xs uppercase text-ink-muted">
@@ -127,7 +157,7 @@ export default function TdeeCalculatorPage() {
           </p>
           <p className="text-xs">
             Source: Mifflin MD et al. (1990), <em>American Journal of Clinical Nutrition</em> · Last
-            updated December 22, 2026 ·{' '}
+            updated {BRAND_CONFIG.contentLastUpdatedLabel} ·{' '}
             <Link href="/editorial-policy" className="underline hover:text-ink">
               Editorial Methodology
             </Link>

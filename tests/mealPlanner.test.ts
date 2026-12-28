@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   filterEligibleFoods,
+  FOOD_CATEGORIES,
   generateMealPlan,
   generateSwapMeal,
+  getAllFoods,
+  normalizeCuisinePreference,
 } from '@/lib/generators/mealPlanner';
 import { generateWeeklyReport } from '@/lib/generators/weeklyReport';
 import type { UserProfile } from '@/types';
@@ -10,7 +13,7 @@ import type { UserProfile } from '@/types';
 const sampleProfile: UserProfile = {
   uid: 'u1',
   email: 'test@fitsforge.com',
-  displayName: 'Aarav',
+  displayName: 'Alex',
   goal: 'lose_weight',
   sex: 'male',
   age: 29,
@@ -24,7 +27,7 @@ const sampleProfile: UserProfile = {
   dietPreference: 'vegetarian',
   allergies: ['peanuts'],
   unitSystem: 'metric',
-  cuisinePreference: 'indian',
+  cuisinePreference: 'mixed',
   bmr: 1765,
   tdee: 2736,
   dailyCalorieTarget: 2286,
@@ -37,12 +40,27 @@ const sampleProfile: UserProfile = {
 
 describe('Meal planner & dietary filtering', () => {
   it('excludes allergens and respects vegetarian diet preference', () => {
-    const foods = filterEligibleFoods('vegetarian', ['peanuts', 'dairy'], 'indian');
-    expect(foods.length).toBeGreaterThan(10);
+    const foods = filterEligibleFoods('vegetarian', ['peanuts', 'dairy'], 'mixed');
+    expect(foods.length).toBeGreaterThan(20);
     for (const f of foods) {
       expect(f.dietTags).toContain('vegetarian');
       expect(f.allergens).not.toContain('peanuts');
       expect(f.allergens).not.toContain('dairy');
+    }
+  });
+
+  it('normalizes legacy regional cuisine preferences to general meal styles', () => {
+    expect(normalizeCuisinePreference('indian')).toBe('curries');
+    expect(normalizeCuisinePreference('western')).toBe('bowls_grills');
+    expect(normalizeCuisinePreference('european')).toBe('fresh_plates');
+    expect(normalizeCuisinePreference('mixed')).toBe('mixed');
+    expect(normalizeCuisinePreference(undefined)).toBe('mixed');
+  });
+
+  it('uses general food categories across all built-in foods', () => {
+    const allowed = new Set<string>(FOOD_CATEGORIES);
+    for (const f of getAllFoods()) {
+      expect(allowed.has(f.category)).toBe(true);
     }
   });
 

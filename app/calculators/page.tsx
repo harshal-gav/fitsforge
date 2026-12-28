@@ -15,9 +15,9 @@ import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Free TDEE, BMR, Macro & Protein Calculators',
+  title: 'Free Calorie, TDEE, BMR & Macro Calculators',
   description:
-    'Free Mifflin-St Jeor TDEE, BMR, macro split, keto, and daily protein calculators supporting kg/cm and lb/ft-in with instant meal previews.',
+    'Calculate resting BMR, maintenance TDEE, balanced or keto macros, and daily protein in kg/cm or lb/ft-in using validated Mifflin-St Jeor and ISSN equations.',
   path: '/calculators',
   keywords: [
     'TDEE calculator',
@@ -90,13 +90,20 @@ export default function CalculatorsHubPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-10 sm:px-6 sm:py-14">
         <div>
           <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">
-            Free Fitness &amp; Nutrition Calculators
+            Free Calorie, Macro &amp; Protein Calculators
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
-            Instant browser-side calculators built on the Mifflin-St Jeor equation and peer-reviewed
-            sports nutrition guidelines. Switch freely between metric (kg/cm) and imperial
-            (lb/ft-in) units.
-          </p>
+          <div className="mt-4 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-4 text-sm leading-relaxed text-ink">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              Which Formulas Do FitsForge Fitness Calculators Use?
+            </h2>
+            <p className="mt-1">
+              Every calculator runs free in your browser with instant metric (kg/cm) and imperial
+              (lb/ft-in) switching. Energy targets use the clinical Mifflin-St Jeor (1990) BMR
+              equation with 1.2–1.9 activity multipliers, while protein targets follow International
+              Society of Sports Nutrition (2017) benchmarks (1.4–2.1 g/kg) and include a sample Day
+              1 meal preview.
+            </p>
+          </div>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
@@ -163,7 +170,7 @@ export default function CalculatorsHubPage() {
                   <td className="px-4 py-2.5 font-mono text-ink-muted">
                     14 g per 1,000 kcal (minimum 25 g/day)
                   </td>
-                  <td className="px-4 py-2.5 text-ink-muted">USDA / ICMR-NIN</td>
+                  <td className="px-4 py-2.5 text-ink-muted">USDA / WHO Guidelines</td>
                 </tr>
               </tbody>
             </table>

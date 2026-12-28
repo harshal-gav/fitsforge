@@ -8,6 +8,7 @@ import { canUse, FEATURE_DESCRIPTIONS, type GatedFeature } from '@/lib/config/fe
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { LocalCurrencyPrice } from './LocalCurrencyPrice';
 import { UpgradeButton } from './UpgradeButton';
 
 export interface ProGateProps {
@@ -42,6 +43,7 @@ export function ProGate({ feature, children, blurPreview = false, compact = fals
             </div>
             <span className="inline-flex items-center gap-1 rounded-pill bg-accent-500/15 px-2.5 py-0.5 text-[11px] font-bold text-accent-700 dark:text-accent-300">
               PRO · {BRAND_CONFIG.pricing.pro.label}/mo
+              <LocalCurrencyPrice />
             </span>
             <h3 className="mt-2 text-lg font-bold text-ink">{meta.title}</h3>
             <p className="mt-1.5 text-sm text-ink-muted">{meta.summary}</p>
@@ -84,6 +86,7 @@ export function ProGate({ feature, children, blurPreview = false, compact = fals
               <h3 className="font-bold text-ink">{meta.title}</h3>
               <span className="rounded-pill bg-accent-500/15 px-2 py-0.5 text-[11px] font-bold text-accent-700 dark:text-accent-300">
                 PRO · {BRAND_CONFIG.pricing.pro.label}/mo
+                <LocalCurrencyPrice />
               </span>
             </div>
             <p className="text-sm text-ink-muted">{meta.summary}</p>

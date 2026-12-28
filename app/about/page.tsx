@@ -3,15 +3,15 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import { buildAboutPageJsonLd, buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'About FitsForge — Global Fitness & Nutrition',
+  title: 'About FitsForge — Ad-Free Fitness & Meals',
   description:
-    'Learn how FitsForge builds culturally diverse calorie tracking, workout splits, and allergy-safe meal plans for the US, UK, Europe, and India.',
+    'Learn how FitsForge helps anyone worldwide combine custom workouts, 7-day allergy-safe meal plans, and 327 food nutrition profiles without ads.',
   path: '/about',
 });
 
@@ -19,28 +19,45 @@ export default function AboutPage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <JsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: 'Home', path: '/' },
-          { name: 'About', path: '/about' },
-        ])}
+        data={[
+          buildAboutPageJsonLd(),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'About', path: '/about' },
+          ]),
+        ]}
       />
       <MarketingHeader />
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-12 sm:px-6">
-        <h1 className="text-3xl font-extrabold text-ink">About {BRAND_CONFIG.name}</h1>
+        <h1 className="text-3xl font-extrabold text-ink">
+          About {BRAND_CONFIG.name}: Ad-Free Fitness &amp; Nutrition
+        </h1>
 
         <Card padding="lg" className="space-y-4 text-sm leading-relaxed text-ink-muted">
+          <div className="rounded-xl border border-accent-500/25 bg-accent-500/5 p-4 text-ink">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              What Is FitsForge and Who Is It Built For?
+            </h2>
+            <p className="mt-1">
+              <strong className="text-ink">{BRAND_CONFIG.name}</strong> (
+              <span className="font-mono">fitsforge.com</span>) is an ad-free fitness and nutrition
+              web platform built for anyone worldwide in metric (kg/cm) or imperial (lb/ft-in)
+              units. It provides free calorie/macro calculators, 327 food profiles, and 162 exercise
+              guides alongside a $9.99 USD/month Pro system for custom workouts, 7-day meal plans,
+              daily tracking, and weekly PDF reports.
+            </p>
+          </div>
+
+          <h2 className="pt-2 text-lg font-bold text-ink">
+            Why Build One Ad-Free Workspace Instead of Separate Apps?
+          </h2>
           <p>
-            <strong className="text-ink">{BRAND_CONFIG.name}</strong> is a personal fitness and
-            nutrition web platform built for users across the United States, United Kingdom, Europe,
-            and India.
-          </p>
-          <p>
-            Most fitness trackers either focus exclusively on North American packaged foods or
-            monetize user health logs through intrusive ad networks. {BRAND_CONFIG.name} combines
-            327+ curated regional foods (Indian, UK, European, and US dishes), 162 exercise form
-            guides, rule-based training splits, and 7-day allergy-safe meal plans inside one clean,
-            ad-free fitness workspace.
+            Many fitness trackers focus narrowly on single-country packaged barcodes or monetize
+            user health logs through intrusive ad networks, while workout tracking and meal
+            planning sit in separate subscriptions. {BRAND_CONFIG.name} unifies 327 curated everyday
+            and international dishes, 162 exercise form guides, rule-based training splits, and
+            7-day allergy-safe meal plans inside one distraction-free workspace.
           </p>
 
           <h2 className="pt-2 text-lg font-bold text-ink">Private, Ad-Free Account Experience</h2>

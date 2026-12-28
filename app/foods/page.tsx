@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { BRAND_CONFIG } from '@/lib/config/brand';
 import { getAllFoods } from '@/lib/generators/mealPlanner';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import {
@@ -15,32 +16,53 @@ import { PublicFoodDirectory } from '@/components/features/PublicFoodDirectory';
 import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: '327+ Indian, UK, EU & US Food Database',
-  description:
-    'Search calories, protein, carbs, fat, fiber, and micronutrients for 327+ Indian, UK, European, and US foods with vegetarian, vegan, halal & keto filters.',
-  path: '/foods',
-  keywords: [
-    'Indian food calorie database',
-    'calories in paneer dal dosa roti',
-    'UK food calorie lookup',
-    'European nutrition database',
-    'high protein vegetarian foods',
-  ],
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}): Promise<Metadata> {
+  const { q } = await searchParams;
+  const query = typeof q === 'string' ? q.trim() : '';
+  return buildPageMetadata({
+    title: query
+      ? `Food Search: ${query} — Calories & Macros`
+      : 'Global Food Calorie & Macro Database (327 Foods)',
+    description:
+      'Search standardized calories, protein, carbs, fat, fiber & micronutrients across 327 everyday and international foods with vegan, halal & keto filters.',
+    path: '/foods',
+    noindex: Boolean(query),
+    keywords: [
+      'global food calorie database',
+      'food nutrition lookup',
+      'calories and macros database',
+      'international nutrition database',
+      'high protein vegetarian foods',
+    ],
+  });
+}
 
 const FAQS = [
   {
     q: 'How are calories and macros measured in the FitsForge food database?',
-    a: 'All 327+ entries use standardized cooked or ready-to-eat portion sizes cross-referenced against USDA FoodData Central, ICMR-NIN Indian Food Composition Tables (IFCT), and UK CoFID (McCance and Widdowson).',
+    a: 'All 327 entries use standardized cooked or ready-to-eat portion sizes cross-referenced against established public nutrient tables including USDA FoodData Central, UK CoFID (McCance and Widdowson), and ICMR-NIN IFCT.',
   },
   {
     q: 'Can I filter foods for vegetarian, vegan, eggetarian, halal, or keto diets?',
-    a: 'Yes. Every dish carries dietary compatibility tags and top-9 allergen flags so you can filter instantly across Indian, UK, European, and US foods.',
+    a: 'Yes. Every dish carries dietary compatibility tags and top-9 allergen flags so you can filter instantly across all 10 food categories.',
+  },
+  {
+    q: 'How do I calculate my daily calorie and protein goal before logging foods?',
+    a: 'Use our free Mifflin-St Jeor TDEE Calculator or ISSN Protein Calculator to get your daily targets in kg or lb, then log these foods directly inside FitsForge Pro.',
   },
 ];
 
-export default function FoodsIndexPage() {
+export default async function FoodsIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const initialQuery = typeof q === 'string' ? q.trim() : '';
   const foods = getAllFoods();
 
   return (
@@ -60,38 +82,40 @@ export default function FoodsIndexPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
         <div>
           <h1 className="text-3xl font-extrabold text-ink">
-            International Food Calories &amp; Macros Database ({foods.length}+ Dishes)
+            Global Food Calories &amp; Macros Database ({foods.length} Foods)
           </h1>
           <div className="mt-3 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-4 text-sm leading-relaxed text-ink">
-            <strong>Quick Summary:</strong> Every entry below includes standardized cooked or
-            prepared serving sizes, full macronutrients, dietary tags (vegetarian, vegan,
-            eggetarian, halal, keto), allergen alerts, and micronutrients (iron, calcium, potassium,
-            vitamin C). Explore our{' '}
-            <Link href="/guides/indian-food-calorie-tracker" className="font-semibold underline">
-              Indian Food Calorie Guide
-            </Link>{' '}
-            or calculate your daily targets with the{' '}
-            <Link href="/calculators/macro" className="font-semibold underline">
-              Macro Calculator
-            </Link>
-            . Last updated December 22, 2026.{' '}
-            <Link href="/editorial-policy" className="underline hover:text-ink">
-              View data methodology
-            </Link>
-            .
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              What Is Included in the FitsForge Food Database?
+            </h2>
+            <p className="mt-1">
+              FitsForge provides standardized cooked serving sizes, calories, protein, carbs, fat,
+              fiber, and key micronutrients (iron, calcium, potassium, vitamin C) across {foods.length}{' '}
+              everyday and international foods. Filter by vegetarian, vegan, eggetarian, halal, or
+              keto, or use the{' '}
+              <Link href="/calculators/macro" className="font-semibold underline">
+                Macro Calculator
+              </Link>{' '}
+              and{' '}
+              <Link href="/guides/homestyle-food-calorie-tracker" className="font-semibold underline">
+                Homestyle Food Guide
+              </Link>
+              . Last updated {BRAND_CONFIG.contentLastUpdatedLabel} ·{' '}
+              <Link href="/editorial-policy" className="underline hover:text-ink">
+                Data methodology
+              </Link>
+              .
+            </p>
           </div>
         </div>
 
-        <ProPromoBanner
-          compact
-          headline="Log any of these 327+ foods in 1 tap with Pro"
-        />
+        <ProPromoBanner compact headline={`Log any of these ${foods.length} foods in 1 tap with Pro`} />
 
-        <PublicFoodDirectory foods={foods} />
+        <PublicFoodDirectory foods={foods} initialQuery={initialQuery} />
 
         <section className="space-y-3 pt-4">
           <h2 className="text-xl font-bold text-ink">Frequently Asked Questions</h2>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-3">
             {FAQS.map((f) => (
               <Card key={f.q} padding="md">
                 <h3 className="text-sm font-bold text-ink">{f.q}</h3>

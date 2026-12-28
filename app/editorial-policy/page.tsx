@@ -9,9 +9,9 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Editorial & Nutrition Methodology',
+  title: 'Editorial Policy & Nutrition Methodology',
   description:
-    'How FitsForge calculates BMR/TDEE, macro splits, protein ranges, and sources Indian, UK, European, and US food nutrition data.',
+    'How FitsForge calculates Mifflin-St Jeor BMR/TDEE, ISSN protein targets, macro splits, and sources 327 international food nutrition entries.',
   path: '/editorial-policy',
 });
 
@@ -49,25 +49,25 @@ export default function EditorialPolicyPage() {
             <p>
               Active protein recommendations (1.7–2.1 g/kg depending on fat-loss vs muscle-gain
               goal) align with the International Society of Sports Nutrition Position Stand (Jäger
-              et al., 2017), while baseline population minimums reference ICMR-NIN (2020) and WHO
+              et al., 2017), while baseline population minimums reference WHO and public health
               guidelines.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink">3. Regional Food Database Sourcing</h2>
+            <h2 className="text-lg font-bold text-ink">3. Global Food Database Sourcing</h2>
             <p>
-              Our 327+ bundled food items cross-reference public nutrient tables including USDA
-              FoodData Central, the ICMR-NIN Indian Food Composition Tables (IFCT), and UK CoFID
-              (McCance and Widdowson). Cooked homestyle dishes reflect typical home-prepared
-              portions; users can customize servings or log custom entries anytime.
+              Our 327+ bundled food items cross-reference established public nutrient composition
+              tables including USDA FoodData Central, UK CoFID (McCance and Widdowson), and
+              ICMR-NIN IFCT. Cooked homestyle dishes reflect typical home-prepared portions; users
+              can customize servings or log custom entries anytime.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-ink">4. Corrections &amp; Review Process</h2>
             <p>
-              Notice an inaccurate macro value or missing regional staple? Email{' '}
+              Notice an inaccurate macro value or missing everyday staple? Email{' '}
               <a
                 href={`mailto:${BRAND_CONFIG.supportEmail}`}
                 className="font-semibold text-accent-600 underline"

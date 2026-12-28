@@ -3,7 +3,12 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildWebApplicationJsonLd,
+  JsonLd,
+} from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { FitnessCalculatorClient } from '@/components/features/FitnessCalculatorClient';
@@ -11,9 +16,9 @@ import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Macro & Keto Split Calculator',
+  title: 'Free Macro & Keto Calculator (Grams & Ratios)',
   description:
-    'Calculate your daily protein, carbs, fat, and fiber grams for fat loss, muscle gain, or ketogenic diets in metric or imperial units.',
+    'Calculate daily protein, carbs, fat, and fiber grams for fat loss, muscle gain, maintenance, or keto (<40g carbs) in metric or imperial units.',
   path: '/calculators/macro',
   keywords: [
     'macro calculator',
@@ -35,15 +40,17 @@ const FAQS = [
 ];
 
 export default function MacroCalculatorPage() {
-  const webAppJsonLd: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  const webAppJsonLd = buildWebApplicationJsonLd({
     name: 'FitsForge Macro Calculator',
-    applicationCategory: 'HealthApplication',
-    operatingSystem: 'Web',
-    url: `${BRAND_CONFIG.url}/calculators/macro`,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  };
+    description:
+      'Free macronutrient and keto split calculator for protein, carbs, fat, and fiber targets with Day 1 sample meal plan preview.',
+    path: '/calculators/macro',
+    featureList: [
+      'Protein, carbohydrate, fat, and fiber gram targets',
+      'Supports fat loss, muscle gain, maintenance, and keto',
+      'Metric (kg/cm) and imperial (lb/ft-in) support',
+    ],
+  });
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
@@ -63,13 +70,17 @@ export default function MacroCalculatorPage() {
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-10 sm:px-6">
         <div>
           <h1 className="text-3xl font-extrabold text-ink">
-            Macro Calculator (Protein, Carbs, Fat &amp; Fiber)
+            Free Macro Calculator (Protein, Carbs, Fat &amp; Keto)
           </h1>
           <div className="mt-4 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-4 text-sm leading-relaxed text-ink">
-            <strong>Direct Answer:</strong> A balanced macro target starts by setting protein by
-            body weight (1.7–2.1 g/kg), allocating 25–28% of total calories to essential fats (9
-            kcal/g), and filling remaining energy with carbohydrates (4 kcal/g) plus at least 14 g
-            of fiber per 1,000 kcal.
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              How Should You Split Daily Macros for Fat Loss or Muscle Gain?
+            </h2>
+            <p className="mt-1">
+              A balanced macro split anchors protein by body weight (1.7–2.1 g/kg at 4 kcal/g),
+              allocates 25–28% of total calories to essential fats (9 kcal/g), and fills remaining
+              calories with carbohydrates (4 kcal/g) plus at least 14 g of fiber per 1,000 kcal.
+            </p>
           </div>
         </div>
 
@@ -114,7 +125,7 @@ export default function MacroCalculatorPage() {
           <p>
             Check our{' '}
             <Link href="/foods" className="font-semibold text-accent-600 underline">
-              327+ Global Food Database
+              327 Global Food Profiles
             </Link>{' '}
             or read the{' '}
             <Link
@@ -123,7 +134,7 @@ export default function MacroCalculatorPage() {
             >
               High-Protein Vegetarian &amp; Vegan Meal Plan Guide
             </Link>
-            . Last updated December 22, 2026.
+            . Last updated {BRAND_CONFIG.contentLastUpdatedLabel}.
           </p>
         </Card>
 

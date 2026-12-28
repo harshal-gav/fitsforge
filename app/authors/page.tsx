@@ -4,16 +4,16 @@ import type { Metadata } from 'next';
 import { BookOpenCheck, ShieldCheck } from 'lucide-react';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import { buildAuthorsProfilePageJsonLd, buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Authors & Editorial Review Team',
+  title: 'Authors, Editorial Review & Sourcing',
   description:
-    'Meet the FitsForge editorial standards team and see how every calorie formula, regional food entry, and workout split is verified.',
+    'See how the FitsForge Editorial Team verifies calorie equations, 327 food nutrition profiles, and 162 exercise guides against primary scientific sources.',
   path: '/authors',
 });
 
@@ -21,10 +21,13 @@ export default function AuthorsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <JsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: 'Home', path: '/' },
-          { name: 'Authors & Editorial Review', path: '/authors' },
-        ])}
+        data={[
+          buildAuthorsProfilePageJsonLd(),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Authors & Editorial Review', path: '/authors' },
+          ]),
+        ]}
       />
       <MarketingHeader />
 
@@ -37,7 +40,7 @@ export default function AuthorsPage() {
           </p>
         </div>
 
-        <Card padding="lg" className="space-y-4">
+        <Card padding="lg" className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-xl font-bold text-ink">{BRAND_CONFIG.name} Editorial Team</h2>
@@ -50,18 +53,49 @@ export default function AuthorsPage() {
 
           <p className="text-sm leading-relaxed text-ink-muted">
             Every guide, calculator, food profile, and exercise cue published on {BRAND_CONFIG.name}{' '}
-            is compiled directly from peer-reviewed sports science literature and official national
-            nutrient composition tables—including USDA FoodData Central, ICMR-NIN Indian Food
-            Composition Tables (IFCT), UK CoFID, and ISSN Position Stands.
+            is compiled directly from peer-reviewed sports science literature and established public
+            nutrient composition tables—including USDA FoodData Central, UK CoFID, ICMR-NIN IFCT,
+            ACSM resistance training guidelines, and ISSN Position Stands.
           </p>
 
-          <div className="grid gap-3 pt-2 sm:grid-cols-2">
+          <div className="space-y-2 rounded-xl border border-border bg-surface-muted/30 p-4 text-sm text-ink-muted">
+            <h2 className="text-base font-bold text-ink">
+              How Does FitsForge Fact-Check Calculators and Food Entries?
+            </h2>
+            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed sm:text-sm">
+              <li>
+                <strong>Equation Auditing:</strong> Energy expenditure uses Mifflin-St Jeor (1990)
+                and protein ranges follow ISSN (2017) 1.4–2.1 g/kg targets with automated unit tests.
+              </li>
+              <li>
+                <strong>Food Cross-Referencing:</strong> Standardized cooked servings and
+                micronutrients are checked against USDA FoodData Central, UK CoFID, and ICMR-NIN
+                reference tables.
+              </li>
+              <li>
+                <strong>Exercise Mechanics Review:</strong> All 162 movement guides are audited for
+                equipment compatibility, safe setup cues, common errors, and movement swaps.
+              </li>
+              <li>
+                <strong>Community Corrections:</strong> Readers can report any serving or typo via{' '}
+                <a
+                  href={`mailto:${BRAND_CONFIG.supportEmail}`}
+                  className="font-semibold text-accent-600 underline"
+                >
+                  {BRAND_CONFIG.supportEmail}
+                </a>
+                .
+              </li>
+            </ol>
+          </div>
+
+          <div className="grid gap-3 pt-1 sm:grid-cols-2">
             <div className="rounded-xl border border-border bg-surface-muted/40 p-4 text-xs leading-relaxed text-ink-muted">
               <p className="mb-1 flex items-center gap-1.5 font-bold text-ink">
                 <BookOpenCheck className="h-4 w-4 text-accent-500" />
                 Verification Standards
               </p>
-              All formulas match our open unit-tested calculators (Mifflin-St Jeor 1990 BMR, ISSN
+              All formulas match our unit-tested calculators (Mifflin-St Jeor 1990 BMR, ISSN
               1.4–2.1 g/kg protein targets, safe minimum calorie floors).
             </div>
             <div className="rounded-xl border border-border bg-surface-muted/40 p-4 text-xs leading-relaxed text-ink-muted">
@@ -70,7 +104,7 @@ export default function AuthorsPage() {
                 Zero Paid Food Placements
               </p>
               {BRAND_CONFIG.name} accepts no food-brand or supplement sponsorships, ensuring
-              objective recommendations across Indian, UK, European, and US cuisines.
+              objective recommendations across diverse global cuisines and dietary styles.
             </div>
           </div>
 

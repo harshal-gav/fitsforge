@@ -42,7 +42,15 @@ export const dietPreferenceSchema = z.enum([
 
 export const unitSystemSchema = z.enum(['metric', 'imperial']);
 
-export const cuisinePreferenceSchema = z.enum(['mixed', 'indian', 'western', 'european']);
+export const cuisinePreferenceSchema = z.enum([
+  'mixed',
+  'bowls_grills',
+  'fresh_plates',
+  'curries',
+  'indian',
+  'western',
+  'european',
+]);
 
 export const onboardingInputSchema = z.object({
   displayName: z.string().trim().min(1, 'Name is required').max(60),

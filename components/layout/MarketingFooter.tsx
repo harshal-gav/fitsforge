@@ -25,9 +25,9 @@ export function MarketingFooter() {
           </div>
 
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               Tools &amp; Databases
-            </h2>
+            </p>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
               <li>
                 <Link href="/calculators" className="hover:text-ink">
@@ -36,12 +36,12 @@ export function MarketingFooter() {
               </li>
               <li>
                 <Link href="/foods" className="hover:text-ink">
-                  327+ Food Database
+                  327 Food Profiles
                 </Link>
               </li>
               <li>
                 <Link href="/exercises" className="hover:text-ink">
-                  162+ Exercises
+                  162 Exercise Guides
                 </Link>
               </li>
               <li>
@@ -58,7 +58,7 @@ export function MarketingFooter() {
           </div>
 
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">Company</h2>
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">Company</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
               <li>
                 <Link href="/about" className="hover:text-ink">
@@ -81,20 +81,20 @@ export function MarketingFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard" className="hover:text-ink">
-                  Open App
+                <Link href="/calculators/tdee" className="hover:text-ink">
+                  TDEE Calculator
                 </Link>
               </li>
               <li>
-                <Link href="/signup" className="hover:text-ink">
-                  Start Free
+                <Link href="/calculators/macro" className="hover:text-ink">
+                  Macro Calculator
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">Legal</h2>
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">Legal</p>
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
               <li>
                 <Link href="/privacy" className="hover:text-ink">
@@ -133,7 +133,7 @@ export function MarketingFooter() {
           <p>
             © {new Date().getFullYear()} {BRAND_CONFIG.legalEntity}. All rights reserved.
           </p>
-          <p>Built for US, UK, Europe &amp; India · Metric &amp; Imperial Ready</p>
+          <p>Built for Everyone Worldwide · Metric &amp; Imperial Ready</p>
         </div>
       </div>
     </footer>

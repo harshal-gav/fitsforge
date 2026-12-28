@@ -21,6 +21,7 @@ import { Card } from '@/components/ui/Card';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { cn } from '@/lib/utils/cn';
 
 export type CalculatorKind = 'tdee' | 'bmr' | 'macro' | 'protein';
@@ -372,7 +373,8 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
                 href="/pricing"
                 className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
               >
-                Unlock Pro · {BRAND_CONFIG.pricing.pro.label}/mo →
+                Unlock Pro · {BRAND_CONFIG.pricing.pro.label}/mo
+                <LocalCurrencyPrice /> →
               </Link>
             </div>
           </div>
@@ -403,7 +405,10 @@ export function FitnessCalculatorClient({ mode }: { mode: CalculatorKind }) {
                 className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent-600 px-4 text-xs font-bold text-white shadow-soft transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950 sm:text-sm"
               >
                 <Crown className="h-4 w-4" />
-                Get Full 7-Day Plan · {BRAND_CONFIG.pricing.pro.label}/mo
+                <span>
+                  Get Full 7-Day Plan · {BRAND_CONFIG.pricing.pro.label}/mo
+                  <LocalCurrencyPrice className="text-[11px]" />
+                </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>

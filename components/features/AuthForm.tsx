@@ -28,6 +28,7 @@ import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { cn } from '@/lib/utils/cn';
 
 export type AuthMode = 'login' | 'signup' | 'forgot';
@@ -299,7 +300,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <div className="mb-4 rounded-xl border border-accent-500/35 bg-accent-500/10 p-3 text-xs">
             <p className="flex items-center gap-1.5 font-bold text-accent-700 dark:text-accent-300">
               <Crown className="h-3.5 w-3.5" />
-              Step 1 of 2 · Unlock FitsForge Pro ({BRAND_CONFIG.pricing.pro.label}/mo)
+              <span>
+                Step 1 of 2 · Unlock FitsForge Pro ({BRAND_CONFIG.pricing.pro.label}/mo
+                <LocalCurrencyPrice />)
+              </span>
             </p>
             <p className="mt-1 text-ink-muted">
               {mode === 'signup'
@@ -316,8 +320,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         </h1>
         <p className="mt-1.5 text-sm text-ink-muted">
           {mode === 'login' && 'Sign in to access your workouts, nutrition diary, and progress.'}
-          {mode === 'signup' &&
-            'Start free with calculators & food lookup, or upgrade to Pro ($9.99/mo) anytime.'}
+          {mode === 'signup' && (
+            <>
+              Start free with calculators &amp; food lookup, or upgrade to Pro ($9.99/mo
+              <LocalCurrencyPrice />) anytime.
+            </>
+          )}
           {mode === 'forgot' && 'Enter your account email and we will send a reset link.'}
         </p>
 
@@ -351,7 +359,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               type="text"
               required
               autoComplete="name"
-              placeholder="e.g. Aarav / Sarah"
+              placeholder="Your full name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
             />

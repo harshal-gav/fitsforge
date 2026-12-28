@@ -11,9 +11,6 @@ const DISALLOW_PRIVATE = [
   '/reports',
   '/settings',
   '/checkout/',
-  '/login',
-  '/signup',
-  '/forgot-password',
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -60,6 +57,5 @@ export default function robots(): MetadataRoute.Robots {
       disallow: DISALLOW_PRIVATE,
     })),
     sitemap: `${BRAND_CONFIG.url}/sitemap.xml`,
-    host: BRAND_CONFIG.url,
   };
 }

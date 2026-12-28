@@ -14,11 +14,33 @@ export interface BuildPageMetadataOptions {
   includeLlmsAlternate?: boolean;
 }
 
-export function compactSeoTitle(base: string, suffix: string, maxUnbrandedChars = 47): string {
+export function compactSeoTitle(base: string, suffix: string, maxUnbrandedChars = 48): string {
   const full = `${base}${suffix}`;
   if (full.length <= maxUnbrandedChars) return full;
-  if (base.length <= maxUnbrandedChars) return base;
-  return `${base.slice(0, maxUnbrandedChars - 1).trimEnd()}…`;
+
+  // Strip parenthetical details (e.g. "(Turkey Bacon, Eggs, ...)") before ever trimming words
+  const stripped = base.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const candidates = [base, stripped];
+  const suffixes = [suffix, ' Calories & Macros', ' Calories', ' Nutrition', ''];
+
+  for (const cand of candidates) {
+    for (const sfx of suffixes) {
+      const attempt = `${cand}${sfx}`;
+      if (attempt.length <= maxUnbrandedChars) {
+        return attempt;
+      }
+    }
+  }
+
+  // Word-boundary trim so titles never cut mid-word with an ellipsis
+  const words = stripped.split(' ');
+  let acc = '';
+  for (const w of words) {
+    const next = acc ? `${acc} ${w}` : w;
+    if (next.length > maxUnbrandedChars) break;
+    acc = next;
+  }
+  return acc || stripped.slice(0, maxUnbrandedChars).trimEnd();
 }
 
 export function buildPageMetadata({
@@ -45,13 +67,6 @@ export function buildPageMetadata({
       ? undefined
       : {
           canonical: canonicalUrl,
-          languages: {
-            en: canonicalUrl,
-            'en-US': canonicalUrl,
-            'en-GB': canonicalUrl,
-            'en-IN': canonicalUrl,
-            'x-default': canonicalUrl,
-          },
           ...(includeLlmsAlternate
             ? {
                 types: {

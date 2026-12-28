@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { LocalCurrencyPrice } from './LocalCurrencyPrice';
 import { UpgradeButton } from './UpgradeButton';
 
 const DynamicWeightTrendChart = dynamic(
@@ -88,6 +89,7 @@ export function ProFeaturePreview({
               <Badge variant="pro">
                 <Crown className="h-3 w-3" />
                 PRO · {BRAND_CONFIG.pricing.pro.label}/mo
+                <LocalCurrencyPrice />
               </Badge>
               <span className="text-xs font-semibold text-ink-muted">Interactive Sample Below</span>
             </div>
@@ -193,6 +195,10 @@ export function ProFeaturePreview({
             </div>
             <div className="mt-5 border-t border-border pt-4">
               <UpgradeButton className="w-full" label="Build My Custom Workout Plan · $9.99/mo" />
+              <LocalCurrencyPrice
+                variant="pill"
+                className="mt-1.5 block text-center text-ink-muted"
+              />
             </div>
           </Card>
         </div>
@@ -249,9 +255,9 @@ export function ProFeaturePreview({
 
             <div className="mt-5 divide-y divide-border rounded-xl border border-border">
               {[
-                ['Breakfast', 'Moong Dal Chilla + Low-Fat Curd', '385 kcal · P 24g'],
-                ['Lunch', 'Paneer Bhurji + 2 Whole Wheat Roti', '590 kcal · P 36g'],
-                ['Dinner', 'Herb-Roasted Chicken / Tofu Bowl', '540 kcal · P 48g'],
+                ['Breakfast', 'Protein Oats + Mixed Berries', '385 kcal · P 28g'],
+                ['Lunch', 'Chicken, Black Bean & Brown Rice Bowl', '590 kcal · P 44g'],
+                ['Dinner', 'Herb-Roasted Salmon & Sweet Potato', '540 kcal · P 42g'],
               ].map(([slot, name, metaLine]) => (
                 <div key={slot} className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
                   <div>
@@ -277,7 +283,7 @@ export function ProFeaturePreview({
               <ul className="mt-4 space-y-2 text-xs text-ink-muted">
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-500" />
-                  Log 327+ Indian, UK, EU &amp; US foods in 1 tap
+                  Log 327+ everyday &amp; international foods in 1 tap
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-500" />
@@ -291,6 +297,10 @@ export function ProFeaturePreview({
             </div>
             <div className="mt-5">
               <UpgradeButton className="w-full" label="Unlock Daily Diary · $9.99/mo" />
+              <LocalCurrencyPrice
+                variant="pill"
+                className="mt-1.5 block text-center text-ink-muted"
+              />
             </div>
           </Card>
         </div>
@@ -327,28 +337,28 @@ export function ProFeaturePreview({
                 title: 'Overnight Protein Oats + Berries',
                 kcal: '460 kcal · P 34g · C 56g · F 10g',
                 time: '5 min',
-                region: 'UK / US',
+                tag: 'High fiber',
               },
               {
                 slot: 'Lunch',
                 title: 'Paneer Tikka Bowl + Brown Rice',
                 kcal: '640 kcal · P 42g · C 64g · F 22g',
                 time: '20 min',
-                region: 'Indian',
+                tag: 'High protein',
               },
               {
                 slot: 'Dinner',
                 title: 'Grilled Salmon + Roasted Potatoes',
                 kcal: '590 kcal · P 45g · C 48g · F 23g',
                 time: '20 min',
-                region: 'European',
+                tag: 'Omega-3 rich',
               },
               {
                 slot: 'Snacks',
                 title: 'Skyr / Greek Yogurt + Almonds',
                 kcal: '260 kcal · P 22g · C 12g · F 13g',
                 time: '2 min',
-                region: 'Global',
+                tag: 'Quick snack',
               },
             ].map((meal) => (
               <Card key={meal.slot}>
@@ -356,7 +366,7 @@ export function ProFeaturePreview({
                   <Badge variant="accent">{meal.slot}</Badge>
                   <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
                     <Clock className="h-3.5 w-3.5" />
-                    {meal.time} · {meal.region}
+                    {meal.time} · {meal.tag}
                   </span>
                 </div>
                 <h3 className="mt-2.5 text-base font-bold text-ink">{meal.title}</h3>
@@ -421,7 +431,13 @@ export function ProFeaturePreview({
                 </div>
               </div>
             </div>
-            <UpgradeButton className="w-full" label="Track My Weight & Goal Date · $9.99/mo" />
+            <div>
+              <UpgradeButton className="w-full" label="Track My Weight & Goal Date · $9.99/mo" />
+              <LocalCurrencyPrice
+                variant="pill"
+                className="mt-1.5 block text-center text-ink-muted"
+              />
+            </div>
           </Card>
         </div>
       )}
@@ -481,7 +497,13 @@ export function ProFeaturePreview({
                   Export clean weekly PDFs or shareable PNG summary cards in 1 click.
                 </p>
               </div>
-              <UpgradeButton className="w-full" label="Unlock Weekly Reports · $9.99/mo" />
+              <div>
+                <UpgradeButton className="w-full" label="Unlock Weekly Reports · $9.99/mo" />
+                <LocalCurrencyPrice
+                  variant="pill"
+                  className="mt-1.5 block text-center text-ink-muted"
+                />
+              </div>
             </Card>
           </div>
         </div>

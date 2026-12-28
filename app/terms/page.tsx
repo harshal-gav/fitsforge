@@ -6,12 +6,13 @@ import { buildPageMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Terms of Service',
+  title: 'Terms of Service & Pro Billing',
   description:
-    'Terms governing the use of FitsForge fitness calculators, food databases, workout plans, and Pro subscriptions.',
+    'Read the FitsForge Terms of Service covering free calculators, global nutrition databases, workout plans, acceptable use, and Pro billing.',
   path: '/terms',
 });
 
@@ -65,7 +66,8 @@ export default function TermsPage() {
             <h2 className="text-lg font-bold text-ink">3. Subscriptions &amp; Billing</h2>
             <p>
               {BRAND_CONFIG.name} offers a permanent Free tier ({BRAND_CONFIG.pricing.free.label})
-              and an optional Pro Monthly subscription ({BRAND_CONFIG.pricing.pro.label} USD/month)
+              and an optional Pro Monthly subscription ({BRAND_CONFIG.pricing.pro.label} USD/month
+              <LocalCurrencyPrice suffix="/month" />)
               processed via Dodo Payments on a recurring monthly billing cycle.
             </p>
           </section>

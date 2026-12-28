@@ -47,7 +47,7 @@ export const FEATURE_DESCRIPTIONS: Record<
   nutrition_diary: {
     title: 'Daily Food, Protein & Water Log',
     summary:
-      'Log breakfast, lunch, dinner, and snacks from 327+ Indian, UK, European, and US foods — plus quick-add meals, custom recipes, and daily water.',
+      'Log breakfast, lunch, dinner, and snacks from 327+ everyday and international foods — plus quick-add meals, custom recipes, and daily water.',
     freeLimit: 'Read-only food nutrition lookup',
     proBenefit: 'Daily food diary, custom homemade foods, vitamins & water log',
   },

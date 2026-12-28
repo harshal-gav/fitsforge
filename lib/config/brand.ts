@@ -5,9 +5,11 @@ export const BRAND_CONFIG = {
   url: 'https://www.fitsforge.com',
   tagline: 'Simple workouts, real meals, and clear daily progress — all in one ad-free place.',
   description:
-    'Get custom weekly workouts, 7-day meal plans with 327+ Indian, UK, EU & US foods, easy food & weight tracking, and weekly reports for $9.99/mo.',
+    'Ad-free fitness & nutrition platform with free calculators, 327 foods & 162 exercise guides, or Pro ($9.99/mo) for custom workouts, 7-day meal plans & tracking.',
   supportEmail: 'fitsforgesupport@gmail.com',
   legalEntity: 'FitsForge',
+  contentLastUpdated: '2026-12-28',
+  contentLastUpdatedLabel: 'December 28, 2026',
   disclaimer:
     'FitsForge provides general fitness information and is not a substitute for professional medical advice.',
   pricing: {
@@ -18,7 +20,7 @@ export const BRAND_CONFIG = {
       label: '$0',
       period: 'forever',
       description:
-        'Free calorie & protein calculators, 327+ food nutrition lookup, and 162+ exercise form guides.',
+        'Free calorie & protein calculators, 327 food nutrition profiles, and 162 exercise form guides.',
     },
     pro: {
       name: 'Pro',

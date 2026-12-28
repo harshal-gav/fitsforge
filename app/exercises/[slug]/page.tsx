@@ -10,6 +10,7 @@ import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld'
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
@@ -34,9 +35,17 @@ export async function generateMetadata({
   }
 
   const equipLabel = exercise.equipment.replace(/_/g, ' ');
+  const altPart =
+    exercise.alternatives.length > 0 ? ` and ${exercise.alternatives.length} movement swaps` : '';
+  const rawDesc = `How to do ${exercise.name} (${equipLabel}) for ${exercise.primaryMuscle}: step-by-step form cues, mistakes to avoid, ${exercise.defaultSets}x${exercise.defaultReps} rep targets${altPart}.`;
+  const description =
+    rawDesc.length <= 160
+      ? rawDesc
+      : `How to do ${exercise.name} (${equipLabel}) for ${exercise.primaryMuscle}: step-by-step form cues, common mistakes, and ${exercise.defaultSets}x${exercise.defaultReps} rep guide.`;
+
   return buildPageMetadata({
-    title: compactSeoTitle(exercise.name, ': Form & Muscles', 47),
-    description: `How to do ${exercise.name} (${equipLabel}) for ${exercise.primaryMuscle}: step-by-step form cues, common mistakes, and ${exercise.defaultSets}x${exercise.defaultReps} rep guide.`,
+    title: compactSeoTitle(exercise.name, ': Form & Muscles', 48),
+    description,
     path: `/exercises/${exercise.slug}`,
     keywords: [
       `how to do ${exercise.name}`,
@@ -64,13 +73,20 @@ export default async function PublicExerciseDetailPage({
     .map((s) => getExerciseBySlug(s))
     .filter((ex): ex is NonNullable<typeof ex> => Boolean(ex));
 
+  const howToTotalTime =
+    exercise.category === 'core' || exercise.category === 'mobility' || exercise.category === 'cardio'
+      ? 'PT5M'
+      : 'PT10M';
+
   const howToJsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
     name: `How to Perform ${exercise.name}`,
     description: `Proper technique, target muscles (${exercise.primaryMuscle}), and common mistakes for ${exercise.name}.`,
-    totalTime: 'PT10M',
-    tool: [{ '@type': 'HowToTool', name: equipLabel }],
+    totalTime: howToTotalTime,
+    ...(exercise.equipment !== 'bodyweight'
+      ? { tool: [{ '@type': 'HowToTool', name: equipLabel }] }
+      : {}),
     step: exercise.instructions.map((text, idx) => ({
       '@type': 'HowToStep',
       position: idx + 1,
@@ -153,11 +169,19 @@ export default async function PublicExerciseDetailPage({
 
           {/* Direct AEO Answer Summary */}
           <div className="mt-6 rounded-xl border border-accent-500/25 bg-accent-500/5 p-4 text-sm leading-relaxed text-ink">
-            <strong>Quick Summary:</strong> {exercise.name} is a {exercise.difficulty}{' '}
-            {exercise.category} movement targeting the {exercise.primaryMuscle.toLowerCase()} using{' '}
-            {equipLabel}. Most lifters perform {exercise.defaultSets} working sets of{' '}
-            {exercise.defaultReps} reps with {exercise.defaultRestSeconds} seconds rest between
-            sets.
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              What Is {exercise.name} and Which Muscles Does It Target?
+            </h2>
+            <p className="mt-1">
+              {exercise.name} is a {exercise.difficulty} {exercise.category} movement targeting the{' '}
+              {exercise.primaryMuscle.toLowerCase()}
+              {exercise.secondaryMuscles.length > 0
+                ? ` (with secondary work on ${exercise.secondaryMuscles.join(', ').toLowerCase()})`
+                : ''}{' '}
+              using {equipLabel}. Most lifters perform {exercise.defaultSets} working sets of{' '}
+              {exercise.defaultReps} reps with {exercise.defaultRestSeconds} seconds rest between
+              sets.
+            </p>
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -218,7 +242,7 @@ export default async function PublicExerciseDetailPage({
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-ink-muted">
             <span>
-              Last updated: December 22, 2026 ·{' '}
+              Last updated: {BRAND_CONFIG.contentLastUpdatedLabel} ·{' '}
               <Link href="/editorial-policy" className="underline hover:text-ink">
                 Training Methodology
               </Link>{' '}
@@ -231,7 +255,8 @@ export default async function PublicExerciseDetailPage({
               href="/pricing"
               className="font-semibold text-accent-600 hover:underline dark:text-accent-400"
             >
-              Get a Custom {BRAND_CONFIG.name} Workout Plan ($9.99/mo) →
+              Get a Custom {BRAND_CONFIG.name} Workout Plan ($9.99/mo
+              <LocalCurrencyPrice />) →
             </Link>
           </div>
         </Card>

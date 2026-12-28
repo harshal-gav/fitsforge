@@ -20,7 +20,6 @@ import { generateMealPlan } from '@/lib/generators/mealPlanner';
 import { generateWorkoutPlan } from '@/lib/generators/workoutGenerator';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import type {
-  CuisinePreference,
   DietPreference,
   EquipmentOption,
   FitnessGoal,
@@ -31,6 +30,7 @@ import { Card } from '@/components/ui/Card';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { Select } from '@/components/ui/Select';
 import { UnitToggle } from '@/components/ui/UnitToggle';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { UpgradeButton } from '@/components/subscription/UpgradeButton';
 import { cn } from '@/lib/utils/cn';
 
@@ -74,7 +74,6 @@ export function PlanPreviewBuilder({
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const [goal, setGoal] = useState<FitnessGoal>('lose_weight');
   const [dietPreference, setDietPreference] = useState<DietPreference>('omnivore');
-  const [cuisinePreference, setCuisinePreference] = useState<CuisinePreference>('mixed');
   const [setupId, setSetupId] = useState<string>('gym4');
   const [weightInput, setWeightInput] = useState<number | ''>(76);
   const [previewTab, setPreviewTab] = useState<'meals' | 'workout'>('meals');
@@ -128,7 +127,7 @@ export function PlanPreviewBuilder({
       dailyCalorieTarget,
       dietPreference,
       allergies: [],
-      cuisinePreference,
+      cuisinePreference: 'mixed',
     });
 
     return {
@@ -138,7 +137,7 @@ export function PlanPreviewBuilder({
       workoutPlan,
       mealPlan,
     };
-  }, [weightInput, unitSystem, goal, dietPreference, cuisinePreference, setup]);
+  }, [weightInput, unitSystem, goal, dietPreference, setup]);
 
   const sampleDay1Meals = preview.mealPlan.days[0];
   const sampleDay1Workout = preview.workoutPlan.days[0];
@@ -200,20 +199,15 @@ export function PlanPreviewBuilder({
         </Select>
 
         <Select
-          label="3. Food region & workout"
-          value={`${cuisinePreference}:${setupId}`}
-          onChange={(e) => {
-            const [c, s] = e.target.value.split(':');
-            if (c) setCuisinePreference(c as CuisinePreference);
-            if (s) setSetupId(s);
-          }}
+          label="3. Training setup"
+          value={setupId}
+          onChange={(e) => setSetupId(e.target.value)}
         >
-          <option value="mixed:gym4">Global Mix · Gym 4d/wk</option>
-          <option value="indian:gym4">Indian Meals · Gym 4d/wk</option>
-          <option value="indian:home">Indian Meals · Home 3d/wk</option>
-          <option value="european:gym4">European · Gym 4d/wk</option>
-          <option value="western:home">US &amp; UK · Home 3d/wk</option>
-          <option value="mixed:gym5">Global Mix · Gym 5d/wk</option>
+          {TRAINING_SETUPS.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.label}
+            </option>
+          ))}
         </Select>
 
         <NumberInput
@@ -387,7 +381,10 @@ export function PlanPreviewBuilder({
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent-600 px-5 text-sm font-semibold text-white shadow-soft transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
             >
               <Crown className="h-4 w-4" />
-              Unlock Full Plan · {BRAND_CONFIG.pricing.pro.label}/mo
+              <span>
+                Unlock Full Plan · {BRAND_CONFIG.pricing.pro.label}/mo
+                <LocalCurrencyPrice className="text-xs" />
+              </span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           )}

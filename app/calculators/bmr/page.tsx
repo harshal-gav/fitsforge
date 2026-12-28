@@ -3,7 +3,12 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildWebApplicationJsonLd,
+  JsonLd,
+} from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { FitnessCalculatorClient } from '@/components/features/FitnessCalculatorClient';
@@ -11,9 +16,9 @@ import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'BMR Calculator — Mifflin-St Jeor (kg & lb)',
+  title: 'Free BMR Calculator (Mifflin-St Jeor, kg/lb)',
   description:
-    'Calculate your Basal Metabolic Rate (BMR) using the validated Mifflin-St Jeor formula in kg/cm or lb/ft-in.',
+    'Calculate your Basal Metabolic Rate (BMR) in kg/cm or lb/ft-in using the validated Mifflin-St Jeor formula, plus resting calorie benchmarks.',
   path: '/calculators/bmr',
   keywords: [
     'BMR calculator',
@@ -35,15 +40,17 @@ const FAQS = [
 ];
 
 export default function BmrCalculatorPage() {
-  const webAppJsonLd: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  const webAppJsonLd = buildWebApplicationJsonLd({
     name: 'FitsForge BMR Calculator',
-    applicationCategory: 'HealthApplication',
-    operatingSystem: 'Web',
-    url: `${BRAND_CONFIG.url}/calculators/bmr`,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  };
+    description:
+      'Free Basal Metabolic Rate calculator using the Mifflin-St Jeor (1990) equation in metric and imperial units.',
+    path: '/calculators/bmr',
+    featureList: [
+      'Mifflin-St Jeor (1990) resting energy calculation',
+      'Instant kg/cm and lb/ft-in unit switching',
+      'Bridge to maintenance TDEE and meal preview',
+    ],
+  });
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
@@ -63,12 +70,18 @@ export default function BmrCalculatorPage() {
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-10 sm:px-6">
         <div>
           <h1 className="text-3xl font-extrabold text-ink">
-            BMR Calculator (Mifflin-St Jeor Equation)
+            Free BMR Calculator (Mifflin-St Jeor Formula)
           </h1>
           <div className="mt-4 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-4 text-sm leading-relaxed text-ink">
-            <strong>Direct Answer:</strong> Basal Metabolic Rate (BMR) is the daily energy your body
-            needs at complete rest. The Mifflin-St Jeor equation calculates BMR as (10 × weight in
-            kg) + (6.25 × height in cm) − (5 × age) + 5 for males or − 161 for females.
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              What Is Basal Metabolic Rate (BMR) and How Is It Calculated?
+            </h2>
+            <p className="mt-1">
+              Basal Metabolic Rate (BMR) is the daily energy your body burns at complete rest to
+              maintain breathing, circulation, and organ function. The validated Mifflin-St Jeor
+              equation computes BMR as (10 × weight in kg) + (6.25 × height in cm) − (5 × age) + 5
+              for males or − 161 for females.
+            </p>
           </div>
         </div>
 
@@ -104,7 +117,8 @@ export default function BmrCalculatorPage() {
             <Link href="/calculators/tdee" className="font-semibold text-accent-600 underline">
               TDEE Calculator
             </Link>{' '}
-            to estimate your total daily calorie burn. Last updated December 22, 2026.
+            to estimate your total daily calorie burn. Last updated{' '}
+            {BRAND_CONFIG.contentLastUpdatedLabel}.
           </p>
         </Card>
 

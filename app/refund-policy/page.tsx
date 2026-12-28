@@ -8,6 +8,7 @@ import { buildBreadcrumbJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { CancelSubscriptionSection } from '@/components/subscription/CancelSubscriptionSection';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -56,8 +57,15 @@ export default function RefundPolicyPage() {
           <section className="space-y-2.5 border-t border-border pt-4">
             <h2 className="text-lg font-bold text-ink">2. Subscription Cancellation Terms</h2>
             <ul className="space-y-2 text-sm text-ink-muted">
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />
+                <span>
+                  Cancel your {BRAND_CONFIG.name} Pro ({BRAND_CONFIG.pricing.pro.label}/month USD
+                  <LocalCurrencyPrice suffix="/month" />) subscription directly on this page with
+                  immediate confirmation and zero cancellation fees.
+                </span>
+              </li>
               {[
-                `Cancel your ${BRAND_CONFIG.name} Pro (${BRAND_CONFIG.pricing.pro.label}/month USD) subscription directly on this page with immediate confirmation and zero cancellation fees.`,
                 'When cancelled, automatic renewal stops immediately while all Pro workout, macro, meal plan, progress chart, and weekly report features remain unlocked through the end of the billing period you already paid for.',
                 'Once your paid cycle ends, your account returns to Free cleanly while your existing workout and nutrition records stay saved privately on your account.',
               ].map((line) => (
@@ -94,6 +102,7 @@ export default function RefundPolicyPage() {
           </Link>
           <Link
             href="/dashboard"
+            rel="nofollow"
             className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent-600 px-4 text-sm font-semibold text-white transition hover:bg-accent-700 dark:bg-accent-500 dark:text-slate-950"
           >
             Open App

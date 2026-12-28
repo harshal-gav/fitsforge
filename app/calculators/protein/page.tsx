@@ -3,7 +3,12 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { BRAND_CONFIG } from '@/lib/config/brand';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, JsonLd } from '@/lib/seo/jsonld';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildWebApplicationJsonLd,
+  JsonLd,
+} from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { FitnessCalculatorClient } from '@/components/features/FitnessCalculatorClient';
@@ -11,9 +16,9 @@ import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
 import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Daily Protein Intake Calculator',
+  title: 'Daily Protein Calculator (Muscle & Fat Loss)',
   description:
-    'Find your optimal daily protein intake in grams based on body weight, activity, and muscle-gain or fat-loss goals.',
+    'Find your daily protein intake target in grams using ISSN sports nutrition ranges (1.4–2.1 g/kg) and WHO baselines in kg or lb.',
   path: '/calculators/protein',
   keywords: [
     'protein intake calculator',
@@ -35,15 +40,17 @@ const FAQS = [
 ];
 
 export default function ProteinCalculatorPage() {
-  const webAppJsonLd: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  const webAppJsonLd = buildWebApplicationJsonLd({
     name: 'FitsForge Protein Intake Calculator',
-    applicationCategory: 'HealthApplication',
-    operatingSystem: 'Web',
-    url: `${BRAND_CONFIG.url}/calculators/protein`,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  };
+    description:
+      'Free daily protein intake calculator comparing WHO sedentary baselines (0.83 g/kg) against ISSN muscle-gain and fat-loss targets (1.4–2.1 g/kg).',
+    path: '/calculators/protein',
+    featureList: [
+      'ISSN active protein target (1.4–2.1 g/kg)',
+      'WHO/FAO sedentary baseline (0.83 g/kg)',
+      'Metric (kg) and imperial (lb) conversion',
+    ],
+  });
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
@@ -62,11 +69,18 @@ export default function ProteinCalculatorPage() {
 
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-10 sm:px-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-ink">Daily Protein Intake Calculator</h1>
+          <h1 className="text-3xl font-extrabold text-ink">
+            Daily Protein Intake Calculator (g/kg &amp; g/lb)
+          </h1>
           <div className="mt-4 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-4 text-sm leading-relaxed text-ink">
-            <strong>Direct Answer:</strong> Sedentary adults need at least 0.83 g/kg of protein per
-            day (ICMR-NIN / WHO baseline), whereas active adults building muscle or losing fat
-            perform best at 1.4 to 2.1 g/kg per day (ISSN Position Stand).
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              How Much Protein Should You Eat Per Day?
+            </h2>
+            <p className="mt-1">
+              Sedentary adults need at least 0.83 g of protein per kg of body weight daily (WHO/FAO
+              baseline) to prevent deficiency, while active adults building muscle or cutting fat
+              perform best at 1.4 to 2.1 g/kg per day (0.64–0.95 g/lb) per the ISSN Position Stand.
+            </p>
           </div>
         </div>
 
@@ -104,8 +118,9 @@ export default function ProteinCalculatorPage() {
           </div>
           <p className="text-xs">
             References: Jäger R et al. (2017),{' '}
-            <em>Journal of the International Society of Sports Nutrition</em> · ICMR-NIN (2020)
-            Recommended Dietary Allowances · Last updated December 22, 2026 ·{' '}
+            <em>Journal of the International Society of Sports Nutrition</em> · WHO / FAO (2007)
+            Protein &amp; Amino Acid Requirements · Last updated {BRAND_CONFIG.contentLastUpdatedLabel}{' '}
+            ·{' '}
             <Link href="/editorial-policy" className="underline hover:text-ink">
               Methodology
             </Link>

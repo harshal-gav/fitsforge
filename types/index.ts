@@ -37,7 +37,14 @@ export type DietPreference =
 
 export type UnitSystem = 'metric' | 'imperial';
 
-export type CuisinePreference = 'mixed' | 'indian' | 'western' | 'european';
+export type CuisinePreference =
+  | 'mixed'
+  | 'bowls_grills'
+  | 'fresh_plates'
+  | 'curries'
+  | 'indian'
+  | 'western'
+  | 'european';
 
 export interface MacroTargets {
   proteinG: number;

@@ -27,6 +27,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { useUnits } from '@/hooks/useUnits';
 import { useAppStore } from '@/store/useAppStore';
 import { PlanBadge } from '@/components/subscription/PlanBadge';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { UnitToggle } from '@/components/ui/UnitToggle';
 import { ThemeToggle } from './ThemeProvider';
 import { cn } from '@/lib/utils/cn';
@@ -188,6 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
                 <span>{BRAND_CONFIG.pricing.pro.label}/mo</span>
               </div>
+              <LocalCurrencyPrice variant="pill" className="block" />
               <p className="mt-1 text-[11px] opacity-90">
                 Custom workouts, 7-day meals &amp; daily tracking
               </p>
@@ -280,7 +282,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Crown className="h-4 w-4" />
                     Unlock FitsForge Pro
                   </span>
-                  <span>{BRAND_CONFIG.pricing.pro.label}/mo</span>
+                  <span>
+                    {BRAND_CONFIG.pricing.pro.label}/mo
+                    <LocalCurrencyPrice className="text-xs" />
+                  </span>
                 </div>
                 <p className="mt-1 text-xs opacity-90">
                   Custom workouts, 7-day meal plans, daily food &amp; weight tracking — 100% ad-free.

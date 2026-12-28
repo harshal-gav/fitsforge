@@ -10,11 +10,13 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildFoodNutritionJsonLd,
+  formatFoodServingLabel,
   JsonLd,
 } from '@/lib/seo/jsonld';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { ProPromoBanner } from '@/components/subscription/ProPromoBanner';
+import { LocalCurrencyPrice } from '@/components/subscription/LocalCurrencyPrice';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
@@ -39,16 +41,23 @@ export async function generateMetadata({
     });
   }
 
+  const servingText = formatFoodServingLabel(food.servingLabel, food.servingGrams);
+  const rawDesc = `${food.name} (${servingText}) has ${food.calories} kcal, ${food.proteinG}g protein, ${food.carbsG}g carbs, ${food.fatG}g fat & ${food.fiberG}g fiber. View macros, portions & diet tags.`;
+  const description =
+    rawDesc.length <= 160
+      ? rawDesc
+      : `${food.name} (${servingText}): ${food.calories} kcal, ${food.proteinG}g protein, ${food.carbsG}g carbs & ${food.fatG}g fat. See portions & diet tags.`;
+
   return buildPageMetadata({
-    title: compactSeoTitle(food.name, ': Calories & Macros', 47),
-    description: `${food.name} (${food.servingLabel}) has ${food.calories} kcal, ${food.proteinG}g protein, ${food.carbsG}g carbs, ${food.fatG}g fat & ${food.fiberG}g fiber.`,
+    title: compactSeoTitle(food.name, ': Calories & Macros', 48),
+    description,
     path: `/foods/${food.id}`,
     keywords: [
       `${food.name} calories`,
       `${food.name} protein`,
       `${food.name} macros`,
       `${food.name} nutrition facts`,
-      `${food.region} food calories`,
+      `${food.category} calories`,
     ],
   });
 }
@@ -68,14 +77,35 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
   const pctOf2000Kcal = Math.round((food.calories / 2000) * 100);
   const pctOf150Protein = Math.round((food.proteinG / 150) * 100);
 
+  const servingText = formatFoodServingLabel(food.servingLabel, food.servingGrams);
   const related = allFoods
-    .filter((f) => f.id !== food.id && (f.region === food.region || f.category === food.category))
+    .filter((f) => f.id !== food.id && f.category === food.category)
     .slice(0, 6);
+
+  const suggestedGuide = food.dietTags.includes('keto')
+    ? {
+        href: '/guides/keto-low-carb-meal-plan',
+        label: 'Keto & Low-Carb Meal Plan Guide',
+      }
+    : food.dietTags.includes('vegetarian') || food.dietTags.includes('vegan')
+      ? {
+          href: '/guides/high-protein-vegetarian-vegan-eggetarian-meal-plan',
+          label: 'High-Protein Veg & Vegan Meal Plan',
+        }
+      : food.dietTags.includes('halal')
+        ? {
+            href: '/guides/halal-meal-plan-for-muscle-gain',
+            label: 'Halal Meal Plan for Muscle Gain',
+          }
+        : {
+            href: '/guides/everyday-staple-foods-macro-guide',
+            label: 'Everyday Staple Foods Macro Guide',
+          };
 
   const faqs = [
     {
       q: `How many calories are in ${food.name}?`,
-      a: `One standard serving of ${food.name} (${food.servingLabel}, ${food.servingGrams} g) provides ${food.calories} calories (${food.proteinG} g protein, ${food.carbsG} g carbohydrates, ${food.fatG} g fat, and ${food.fiberG} g dietary fiber).`,
+      a: `One standard serving of ${food.name} (${servingText}) provides ${food.calories} calories (${food.proteinG} g protein, ${food.carbsG} g carbohydrates, ${food.fatG} g fat, and ${food.fiberG} g dietary fiber).`,
     },
     {
       q: `Is ${food.name} good for high-protein or weight-loss diets?`,
@@ -119,17 +149,18 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="accent" className="uppercase">
-                  {food.region}
-                </Badge>
-                <Badge variant="outline">{food.category}</Badge>
+                <Badge variant="accent">{food.category}</Badge>
+                {food.dietTags.slice(0, 2).map((tag) => (
+                  <Badge key={tag} variant="outline" className="capitalize">
+                    {tag}
+                  </Badge>
+                ))}
               </div>
               <h1 className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">
                 {food.name} — Calories &amp; Nutrition Facts
               </h1>
               <p className="mt-1 text-sm text-ink-muted">
-                Standard serving: <strong className="text-ink">{food.servingLabel}</strong> (
-                {food.servingGrams} g)
+                Standard serving: <strong className="text-ink">{servingText}</strong>
               </p>
             </div>
             <div className="rounded-2xl border border-accent-500/30 bg-accent-500/10 px-4 py-2.5 text-right">
@@ -142,12 +173,17 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
 
           {/* Direct AEO Answer */}
           <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 p-4 text-sm leading-relaxed text-ink">
-            <strong>Direct Answer:</strong> One serving of {food.name} ({food.servingLabel},{' '}
-            {food.servingGrams} g) contains <strong>{food.calories} kcal</strong> ({pctOf2000Kcal}%
-            of a 2,000 kcal day), <strong>{food.proteinG} g protein</strong> ({proteinPct}% of
-            calories · {pctOf150Protein}% of a 150 g protein goal),{' '}
-            <strong>{food.carbsG} g carbs</strong> ({carbsPct}%),{' '}
-            <strong>{food.fatG} g fat</strong> ({fatPct}%), and <strong>{food.fiberG} g fiber</strong>.
+            <h2 className="text-xs font-bold uppercase tracking-wider text-accent-700 dark:text-accent-300">
+              How Many Calories and Macros Are in {food.name}?
+            </h2>
+            <p className="mt-1">
+              One serving of {food.name} ({servingText}) contains{' '}
+              <strong>{food.calories} kcal</strong> ({pctOf2000Kcal}% of a 2,000 kcal day),{' '}
+              <strong>{food.proteinG} g protein</strong> ({proteinPct}% of calories ·{' '}
+              {pctOf150Protein}% of a 150 g protein goal), <strong>{food.carbsG} g carbs</strong> (
+              {carbsPct}%), <strong>{food.fatG} g fat</strong> ({fatPct}%), and{' '}
+              <strong>{food.fiberG} g fiber</strong>.
+            </p>
           </div>
 
           {/* Macro & Micronutrient Grid */}
@@ -262,16 +298,25 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
                   ? food.allergens.join(', ')
                   : 'None flagged in base dish'}
               </p>
-              <div className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
-                <ShieldCheck className="h-4 w-4 text-accent-500" />
+              <div className="mt-4 flex items-start gap-2 text-xs text-ink-muted">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />
                 <span>
-                  See your daily needs in the{' '}
+                  See your daily targets in the{' '}
                   <Link href="/calculators/macro" className="font-semibold text-accent-600 underline">
                     Macro Calculator
                   </Link>{' '}
-                  or log {food.name} with{' '}
+                  or{' '}
+                  <Link href="/calculators/protein" className="font-semibold text-accent-600 underline">
+                    Protein Calculator
+                  </Link>
+                  , read our{' '}
+                  <Link href={suggestedGuide.href} className="font-semibold text-accent-600 underline">
+                    {suggestedGuide.label}
+                  </Link>
+                  , or log {food.name} with{' '}
                   <Link href="/pricing" className="font-semibold text-accent-600 underline">
-                    {BRAND_CONFIG.name} Pro ($9.99/mo)
+                    {BRAND_CONFIG.name} Pro ($9.99/mo
+                    <LocalCurrencyPrice />)
                   </Link>
                   .
                 </span>
@@ -292,7 +337,7 @@ export default async function FoodDetailPage({ params }: { params: Promise<{ id:
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-ink-muted">
             <span>
-              Last updated: December 22, 2026 ·{' '}
+              Last updated: {BRAND_CONFIG.contentLastUpdatedLabel} ·{' '}
               <Link href="/editorial-policy" className="underline hover:text-ink">
                 Sources &amp; Nutrition Methodology
               </Link>
