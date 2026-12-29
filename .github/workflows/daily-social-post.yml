@@ -29,7 +29,7 @@ on:
       platforms:
         description: 'Target platforms to publish the same post to'
         required: false
-        default: all
+        default: youtube
         type: choice
         options:
           - all
@@ -150,7 +150,12 @@ jobs:
           PIPER_PYTHON: .venv-social/bin/python
           PIPER_VOICES_DIR: social/assets/voices
         run: |
-          ARGS=(--out-dir out/social --platforms "${{ inputs.platforms || 'all' }}")
+          # Keep only YouTube Shorts live for now; Instagram & Facebook stay disabled until Meta checkpoint clears.
+          TARGET_PLATFORMS="youtube"
+          if [ "${{ inputs.platforms }}" = "none" ]; then
+            TARGET_PLATFORMS="none"
+          fi
+          ARGS=(--out-dir out/social --platforms "$TARGET_PLATFORMS")
           if [ -n "${{ inputs.date }}" ]; then
             ARGS+=(--date "${{ inputs.date }}")
           fi
