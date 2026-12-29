@@ -2,8 +2,8 @@ name: Hourly Social Reels & Shorts
 
 on:
   schedule:
-    # Runs every hour of every day (24 runs/day)
-    - cron: '0 * * * *'
+    # Off-peak minute (:23) avoids GitHub's heavily congested :00 top-of-hour cron queue
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       date:

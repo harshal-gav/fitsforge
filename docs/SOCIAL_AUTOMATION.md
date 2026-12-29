@@ -1,6 +1,6 @@
 # FitsForge Zero-AI Hourly Reels & Shorts Automation
 
-This pipeline generates **30–60 second vertical (1080×1920, 9:16, 30 fps) H.264/AAC MP4 videos** directly from FitsForge's verified codebase (`data/exercises.json`, `data/foods.json`, `lib/calculators/`, `lib/content/`) using **zero AI APIs** — pure TypeScript, Skia Canvas (`@napi-rs/canvas`), procedural stereo WAV synthesis, and FFmpeg — and publishes the **same video every hour (`0 * * * *`)** across **YouTube Shorts**, **Instagram Reels**, and **Facebook Page Reels** with `$9.99/mo` Pro subscription + `fitsforge.com` promotion on every post.
+This pipeline generates **30–60 second vertical (1080×1920, 9:16, 30 fps) H.264/AAC MP4 videos** directly from FitsForge's verified codebase (`data/exercises.json`, `data/foods.json`, `lib/calculators/`, `lib/content/`) using **zero AI APIs** — pure TypeScript, Skia Canvas (`@napi-rs/canvas`), procedural stereo WAV synthesis, and FFmpeg — and publishes the **same video every hour (`23 * * * *`)** across **YouTube Shorts**, **Instagram Reels**, and **Facebook Page Reels** with `$9.99/mo` Pro subscription + `fitsforge.com` promotion on every post.
 
 ---
 
