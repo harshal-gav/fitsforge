@@ -101,39 +101,40 @@ jobs:
           chmod +x "$HOME/.local/ffmpeg-bin/ffmpeg" "$HOME/.local/ffmpeg-bin/ffprobe"
           echo "$HOME/.local/ffmpeg-bin" >> "$GITHUB_PATH"
 
-      - name: Setup Python for offline Piper voiceover
+      - name: Setup Python for natural Kokoro voiceover
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Cache Piper Python venv
-        id: cache-piper-venv
+      - name: Cache Python voiceover venv
+        id: cache-voice-venv
         uses: actions/cache@v4
         with:
           path: .venv-social
-          key: piper-venv-${{ runner.os }}-py312-v1
+          key: voice-venv-${{ runner.os }}-py312-kokoro-v1
 
-      - name: Install Piper TTS into venv if not cached
+      - name: Install Kokoro-ONNX into venv if not cached
         run: |
-          if [ "${{ steps.cache-piper-venv.outputs.cache-hit }}" != "true" ] || ! .venv-social/bin/python -c "import piper" 2>/dev/null; then
+          if [ "${{ steps.cache-voice-venv.outputs.cache-hit }}" != "true" ] || ! .venv-social/bin/python -c "import kokoro_onnx, soundfile" 2>/dev/null; then
             rm -rf .venv-social
             python -m venv --copies .venv-social
             .venv-social/bin/python -m pip install --upgrade pip
-            .venv-social/bin/pip install piper-tts
+            .venv-social/bin/pip install kokoro-onnx soundfile
           fi
 
-      - name: Cache Piper English voice models
-        id: cache-voices
+      - name: Cache Kokoro v1.0 natural voice models
+        id: cache-kokoro
         uses: actions/cache@v4
         with:
-          path: social/assets/voices
-          key: piper-voices-en-us-v1
+          path: social/assets/kokoro
+          key: kokoro-models-v1.0
 
-      - name: Download Piper English voice models if not cached
-        if: steps.cache-voices.outputs.cache-hit != 'true'
+      - name: Download Kokoro v1.0 voice models if not cached
+        if: steps.cache-kokoro.outputs.cache-hit != 'true'
         run: |
-          mkdir -p social/assets/voices
-          .venv-social/bin/python -m piper.download_voices --download-dir social/assets/voices en_US-ryan-medium en_US-lessac-medium
+          mkdir -p social/assets/kokoro
+          curl -fsSL -L -o social/assets/kokoro/kokoro-v1.0.onnx "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx"
+          curl -fsSL -L -o social/assets/kokoro/voices-v1.0.bin "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin"
 
       - name: Generate 9:16 video with voice + compatible album music and publish
         env:
@@ -147,8 +148,8 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           FB_GRAPH_API_VERSION: ${{ vars.FB_GRAPH_API_VERSION || 'v22.0' }}
-          PIPER_PYTHON: .venv-social/bin/python
-          PIPER_VOICES_DIR: social/assets/voices
+          KOKORO_PYTHON: .venv-social/bin/python
+          KOKORO_MODELS_DIR: social/assets/kokoro
         run: |
           # Keep only YouTube Shorts live for now; Instagram & Facebook stay disabled until Meta checkpoint clears.
           TARGET_PLATFORMS="youtube"
