@@ -1,0 +1,120 @@
+name: Daily Social Reels & Shorts
+
+on:
+  schedule:
+    # Runs once every day at 13:30 UTC (08:30 EST / 19:00 IST)
+    - cron: '30 13 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Target UTC date (YYYY-MM-DD). Leave blank for today.'
+        required: false
+        type: string
+      format:
+        description: 'Force a specific video format (optional)'
+        required: false
+        type: choice
+        options:
+          - ''
+          - exercise_form
+          - food_spotlight
+          - food_battle
+          - goal_blueprint
+          - fitsforge_promo
+      slug:
+        description: 'Specific exercise/food/promo slug (optional, used with format)'
+        required: false
+        type: string
+      platforms:
+        description: 'Target platforms to publish to'
+        required: false
+        default: both
+        type: choice
+        options:
+          - both
+          - youtube
+          - instagram
+          - none
+      youtube_privacy:
+        description: 'YouTube upload visibility'
+        required: false
+        default: public
+        type: choice
+        options:
+          - public
+          - unlisted
+          - private
+      dry_run:
+        description: 'Render MP4 and skip actual API uploads'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-social-post
+  cancel-in-progress: false
+
+jobs:
+  generate-and-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Generate 9:16 video and publish to socials
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: ${{ inputs.youtube_privacy || 'public' }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_API_VERSION: ${{ vars.IG_GRAPH_API_VERSION || 'v22.0' }}
+        run: |
+          ARGS=(--out-dir out/social)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            ARGS+=(--platforms "${{ inputs.platforms || 'both' }}")
+            if [ -n "${{ inputs.date }}" ]; then
+              ARGS+=(--date "${{ inputs.date }}")
+            fi
+            if [ -n "${{ inputs.format }}" ]; then
+              ARGS+=(--format "${{ inputs.format }}")
+            fi
+            if [ -n "${{ inputs.slug }}" ]; then
+              ARGS+=(--slug "${{ inputs.slug }}")
+            fi
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              ARGS+=(--dry-run)
+            fi
+          else
+            ARGS+=(--platforms both)
+          fi
+          npx tsx social/cli.ts "${ARGS[@]}"
+
+      - name: Upload rendered video and metadata artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitsforge-social-${{ github.run_id }}
+          path: |
+            out/social/*.mp4
+            out/social/*.cover.jpg
+            out/social/*.meta.json
+          retention-days: 14

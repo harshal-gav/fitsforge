@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { synthesizeTrackWavBuffer, SAMPLE_RATE } from '@/social/audio/synth';
+import { buildDailyVideoScript, buildVideoScript } from '@/social/content/builders';
+import {
+  FOOD_BATTLE_PAIRS,
+  FORMAT_ROTATION,
+  GOAL_BLUEPRINT_PRESETS,
+  getPromoPresets,
+  getTopicsForFormat,
+  parseUtcDateDays,
+  selectDailyTopic,
+} from '@/social/content/catalog';
+import { publishInstagramReel } from '@/social/publishers/instagram';
+import { publishYouTubeShort } from '@/social/publishers/youtube';
+
+describe('social video content pipeline', () => {
+  it('rotates evenly across all 5 formats with unique topics over 35 consecutive days', () => {
+    const startDays = parseUtcDateDays('2026-12-29');
+    const seenIds = new Set<string>();
+    const seenFormats = new Set<string>();
+
+    for (let offset = 0; offset < 35; offset += 1) {
+      const dateStr = new Date((startDays + offset) * 86_400_000).toISOString().slice(0, 10);
+      const selection = selectDailyTopic({ date: dateStr });
+      const script = buildVideoScript(selection);
+
+      expect(script.totalDurationSec).toBeGreaterThanOrEqual(30);
+      expect(script.totalDurationSec).toBeLessThanOrEqual(60);
+      expect(script.youtubeTitle.length).toBeLessThanOrEqual(100);
+      expect(script.youtubeTitle).toContain('#Shorts');
+      expect(script.instagramCaption.length).toBeLessThanOrEqual(2200);
+      expect(script.ctaUrl).toContain('fitsforge.com');
+
+      seenFormats.add(script.format);
+      expect(seenIds.has(`${script.format}:${script.slug}`)).toBe(false);
+      seenIds.add(`${script.format}:${script.slug}`);
+    }
+
+    expect(seenFormats.size).toBe(FORMAT_ROTATION.length);
+  });
+
+  it('generates valid 30-60s scripts for every exercise, spotlight food, battle, blueprint, and promo', () => {
+    for (const format of FORMAT_ROTATION) {
+      const topics = getTopicsForFormat(format);
+      expect(topics.length).toBeGreaterThan(0);
+
+      for (const topic of topics) {
+        const script = buildVideoScript({
+          date: '2026-12-29',
+          dayIndex: 0,
+          topic,
+        });
+        expect(script.totalDurationSec).toBeGreaterThanOrEqual(30);
+        expect(script.totalDurationSec).toBeLessThanOrEqual(60);
+        expect(script.scenes.length).toBeGreaterThanOrEqual(4);
+        expect(script.scenes[0]?.kind).toBe('hook');
+        expect(script.scenes[script.scenes.length - 1]?.kind).toBe('cta_card');
+      }
+    }
+
+    expect(FOOD_BATTLE_PAIRS.length).toBeGreaterThanOrEqual(10);
+    expect(GOAL_BLUEPRINT_PRESETS.length).toBeGreaterThanOrEqual(6);
+    expect(getPromoPresets().length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('deterministically builds the same script for the same date', () => {
+    const a = buildDailyVideoScript({ date: '2027-01-15' });
+    const b = buildDailyVideoScript({ date: '2027-01-15' });
+    expect(a).toEqual(b);
+  });
+});
+
+describe('procedural WAV synthesizer', () => {
+  it('writes a valid 16-bit stereo 44.1kHz RIFF WAV buffer with non-silent bounded audio', () => {
+    const durationSec = 4;
+    const wav = synthesizeTrackWavBuffer({
+      durationSec,
+      mood: 'energetic',
+      sceneStartTimesSec: [0, 1.5, 3],
+    });
+
+    const expectedSamples = Math.round(durationSec * SAMPLE_RATE);
+    expect(wav.toString('ascii', 0, 4)).toBe('RIFF');
+    expect(wav.toString('ascii', 8, 12)).toBe('WAVE');
+    expect(wav.byteLength).toBe(44 + expectedSamples * 2 * 2);
+
+    let peak = 0;
+    let nonZeroCount = 0;
+    for (let offset = 44; offset < wav.byteLength; offset += 2) {
+      const sample = Math.abs(wav.readInt16LE(offset));
+      if (sample > 0) {
+        nonZeroCount += 1;
+      }
+      if (sample > peak) {
+        peak = sample;
+      }
+    }
+
+    expect(nonZeroCount).toBeGreaterThan(expectedSamples);
+    expect(peak).toBeGreaterThan(1000);
+    expect(peak).toBeLessThanOrEqual(32767);
+  });
+});
+
+describe('social publishers safety guards', () => {
+  it('skips cleanly when credentials are missing and honors dryRun', async () => {
+    const ytSkipped = await publishYouTubeShort(
+      {
+        videoPath: '/tmp/nonexistent.mp4',
+        title: 'Test #Shorts',
+        description: 'Desc',
+        tags: ['fitness'],
+      },
+      {},
+    );
+    expect(ytSkipped.status).toBe('skipped');
+
+    const ytDry = await publishYouTubeShort(
+      {
+        videoPath: '/tmp/nonexistent.mp4',
+        title: 'Test #Shorts',
+        description: 'Desc',
+        tags: ['fitness'],
+        dryRun: true,
+      },
+      {
+        YOUTUBE_CLIENT_ID: 'cid',
+        YOUTUBE_CLIENT_SECRET: 'csec',
+        YOUTUBE_REFRESH_TOKEN: 'rtok',
+      },
+    );
+    expect(ytDry.status).toBe('skipped');
+    expect(ytDry.reason).toContain('[dry-run]');
+
+    const igSkipped = await publishInstagramReel(
+      {
+        videoPath: '/tmp/nonexistent.mp4',
+        caption: 'Test',
+      },
+      {},
+    );
+    expect(igSkipped.status).toBe('skipped');
+
+    const igDry = await publishInstagramReel(
+      {
+        videoPath: '/tmp/nonexistent.mp4',
+        caption: 'Test',
+        dryRun: true,
+      },
+      {
+        IG_USER_ID: '12345',
+        IG_ACCESS_TOKEN: 'tok',
+      },
+    );
+    expect(igDry.status).toBe('skipped');
+    expect(igDry.reason).toContain('[dry-run]');
+  });
+});

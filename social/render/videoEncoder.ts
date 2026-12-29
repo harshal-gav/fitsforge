@@ -1,0 +1,253 @@
+import { spawn, execFile } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { writeSynthesizedWavFile } from '../audio/synth';
+import { findCustomMusicFiles } from '../content/catalog';
+import type { RenderOutput, VideoScript } from '../types';
+import {
+  createVideoCanvas,
+  renderFrameToCanvas,
+  VIDEO_FPS,
+  VIDEO_HEIGHT,
+  VIDEO_WIDTH,
+} from './canvasRenderer';
+
+const execFileAsync = promisify(execFile);
+
+export interface ProbeResult {
+  durationSec: number;
+  width: number;
+  height: number;
+  videoCodec: string;
+  audioCodec: string;
+}
+
+export async function probeVideoFile(videoPath: string): Promise<ProbeResult> {
+  const { stdout } = await execFileAsync('ffprobe', [
+    '-v',
+    'error',
+    '-show_entries',
+    'format=duration:stream=codec_type,codec_name,width,height',
+    '-of',
+    'json',
+    videoPath,
+  ]);
+
+  const parsed = JSON.parse(stdout) as {
+    format?: { duration?: string };
+    streams?: Array<{
+      codec_type?: string;
+      codec_name?: string;
+      width?: number;
+      height?: number;
+    }>;
+  };
+
+  const videoStream = parsed.streams?.find((s) => s.codec_type === 'video');
+  const audioStream = parsed.streams?.find((s) => s.codec_type === 'audio');
+  if (!videoStream || !audioStream) {
+    throw new Error(
+      `Expected both video and audio streams in "${videoPath}", found: ${JSON.stringify(parsed.streams)}`,
+    );
+  }
+
+  return {
+    durationSec: Number(parsed.format?.duration ?? 0),
+    width: videoStream.width ?? 0,
+    height: videoStream.height ?? 0,
+    videoCodec: videoStream.codec_name ?? '',
+    audioCodec: audioStream.codec_name ?? '',
+  };
+}
+
+export async function renderVideoPackage(
+  script: VideoScript,
+  outDir: string,
+  dayIndex = 0,
+): Promise<RenderOutput> {
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const baseName = script.id;
+  const videoPath = path.join(outDir, `${baseName}.mp4`);
+  const coverPath = path.join(outDir, `${baseName}.cover.jpg`);
+  const audioPath = path.join(outDir, `${baseName}.wav`);
+  const metadataPath = path.join(outDir, `${baseName}.meta.json`);
+
+  // Compute scene start timestamps for transition chimes
+  const sceneStartTimesSec: number[] = [];
+  let accum = 0;
+  for (const scene of script.scenes) {
+    sceneStartTimesSec.push(accum);
+    accum += scene.durationSec;
+  }
+
+  // 1. Prepare deterministic audio (optional custom music track if user placed files, else pure synth WAV)
+  const customTracks = findCustomMusicFiles();
+  const customTrack =
+    customTracks.length > 0 ? customTracks[dayIndex % customTracks.length] : undefined;
+
+  if (!customTrack) {
+    writeSynthesizedWavFile(audioPath, {
+      durationSec: script.totalDurationSec,
+      mood: script.audioMood,
+      sceneStartTimesSec,
+    });
+  }
+
+  const totalFrames = Math.round(script.totalDurationSec * VIDEO_FPS);
+  const canvas = createVideoCanvas();
+
+  // 2. Render crisp hero cover image (frame at t=0.45s so animations are settled)
+  renderFrameToCanvas(canvas, script, 0.45);
+  const coverBuffer = canvas.toBuffer('image/jpeg', 92);
+  fs.writeFileSync(coverPath, coverBuffer);
+
+  // 3. Stream raw RGBA frames directly to FFmpeg stdin
+  const ffmpegArgs: string[] = [
+    '-y',
+    '-f',
+    'rawvideo',
+    '-pixel_format',
+    'rgba',
+    '-video_size',
+    `${VIDEO_WIDTH}x${VIDEO_HEIGHT}`,
+    '-framerate',
+    String(VIDEO_FPS),
+    '-i',
+    'pipe:0',
+  ];
+
+  if (customTrack) {
+    // Custom music track faded cleanly in/out
+    const fadeOutStart = Math.max(0.5, script.totalDurationSec - 1.2).toFixed(2);
+    ffmpegArgs.push(
+      '-stream_loop',
+      '-1',
+      '-i',
+      customTrack,
+      '-filter_complex',
+      `[1:a]atrim=0:${script.totalDurationSec.toFixed(2)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st=${fadeOutStart}:d=1.2,volume=0.72[aout]`,
+      '-map',
+      '0:v',
+      '-map',
+      '[aout]',
+    );
+  } else {
+    ffmpegArgs.push('-i', audioPath, '-map', '0:v', '-map', '1:a');
+  }
+
+  ffmpegArgs.push(
+    '-c:v',
+    'libx264',
+    '-preset',
+    'fast',
+    '-crf',
+    '20',
+    '-profile:v',
+    'high',
+    '-level:v',
+    '4.1',
+    '-pix_fmt',
+    'yuv420p',
+    '-g',
+    String(VIDEO_FPS * 2),
+    '-keyint_min',
+    String(VIDEO_FPS * 2),
+    '-sc_threshold',
+    '0',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '192k',
+    '-ar',
+    '44100',
+    '-ac',
+    '2',
+    '-movflags',
+    '+faststart',
+    '-shortest',
+    videoPath,
+  );
+
+  await new Promise<void>((resolve, reject) => {
+    const proc = spawn('ffmpeg', ffmpegArgs, { stdio: ['pipe', 'ignore', 'pipe'] });
+    let stderrLogs = '';
+
+    proc.stderr.on('data', (chunk: Buffer) => {
+      stderrLogs += chunk.toString();
+    });
+
+    proc.on('error', (err) => {
+      reject(new Error(`Failed to spawn ffmpeg: ${err.message}`));
+    });
+
+    proc.on('close', (code) => {
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(new Error(`ffmpeg exited with code ${code}:\n${stderrLogs.slice(-1500)}`));
+      }
+    });
+
+    (async () => {
+      try {
+        for (let frame = 0; frame < totalFrames; frame += 1) {
+          const timeSec = frame / VIDEO_FPS;
+          renderFrameToCanvas(canvas, script, timeSec);
+          const rawRgba = canvas.data();
+          const ok = proc.stdin.write(rawRgba);
+          if (!ok) {
+            await new Promise<void>((r) => proc.stdin.once('drain', r));
+          }
+        }
+        proc.stdin.end();
+      } catch (err) {
+        proc.kill('SIGKILL');
+        reject(err);
+      }
+    })().catch(reject);
+  });
+
+  // 4. Verify rendered MP4 stream compliance via ffprobe
+  const probe = await probeVideoFile(videoPath);
+  if (probe.width !== VIDEO_WIDTH || probe.height !== VIDEO_HEIGHT) {
+    throw new Error(`Unexpected video dimensions: ${probe.width}x${probe.height}`);
+  }
+  if (probe.durationSec < 30 || probe.durationSec > 60) {
+    throw new Error(
+      `Rendered video duration ${probe.durationSec}s outside 30-60s Shorts/Reels window`,
+    );
+  }
+
+  const stat = fs.statSync(videoPath);
+  const metadataPayload = {
+    script,
+    render: {
+      videoPath,
+      coverPath,
+      audioPath: customTrack ?? audioPath,
+      durationSec: probe.durationSec,
+      width: probe.width,
+      height: probe.height,
+      fps: VIDEO_FPS,
+      videoCodec: probe.videoCodec,
+      audioCodec: probe.audioCodec,
+      sizeBytes: stat.size,
+      customMusicUsed: Boolean(customTrack),
+    },
+  };
+  fs.writeFileSync(metadataPath, JSON.stringify(metadataPayload, null, 2));
+
+  return {
+    videoPath,
+    coverPath,
+    audioPath: customTrack ?? audioPath,
+    metadataPath,
+    durationSec: probe.durationSec,
+    width: probe.width,
+    height: probe.height,
+    fps: VIDEO_FPS,
+    sizeBytes: stat.size,
+  };
+}
