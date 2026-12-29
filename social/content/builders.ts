@@ -52,6 +52,14 @@ function buildHashtags(specific: string[]): string[] {
   return Array.from(new Set(merged)).slice(0, 12);
 }
 
+function buildScriptId(selection: DailySelection, slug: string): string {
+  const timeTag =
+    selection.hour !== undefined
+      ? `${selection.date}T${String(selection.hour).padStart(2, '0')}`
+      : selection.date;
+  return `${timeTag}-${selection.topic.format}-${slug}`;
+}
+
 function finalizeScript(
   partial: Omit<
     VideoScript,
@@ -81,11 +89,12 @@ function finalizeScript(
   const youtubeDescription = [
     partial.summaryLine,
     '',
+    `Unlock FitsForge Pro for $9.99/mo (~$0.33/day, 100% ad-free): custom home/gym workouts, 7-day allergy-safe meal plans, grocery lists & progress tracking -> ${BRAND_CONFIG.url}/pricing`,
+    `Explore free calculators & guides at ${partial.ctaUrl}`,
+    '',
     ...partial.valueLines.map((line) => `- ${line}`),
     '',
-    `Try the free calculators & databases or unlock FitsForge Pro ($9.99/mo) for custom workouts, 7-day meal plans & tracking: ${partial.ctaUrl}`,
-    `Start free at ${BRAND_CONFIG.url}`,
-    '',
+    `Website: ${BRAND_CONFIG.url} | Pro Subscription ($9.99/mo): ${BRAND_CONFIG.url}/pricing`,
     `Disclaimer: ${BRAND_CONFIG.disclaimer}`,
     '',
     hashLine,
@@ -98,8 +107,8 @@ function finalizeScript(
     '',
     ...partial.valueLines.map((line) => `> ${line}`),
     '',
-    `Build your custom workout split + 7-day allergy-safe meal plan at fitsforge.com (Free tools $0 · Pro $9.99/mo, 100% ad-free).`,
-    `Link: ${partial.ctaUrl}`,
+    `Get FitsForge Pro for $9.99/month (~$0.33/day) — custom workouts, 7-day meal plans & daily macro tracking with ZERO ads.`,
+    `Start free or subscribe at fitsforge.com/pricing (${partial.ctaUrl})`,
     '',
     hashLine,
   ].join('\n');
@@ -214,24 +223,24 @@ function buildExerciseScript(selection: DailySelection, exercise: Exercise): Vid
       kind: 'cta_card',
       id: 'cta',
       durationSec: 6,
-      badge: 'FITSFORGE.COM',
-      title: 'Want Custom Workouts Built For Your Gear?',
-      headline: 'Train With Structure',
-      subheadline: 'Auto-generated splits + built-in rest timer + progression',
-      priceTag: 'Free Guide ($0) · Pro $9.99/mo',
+      badge: 'WWW.FITSFORGE.COM',
+      title: 'Unlock Custom Workouts & 7-Day Meals',
+      headline: 'Go Pro at FitsForge',
+      subheadline: 'Custom splits + rest timer + 7-day meal plans (100% ad-free)',
+      priceTag: 'Pro $9.99/mo (~$0.33/day) · Cancel Anytime',
       valueBullets: [
-        '162+ exercise guides free forever at fitsforge.com',
-        'Pro builds your weekly split matched to your gear',
-        'Includes 7-day allergy-safe meal plans ($0.33/day)',
+        '162+ exercise guides & calculators free at fitsforge.com',
+        'Pro ($9.99/mo) builds your custom workouts + 7-day menus',
+        'Syncs across phone & laptop — start at fitsforge.com/pricing',
       ],
-      ctaUrlLabel: `fitsforge.com/exercises/${exercise.slug}`,
+      ctaUrlLabel: 'fitsforge.com/pricing',
       accent: 'emerald',
     },
   ];
 
   const ctaUrl = `${BRAND_CONFIG.url}/exercises/${exercise.slug}`;
   return finalizeScript({
-    id: `${selection.date}-${selection.topic.format}-${exercise.slug}`,
+    id: buildScriptId(selection, exercise.slug),
     date: selection.date,
     format: selection.topic.format,
     slug: exercise.slug,
@@ -361,24 +370,24 @@ function buildFoodSpotlightScript(selection: DailySelection, food: FoodItem): Vi
       kind: 'cta_card',
       id: 'cta',
       durationSec: 6,
-      badge: 'FITSFORGE.COM',
-      title: 'Turn Real Foods Into a 7-Day Plan',
-      headline: 'Eat With Zero Guesswork',
-      subheadline: '327 everyday foods + allergy-safe 7-day menus & grocery list',
-      priceTag: '327 Foods Free ($0) · Pro $9.99/mo',
+      badge: 'WWW.FITSFORGE.COM',
+      title: 'Turn Real Foods Into Your 7-Day Plan',
+      headline: 'Upgrade to FitsForge Pro',
+      subheadline: '327 foods + 7-day allergy-safe meal plans & custom workouts',
+      priceTag: 'Pro $9.99/mo (~$0.33/day) · Cancel Anytime',
       valueBullets: [
         'Filter 7 diets & 9 allergens automatically',
-        '1-tap meal swaps & daily macro diary',
-        'Paired with custom home/gym workout splits',
+        '1-tap meal swaps, grocery list & daily macro log',
+        'Get the complete system at fitsforge.com/pricing',
       ],
-      ctaUrlLabel: `fitsforge.com/foods/${food.id}`,
+      ctaUrlLabel: 'fitsforge.com/pricing',
       accent: 'emerald',
     },
   ];
 
   const ctaUrl = `${BRAND_CONFIG.url}/foods/${food.id}`;
   return finalizeScript({
-    id: `${selection.date}-${selection.topic.format}-${food.id}`,
+    id: buildScriptId(selection, food.id),
     date: selection.date,
     format: selection.topic.format,
     slug: food.id,
@@ -521,24 +530,24 @@ function buildFoodBattleScript(
       kind: 'cta_card',
       id: 'cta',
       durationSec: 6,
-      badge: 'FITSFORGE.COM',
-      title: 'Compare 327 Foods & Build Your Plan',
-      headline: 'Stop Guessing Macros',
-      subheadline: 'Free food explorer + Pro 7-day meal & workout plans',
-      priceTag: 'Free Database ($0) · Pro $9.99/mo',
+      badge: 'WWW.FITSFORGE.COM',
+      title: 'Compare 327 Foods & Automate Your Plan',
+      headline: 'Unlock FitsForge Pro',
+      subheadline: 'Custom workouts + 7-day meal plans + grocery list',
+      priceTag: 'Pro $9.99/mo (~$0.33/day) · 100% Ad-Free',
       valueBullets: [
-        'Compare calories, macros & 5 key micronutrients free',
-        '7-day allergy-safe meal plans with 1-tap swaps',
-        'Custom workouts + progress forecasts ($9.99/mo)',
+        'Compare 327 foods & macro calculators free at fitsforge.com',
+        'Pro generates your 7-day allergy-safe meal & workout plan',
+        'Start today for $9.99/mo at fitsforge.com/pricing',
       ],
-      ctaUrlLabel: 'fitsforge.com/foods',
+      ctaUrlLabel: 'fitsforge.com/pricing',
       accent: 'emerald',
     },
   ];
 
   const ctaUrl = `${BRAND_CONFIG.url}/foods`;
   return finalizeScript({
-    id: `${selection.date}-${selection.topic.format}-${pair.slug}`,
+    id: buildScriptId(selection, pair.slug),
     date: selection.date,
     format: selection.topic.format,
     slug: pair.slug,
@@ -688,24 +697,24 @@ function buildGoalBlueprintScript(
       kind: 'cta_card',
       id: 'cta',
       durationSec: 6,
-      badge: 'FITSFORGE.COM',
-      title: 'Calculate Your Exact Targets in 10 Seconds',
-      headline: 'Your Numbers, Automated',
+      badge: 'WWW.FITSFORGE.COM',
+      title: 'Calculate Targets Free · Automate With Pro',
+      headline: 'Your Plan, Automated',
       subheadline: 'Free calculators -> Pro 7-day meal plans & workout splits',
-      priceTag: 'Calculators Free ($0) · Pro $9.99/mo',
+      priceTag: 'Pro $9.99/mo (~$0.33/day) · Cancel Anytime',
       valueBullets: [
-        'Instant BMR, TDEE, Protein & Macro calculators ($0)',
-        'Pro turns targets into 7-day menus + grocery lists',
-        'Includes custom workouts & weight forecasts ($9.99/mo)',
+        'Free BMR, TDEE & Macro calculators at fitsforge.com',
+        'Pro ($9.99/mo) builds 7-day menus + grocery checklists',
+        'Includes custom workouts & weight forecasts (ad-free)',
       ],
-      ctaUrlLabel: 'fitsforge.com/calculators/macro',
+      ctaUrlLabel: 'fitsforge.com/pricing',
       accent: 'emerald',
     },
   ];
 
   const ctaUrl = `${BRAND_CONFIG.url}/calculators/macro`;
   return finalizeScript({
-    id: `${selection.date}-${selection.topic.format}-${preset.slug}`,
+    id: buildScriptId(selection, preset.slug),
     date: selection.date,
     format: selection.topic.format,
     slug: preset.slug,
@@ -818,13 +827,13 @@ function buildPromoScript(selection: DailySelection, slug: string): VideoScript 
       subheadline: 'Start with free tools ($0) or go Pro for $9.99/mo',
       priceTag: 'Pro $9.99/mo · Cancel Anytime',
       valueBullets: promo.valueBullets,
-      ctaUrlLabel: promo.ctaUrl.replace(/^https?:\/\/(www\.)?/, ''),
+      ctaUrlLabel: 'fitsforge.com/pricing',
       accent: 'emerald',
     },
   ];
 
   return finalizeScript({
-    id: `${selection.date}-${selection.topic.format}-${promo.slug}`,
+    id: buildScriptId(selection, promo.slug),
     date: selection.date,
     format: selection.topic.format,
     slug: promo.slug,
@@ -873,6 +882,7 @@ export function buildVideoScript(selection: DailySelection): VideoScript {
 export function buildDailyVideoScript(
   options: {
     date?: string;
+    hour?: number;
     format?: DailySelection['topic']['format'];
     slug?: string;
     index?: number;

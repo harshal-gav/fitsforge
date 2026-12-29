@@ -408,10 +408,10 @@ function renderBackgroundAndChrome(
     2,
   );
   ctx.fillStyle = '#34d399';
-  setFont(ctx, 'bold', 24);
+  setFont(ctx, 'bold', 23);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Free Calculators + $9.99/mo Pro  |  fitsforge.com', VIDEO_WIDTH / 2, 1587);
+  ctx.fillText('Pro $9.99/mo: Workouts + 7-Day Meals  |  fitsforge.com', VIDEO_WIDTH / 2, 1587);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 }

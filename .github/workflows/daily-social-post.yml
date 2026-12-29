@@ -1,13 +1,17 @@
-name: Daily Social Reels & Shorts
+name: Hourly Social Reels & Shorts
 
 on:
   schedule:
-    # Runs once every day at 13:30 UTC (08:30 EST / 19:00 IST)
-    - cron: '30 13 * * *'
+    # Runs every hour of every day (24 runs/day)
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       date:
         description: 'Target UTC date (YYYY-MM-DD). Leave blank for today.'
+        required: false
+        type: string
+      hour:
+        description: 'Target UTC hour (0-23). Leave blank for current UTC hour.'
         required: false
         type: string
       format:
@@ -26,14 +30,16 @@ on:
         required: false
         type: string
       platforms:
-        description: 'Target platforms to publish to'
+        description: 'Target platforms to publish the same post to'
         required: false
-        default: both
+        default: all
         type: choice
         options:
-          - both
+          - all
           - youtube
           - instagram
+          - facebook
+          - both
           - none
       youtube_privacy:
         description: 'YouTube upload visibility'
@@ -54,7 +60,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: daily-social-post
+  group: hourly-social-post
   cancel-in-progress: false
 
 jobs:
@@ -78,7 +84,7 @@ jobs:
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
-      - name: Generate 9:16 video and publish to socials
+      - name: Generate 9:16 video and publish same post to YouTube, Instagram & Facebook
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -87,12 +93,18 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_GRAPH_API_VERSION: ${{ vars.IG_GRAPH_API_VERSION || 'v22.0' }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_GRAPH_API_VERSION: ${{ vars.FB_GRAPH_API_VERSION || 'v22.0' }}
         run: |
-          ARGS=(--out-dir out/social)
+          ARGS=(--out-dir out/social --hourly)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            ARGS+=(--platforms "${{ inputs.platforms || 'both' }}")
+            ARGS+=(--platforms "${{ inputs.platforms || 'all' }}")
             if [ -n "${{ inputs.date }}" ]; then
               ARGS+=(--date "${{ inputs.date }}")
+            fi
+            if [ -n "${{ inputs.hour }}" ]; then
+              ARGS+=(--hour "${{ inputs.hour }}")
             fi
             if [ -n "${{ inputs.format }}" ]; then
               ARGS+=(--format "${{ inputs.format }}")
@@ -104,7 +116,7 @@ jobs:
               ARGS+=(--dry-run)
             fi
           else
-            ARGS+=(--platforms both)
+            ARGS+=(--platforms all)
           fi
           npx tsx social/cli.ts "${ARGS[@]}"
 
@@ -117,4 +129,4 @@ jobs:
             out/social/*.mp4
             out/social/*.cover.jpg
             out/social/*.meta.json
-          retention-days: 14
+          retention-days: 7

@@ -5,9 +5,11 @@ import { buildVideoScript } from './content/builders';
 import {
   FORMAT_ROTATION,
   formatUtcDate,
+  formatUtcHour,
   parseUtcDateDays,
   selectDailyTopic,
 } from './content/catalog';
+import { publishFacebookPageReel } from './publishers/facebook';
 import { publishInstagramReel } from './publishers/instagram';
 import { publishYouTubeShort, type YouTubePrivacyStatus } from './publishers/youtube';
 import { renderVideoPackage } from './render/videoEncoder';
@@ -15,16 +17,18 @@ import type { PublishResult, VideoFormat } from './types';
 
 interface CliArgs {
   date: string;
+  hour?: number;
+  hourly: boolean;
   format?: VideoFormat;
   slug?: string;
   index?: number;
   outDir: string;
-  platforms: 'none' | 'youtube' | 'instagram' | 'both';
+  platforms: 'none' | 'youtube' | 'instagram' | 'facebook' | 'both' | 'all';
   youtubePrivacy: YouTubePrivacyStatus;
   dryRun: boolean;
   skipRender: boolean;
   strict: boolean;
-  previewScheduleDays?: number;
+  previewScheduleSlots?: number;
 }
 
 function addUtcDays(dateStr: string, deltaDays: number): string {
@@ -39,6 +43,7 @@ function parseArgs(argv: string[]): CliArgs {
 
   const parsed: CliArgs = {
     date: formatUtcDate(),
+    hourly: false,
     outDir: path.resolve(process.cwd(), 'out/social'),
     platforms: 'none',
     youtubePrivacy: defaultPrivacy,
@@ -57,6 +62,20 @@ function parseArgs(argv: string[]): CliArgs {
           parsed.date = next;
           i += 1;
         }
+        break;
+      case '--hour':
+        if (next !== undefined) {
+          const h = Number(next);
+          if (!Number.isInteger(h) || h < 0 || h > 23) {
+            throw new Error(`Invalid --hour "${next}". Expected integer 0-23.`);
+          }
+          parsed.hour = h;
+          parsed.hourly = true;
+          i += 1;
+        }
+        break;
+      case '--hourly':
+        parsed.hourly = true;
         break;
       case '--format':
         if (next) {
@@ -93,8 +112,10 @@ function parseArgs(argv: string[]): CliArgs {
         break;
       case '--platforms':
         if (next) {
-          if (!['none', 'youtube', 'instagram', 'both'].includes(next)) {
-            throw new Error(`Invalid --platforms "${next}". Use: none, youtube, instagram, both.`);
+          if (!['none', 'youtube', 'instagram', 'facebook', 'both', 'all'].includes(next)) {
+            throw new Error(
+              `Invalid --platforms "${next}". Use: none, youtube, instagram, facebook, both, all.`,
+            );
           }
           parsed.platforms = next as CliArgs['platforms'];
           i += 1;
@@ -111,10 +132,10 @@ function parseArgs(argv: string[]): CliArgs {
         break;
       case '--preview-schedule':
         if (next) {
-          parsed.previewScheduleDays = Math.max(1, Math.min(90, Number(next) || 14));
+          parsed.previewScheduleSlots = Math.max(1, Math.min(96, Number(next) || 24));
           i += 1;
         } else {
-          parsed.previewScheduleDays = 14;
+          parsed.previewScheduleSlots = 24;
         }
         break;
       case '--dry-run':
@@ -146,13 +167,15 @@ Usage:
 
 Options:
   --date YYYY-MM-DD          Target calendar date (default: today UTC)
+  --hourly                   Use hourly UTC slot rotation (24 unique posts/day)
+  --hour <0-23>              Explicit UTC hour slot (implies --hourly)
   --format <format>          exercise_form | food_spotlight | food_battle | goal_blueprint | fitsforge_promo
   --slug <slug>              Specific item slug/id inside the selected format
-  --index <n>                Override deterministic day index
+  --index <n>                Override deterministic rotation index
   --out-dir <dir>            Output folder (default: out/social)
-  --platforms <mode>         none | youtube | instagram | both (default: none)
+  --platforms <mode>         none | youtube | instagram | facebook | both | all (default: none)
   --youtube-privacy <mode>   public | unlisted | private (default: public)
-  --preview-schedule <days>  Print upcoming N days of scheduled topics
+  --preview-schedule <n>     Print upcoming N scheduled slots (daily, or hourly with --hourly)
   --skip-render              Build & save metadata JSON without rendering MP4
   --dry-run                  Render MP4 & log platform actions without calling APIs
   --strict                   Exit non-zero if any enabled platform fails or lacks secrets
@@ -170,17 +193,30 @@ function writeGitHubStepSummary(lines: string[]): void {
 async function main(): Promise<void> {
   loadSocialEnv();
   const args = parseArgs(process.argv.slice(2));
+  const resolvedHour = args.hourly ? (args.hour ?? formatUtcHour()) : undefined;
 
-  if (args.previewScheduleDays) {
+  if (args.previewScheduleSlots) {
+    const unitLabel = args.hourly ? 'hour' : 'day';
     console.log(
-      `Upcoming ${args.previewScheduleDays}-day FitsForge Social Schedule from ${args.date}:\n`,
+      `Upcoming ${args.previewScheduleSlots}-${unitLabel} FitsForge Social Schedule from ${args.date}${resolvedHour !== undefined ? `T${String(resolvedHour).padStart(2, '0')}:00Z` : ''}:\n`,
     );
-    for (let offset = 0; offset < args.previewScheduleDays; offset += 1) {
-      const dateStr = addUtcDays(args.date, offset);
-      const sel = selectDailyTopic({ date: dateStr });
+    for (let offset = 0; offset < args.previewScheduleSlots; offset += 1) {
+      let slotDate = args.date;
+      let slotHour: number | undefined;
+      if (resolvedHour !== undefined) {
+        const totalHours = resolvedHour + offset;
+        slotDate = addUtcDays(args.date, Math.floor(totalHours / 24));
+        slotHour = totalHours % 24;
+      } else {
+        slotDate = addUtcDays(args.date, offset);
+      }
+
+      const sel = selectDailyTopic({ date: slotDate, hour: slotHour });
       const script = buildVideoScript(sel);
+      const stamp =
+        slotHour !== undefined ? `${slotDate}T${String(slotHour).padStart(2, '0')}:00Z` : slotDate;
       console.log(
-        `${dateStr} | ${sel.topic.format.padEnd(15)} | ${String(script.totalDurationSec).padStart(2)}s | ${sel.topic.title} (${script.ctaUrl})`,
+        `${stamp} | ${sel.topic.format.padEnd(15)} | ${String(script.totalDurationSec).padStart(2)}s | ${sel.topic.title} (${script.ctaUrl})`,
       );
     }
     return;
@@ -188,14 +224,19 @@ async function main(): Promise<void> {
 
   const selection = selectDailyTopic({
     date: args.date,
+    hour: resolvedHour,
     format: args.format,
     slug: args.slug,
     index: args.index,
   });
   const script = buildVideoScript(selection);
+  const slotStamp =
+    selection.hour !== undefined
+      ? `${selection.date}T${String(selection.hour).padStart(2, '0')}:00Z`
+      : selection.date;
 
   console.log(
-    `[FitsForge Social] Selected topic for ${selection.date} (dayIndex=${selection.dayIndex}):`,
+    `[FitsForge Social] Selected topic for ${slotStamp} (slotIndex=${selection.dayIndex}):`,
   );
   console.log(`  Format:   ${script.format}`);
   console.log(`  Title:    ${script.youtubeTitle}`);
@@ -221,8 +262,11 @@ async function main(): Promise<void> {
   );
 
   const results: PublishResult[] = [];
-  const shouldYouTube = args.platforms === 'youtube' || args.platforms === 'both';
-  const shouldInstagram = args.platforms === 'instagram' || args.platforms === 'both';
+  const shouldYouTube =
+    args.platforms === 'youtube' || args.platforms === 'both' || args.platforms === 'all';
+  const shouldInstagram =
+    args.platforms === 'instagram' || args.platforms === 'both' || args.platforms === 'all';
+  const shouldFacebook = args.platforms === 'facebook' || args.platforms === 'all';
 
   if (shouldYouTube) {
     try {
@@ -236,11 +280,16 @@ async function main(): Promise<void> {
       });
       results.push(yt);
     } catch (err) {
-      results.push({
-        platform: 'youtube',
-        status: 'failed',
-        reason: err instanceof Error ? err.message : String(err),
-      });
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!args.strict && /quotaExceeded|uploadLimitExceeded/i.test(msg)) {
+        results.push({
+          platform: 'youtube',
+          status: 'skipped',
+          reason: `YouTube daily API upload quota/limit reached for today; request a quota increase in Google Cloud Console for 24/day hourly YouTube uploads. (${msg.slice(0, 180)})`,
+        });
+      } else {
+        results.push({ platform: 'youtube', status: 'failed', reason: msg });
+      }
     }
   }
 
@@ -262,6 +311,25 @@ async function main(): Promise<void> {
     }
   }
 
+  if (shouldFacebook) {
+    try {
+      const fb = await publishFacebookPageReel({
+        videoPath: renderOut.videoPath,
+        title: script.coverTitle,
+        description: script.instagramCaption,
+        shareToFeed: true,
+        dryRun: args.dryRun,
+      });
+      results.push(fb);
+    } catch (err) {
+      results.push({
+        platform: 'facebook',
+        status: 'failed',
+        reason: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
   for (const res of results) {
     console.log(
       `[Publish:${res.platform}] status=${res.status}${res.postUrl ? ` url=${res.postUrl}` : ''}${res.reason ? ` (${res.reason})` : ''}`,
@@ -269,11 +337,11 @@ async function main(): Promise<void> {
   }
 
   writeGitHubStepSummary([
-    `## FitsForge Daily Social Video (${script.date})`,
+    `## FitsForge Social Reel / Short (${slotStamp})`,
     `- **Format:** \`${script.format}\``,
     `- **Topic:** ${script.topicLabel}`,
     `- **Duration:** ${renderOut.durationSec.toFixed(1)}s (${renderOut.width}x${renderOut.height} @ ${renderOut.fps}fps)`,
-    `- **CTA:** ${script.ctaUrl}`,
+    `- **Pro Offer:** $9.99/mo · ${script.ctaUrl}`,
     '',
     '### Publishing Results',
     ...(results.length === 0

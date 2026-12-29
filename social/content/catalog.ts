@@ -699,9 +699,14 @@ export function formatUtcDate(date: Date = new Date()): string {
   return date.toISOString().slice(0, 10);
 }
 
+export function formatUtcHour(date: Date = new Date()): number {
+  return date.getUTCHours();
+}
+
 export function selectDailyTopic(
   options: {
     date?: string;
+    hour?: number;
     epochDate?: string;
     format?: VideoFormat;
     slug?: string;
@@ -710,8 +715,20 @@ export function selectDailyTopic(
 ): DailySelection {
   const date = options.date ?? formatUtcDate();
   const epochDate = options.epochDate ?? DEFAULT_EPOCH_DATE;
-  const rawDelta = parseUtcDateDays(date) - parseUtcDateDays(epochDate);
-  const dayIndex = options.index ?? (rawDelta >= 0 ? rawDelta : Math.abs(rawDelta));
+  const rawDays = parseUtcDateDays(date) - parseUtcDateDays(epochDate);
+  const absDays = rawDays >= 0 ? rawDays : Math.abs(rawDays);
+
+  let normalizedHour: number | undefined;
+  let dayIndex: number;
+  if (options.hour !== undefined) {
+    if (!Number.isInteger(options.hour) || options.hour < 0 || options.hour > 23) {
+      throw new Error(`Invalid hour "${options.hour}". Expected integer 0-23.`);
+    }
+    normalizedHour = options.hour;
+    dayIndex = options.index ?? absDays * 24 + normalizedHour;
+  } else {
+    dayIndex = options.index ?? absDays;
+  }
 
   const format: VideoFormat =
     options.format ??
@@ -729,14 +746,14 @@ export function selectDailyTopic(
     if (!matched) {
       throw new Error(`Topic slug "${options.slug}" not found in format "${format}".`);
     }
-    return { date, dayIndex, topic: matched };
+    return { date, hour: normalizedHour, dayIndex, topic: matched };
   }
 
   // When rotating naturally without an explicit format override, advance within the format's cycle.
   const cycleIndex =
     options.format !== undefined ? dayIndex : Math.floor(dayIndex / FORMAT_ROTATION.length);
   const selected = topics[((cycleIndex % topics.length) + topics.length) % topics.length]!;
-  return { date, dayIndex, topic: selected };
+  return { date, hour: normalizedHour, dayIndex, topic: selected };
 }
 
 export function findCustomMusicFiles(

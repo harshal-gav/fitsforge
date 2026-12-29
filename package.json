@@ -12,9 +12,9 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "social:generate": "tsx social/cli.ts",
-    "social:daily": "tsx social/cli.ts --platforms both",
-    "social:preview": "tsx social/cli.ts --preview-schedule 14 --skip-render",
+    "social:generate": "tsx social/cli.ts --hourly",
+    "social:daily": "tsx social/cli.ts --hourly --platforms all",
+    "social:preview": "tsx social/cli.ts --hourly --preview-schedule 24 --skip-render",
     "social:youtube-auth": "tsx social/youtube-auth.ts"
   },
   "dependencies": {

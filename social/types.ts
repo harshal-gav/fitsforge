@@ -148,6 +148,7 @@ export interface TopicEntry {
 
 export interface DailySelection {
   date: string;
+  hour?: number;
   dayIndex: number;
   topic: TopicEntry;
 }
@@ -164,7 +165,7 @@ export interface RenderOutput {
   sizeBytes: number;
 }
 
-export type PlatformTarget = 'youtube' | 'instagram';
+export type PlatformTarget = 'youtube' | 'instagram' | 'facebook';
 
 export interface PublishResult {
   platform: PlatformTarget;

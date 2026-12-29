@@ -10,6 +10,7 @@ import {
   parseUtcDateDays,
   selectDailyTopic,
 } from '@/social/content/catalog';
+import { publishFacebookPageReel } from '@/social/publishers/facebook';
 import { publishInstagramReel } from '@/social/publishers/instagram';
 import { publishYouTubeShort } from '@/social/publishers/youtube';
 
@@ -28,7 +29,11 @@ describe('social video content pipeline', () => {
       expect(script.totalDurationSec).toBeLessThanOrEqual(60);
       expect(script.youtubeTitle.length).toBeLessThanOrEqual(100);
       expect(script.youtubeTitle).toContain('#Shorts');
+      expect(script.youtubeDescription).toContain('$9.99');
+      expect(script.youtubeDescription).toContain('fitsforge.com');
       expect(script.instagramCaption.length).toBeLessThanOrEqual(2200);
+      expect(script.instagramCaption).toContain('$9.99');
+      expect(script.instagramCaption).toContain('fitsforge.com');
       expect(script.ctaUrl).toContain('fitsforge.com');
 
       seenFormats.add(script.format);
@@ -37,6 +42,28 @@ describe('social video content pipeline', () => {
     }
 
     expect(seenFormats.size).toBe(FORMAT_ROTATION.length);
+  });
+
+  it('produces 24 distinct hourly scripts per day promoting $9.99 Pro and fitsforge.com', () => {
+    const seenHourIds = new Set<string>();
+    const seenTopics = new Set<string>();
+
+    for (let hour = 0; hour < 24; hour += 1) {
+      const selection = selectDailyTopic({ date: '2026-12-29', hour });
+      const script = buildVideoScript(selection);
+
+      expect(seenHourIds.has(script.id)).toBe(false);
+      seenHourIds.add(script.id);
+      expect(seenTopics.has(`${script.format}:${script.slug}`)).toBe(false);
+      seenTopics.add(`${script.format}:${script.slug}`);
+
+      const cta = script.scenes[script.scenes.length - 1];
+      expect(cta?.kind).toBe('cta_card');
+      if (cta?.kind === 'cta_card') {
+        expect(cta.priceTag).toContain('$9.99');
+        expect(cta.ctaUrlLabel).toContain('fitsforge.com');
+      }
+    }
   });
 
   it('generates valid 30-60s scripts for every exercise, spotlight food, battle, blueprint, and promo', () => {
@@ -63,9 +90,9 @@ describe('social video content pipeline', () => {
     expect(getPromoPresets().length).toBeGreaterThanOrEqual(5);
   });
 
-  it('deterministically builds the same script for the same date', () => {
-    const a = buildDailyVideoScript({ date: '2027-01-15' });
-    const b = buildDailyVideoScript({ date: '2027-01-15' });
+  it('deterministically builds the same script for the same date and hour', () => {
+    const a = buildDailyVideoScript({ date: '2027-01-15', hour: 14 });
+    const b = buildDailyVideoScript({ date: '2027-01-15', hour: 14 });
     expect(a).toEqual(b);
   });
 });
@@ -154,5 +181,28 @@ describe('social publishers safety guards', () => {
     );
     expect(igDry.status).toBe('skipped');
     expect(igDry.reason).toContain('[dry-run]');
+
+    const fbSkipped = await publishFacebookPageReel(
+      {
+        videoPath: '/tmp/nonexistent.mp4',
+        description: 'Test',
+      },
+      {},
+    );
+    expect(fbSkipped.status).toBe('skipped');
+
+    const fbDry = await publishFacebookPageReel(
+      {
+        videoPath: '/tmp/nonexistent.mp4',
+        description: 'Test',
+        dryRun: true,
+      },
+      {
+        FB_PAGE_ID: '99999',
+        IG_ACCESS_TOKEN: 'tok',
+      },
+    );
+    expect(fbDry.status).toBe('skipped');
+    expect(fbDry.reason).toContain('[dry-run]');
   });
 });
