@@ -1,6 +1,9 @@
 export type VideoFormat =
   'exercise_form' | 'food_spotlight' | 'food_battle' | 'goal_blueprint' | 'fitsforge_promo';
 
+export type ThemeId =
+  'emerald' | 'ocean' | 'amber' | 'crimson' | 'violet' | 'mint' | 'cobalt' | 'volt';
+
 export type AccentTone = 'emerald' | 'sky' | 'amber' | 'rose';
 
 export type AudioMood = 'energetic' | 'clean' | 'versus';
@@ -132,6 +135,8 @@ export interface VideoScript {
   coverSubtitle: string;
   totalDurationSec: number;
   audioMood: AudioMood;
+  audioVariant: number;
+  themeId: ThemeId;
   scenes: VideoScene[];
   ctaUrl: string;
   youtubeTitle: string;

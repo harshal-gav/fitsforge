@@ -7,7 +7,6 @@ import {
   type SKRSContext2D,
 } from '@napi-rs/canvas';
 import type {
-  AccentTone,
   ComparisonTableScene,
   CtaCardScene,
   DuelBarsScene,
@@ -16,6 +15,7 @@ import type {
   MistakeCardsScene,
   StatsGridScene,
   StepListScene,
+  ThemeId,
   VideoScene,
   VideoScript,
 } from '../types';
@@ -42,7 +42,7 @@ function getDotGridCanvas(): Canvas {
   }
   const grid = createCanvas(VIDEO_WIDTH, VIDEO_HEIGHT);
   const gctx = grid.getContext('2d');
-  gctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+  gctx.fillStyle = 'rgba(226, 232, 240, 0.065)';
   for (let gx = 72; gx < VIDEO_WIDTH; gx += 72) {
     for (let gy = 180; gy < 1660; gy += 72) {
       gctx.fillRect(gx, gy, 2, 2);
@@ -71,35 +71,139 @@ export function ensureFontsRegistered(): void {
   fontsRegistered = true;
 }
 
-const ACCENT_PALETTE: Record<
-  AccentTone,
-  { main: string; soft: string; glow: string; border: string }
-> = {
+interface ThemePalette {
+  bgTop: string;
+  bgMid: string;
+  bgBottom: string;
+  cardBg: string;
+  main: string;
+  mainBright: string;
+  mainDark: string;
+  soft: string;
+  glow1: string;
+  glow2: string;
+  border: string;
+  btnText: string;
+}
+
+const THEME_PALETTES: Record<ThemeId, ThemePalette> = {
   emerald: {
+    bgTop: '#060a0f',
+    bgMid: '#0a1420',
+    bgBottom: '#060b10',
+    cardBg: 'rgba(13, 20, 30, 0.9)',
     main: '#10b981',
+    mainBright: '#34d399',
+    mainDark: '#059669',
     soft: 'rgba(16, 185, 129, 0.16)',
-    glow: 'rgba(16, 185, 129, 0.28)',
+    glow1: 'rgba(16, 185, 129, 0.3)',
+    glow2: 'rgba(5, 150, 105, 0.18)',
     border: 'rgba(52, 211, 153, 0.45)',
+    btnText: '#022c22',
   },
-  sky: {
+  ocean: {
+    bgTop: '#050a14',
+    bgMid: '#09162a',
+    bgBottom: '#050b16',
+    cardBg: 'rgba(12, 22, 38, 0.9)',
     main: '#38bdf8',
+    mainBright: '#7dd3fc',
+    mainDark: '#0284c7',
     soft: 'rgba(56, 189, 248, 0.16)',
-    glow: 'rgba(56, 189, 248, 0.26)',
+    glow1: 'rgba(56, 189, 248, 0.3)',
+    glow2: 'rgba(34, 211, 238, 0.18)',
     border: 'rgba(125, 211, 252, 0.45)',
+    btnText: '#082f49',
   },
   amber: {
+    bgTop: '#0e0905',
+    bgMid: '#1c1208',
+    bgBottom: '#0c0804',
+    cardBg: 'rgba(26, 18, 12, 0.9)',
     main: '#f59e0b',
+    mainBright: '#fbbf24',
+    mainDark: '#d97706',
     soft: 'rgba(245, 158, 11, 0.16)',
-    glow: 'rgba(245, 158, 11, 0.26)',
+    glow1: 'rgba(245, 158, 11, 0.28)',
+    glow2: 'rgba(251, 146, 60, 0.18)',
     border: 'rgba(252, 211, 77, 0.45)',
+    btnText: '#291502',
   },
-  rose: {
-    main: '#f43f5e',
-    soft: 'rgba(244, 63, 94, 0.16)',
-    glow: 'rgba(244, 63, 94, 0.26)',
-    border: 'rgba(251, 113, 133, 0.45)',
+  crimson: {
+    bgTop: '#10060a',
+    bgMid: '#1f0b14',
+    bgBottom: '#0d0509',
+    cardBg: 'rgba(28, 14, 22, 0.9)',
+    main: '#fb7185',
+    mainBright: '#fda4af',
+    mainDark: '#e11d48',
+    soft: 'rgba(251, 113, 133, 0.16)',
+    glow1: 'rgba(244, 63, 94, 0.28)',
+    glow2: 'rgba(251, 113, 133, 0.18)',
+    border: 'rgba(253, 164, 175, 0.45)',
+    btnText: '#2e0512',
+  },
+  violet: {
+    bgTop: '#090614',
+    bgMid: '#140d28',
+    bgBottom: '#080512',
+    cardBg: 'rgba(20, 15, 38, 0.9)',
+    main: '#a78bfa',
+    mainBright: '#c4b5fd',
+    mainDark: '#7c3aed',
+    soft: 'rgba(167, 139, 250, 0.16)',
+    glow1: 'rgba(167, 139, 250, 0.28)',
+    glow2: 'rgba(192, 132, 252, 0.18)',
+    border: 'rgba(196, 181, 253, 0.45)',
+    btnText: '#1e0b36',
+  },
+  mint: {
+    bgTop: '#050f0d',
+    bgMid: '#081e1a',
+    bgBottom: '#050d0c',
+    cardBg: 'rgba(10, 26, 24, 0.9)',
+    main: '#2dd4bf',
+    mainBright: '#5eead4',
+    mainDark: '#0d9488',
+    soft: 'rgba(45, 212, 191, 0.16)',
+    glow1: 'rgba(45, 212, 191, 0.28)',
+    glow2: 'rgba(94, 234, 212, 0.18)',
+    border: 'rgba(94, 234, 212, 0.45)',
+    btnText: '#042f2e',
+  },
+  cobalt: {
+    bgTop: '#060816',
+    bgMid: '#0d1430',
+    bgBottom: '#060814',
+    cardBg: 'rgba(14, 20, 42, 0.9)',
+    main: '#60a5fa',
+    mainBright: '#93c5fd',
+    mainDark: '#2563eb',
+    soft: 'rgba(96, 165, 250, 0.16)',
+    glow1: 'rgba(96, 165, 250, 0.28)',
+    glow2: 'rgba(129, 140, 248, 0.18)',
+    border: 'rgba(147, 197, 253, 0.45)',
+    btnText: '#091b42',
+  },
+  volt: {
+    bgTop: '#080c05',
+    bgMid: '#121c09',
+    bgBottom: '#070b04',
+    cardBg: 'rgba(18, 26, 12, 0.9)',
+    main: '#a3e635',
+    mainBright: '#bef264',
+    mainDark: '#65a30d',
+    soft: 'rgba(163, 230, 53, 0.16)',
+    glow1: 'rgba(163, 230, 53, 0.26)',
+    glow2: 'rgba(132, 204, 22, 0.16)',
+    border: 'rgba(190, 242, 100, 0.45)',
+    btnText: '#1a2e05',
   },
 };
+
+function getThemePalette(themeId: ThemeId): ThemePalette {
+  return THEME_PALETTES[themeId] ?? THEME_PALETTES.emerald;
+}
 
 function clamp01(val: number): number {
   return Math.max(0, Math.min(1, val));
@@ -121,7 +225,7 @@ function setFont(ctx: SKRSContext2D, weight: keyof typeof FONT_FAMILIES, sizePx:
   ctx.font = `${sizePx}px ${FONT_FAMILIES[weight]}`;
 }
 
-function wrapTextLines(ctx: SKRSContext2D, text: string, maxWidth: number, maxLines = 6): string[] {
+function wrapTextLines(ctx: SKRSContext2D, text: string, maxWidth: number, maxLines = 4): string[] {
   const words = text.trim().split(/\s+/);
   const lines: string[] = [];
   let current = '';
@@ -153,7 +257,7 @@ function drawWrappedText(
   y: number,
   maxWidth: number,
   lineHeight: number,
-  maxLines = 6,
+  maxLines = 4,
 ): number {
   const lines = wrapTextLines(ctx, text, maxWidth, maxLines);
   for (let i = 0; i < lines.length; i += 1) {
@@ -189,18 +293,17 @@ function drawBadgePill(
   text: string,
   centerX: number,
   y: number,
-  accent: AccentTone,
+  palette: ThemePalette,
 ): number {
-  const palette = ACCENT_PALETTE[accent];
-  setFont(ctx, 'extrabold', 25);
+  setFont(ctx, 'extrabold', 28);
   const textWidth = ctx.measureText(text).width;
-  const pillW = textWidth + 48;
-  const pillH = 52;
+  const pillW = Math.min(920, textWidth + 56);
+  const pillH = 58;
   const x = centerX - pillW / 2;
 
-  drawRoundedCard(ctx, x, y, pillW, pillH, 26, palette.soft, palette.border, 2);
+  drawRoundedCard(ctx, x, y, pillW, pillH, 29, palette.soft, palette.border, 2);
 
-  ctx.fillStyle = palette.main;
+  ctx.fillStyle = palette.mainBright;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, centerX, y + pillH / 2 + 1);
@@ -209,19 +312,26 @@ function drawBadgePill(
   return y + pillH;
 }
 
-function drawCheckIcon(ctx: SKRSContext2D, cx: number, cy: number, r: number, color: string): void {
+function drawCheckIcon(
+  ctx: SKRSContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  fillColor: string,
+  checkColor: string,
+): void {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = color;
+  ctx.fillStyle = fillColor;
   ctx.fill();
 
   ctx.beginPath();
   ctx.moveTo(cx - r * 0.42, cy + r * 0.02);
   ctx.lineTo(cx - r * 0.1, cy + r * 0.34);
   ctx.lineTo(cx + r * 0.44, cy - r * 0.32);
-  ctx.strokeStyle = '#090c12';
-  ctx.lineWidth = Math.max(3, r * 0.22);
+  ctx.strokeStyle = checkColor;
+  ctx.lineWidth = Math.max(4, r * 0.22);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.stroke();
@@ -252,14 +362,20 @@ function drawWarningIcon(
   ctx.restore();
 }
 
-function drawBrandEmblem(ctx: SKRSContext2D, x: number, y: number, size: number): void {
+function drawBrandEmblem(
+  ctx: SKRSContext2D,
+  x: number,
+  y: number,
+  size: number,
+  palette: ThemePalette,
+): void {
   ctx.save();
   const grad = ctx.createLinearGradient(x, y, x + size, y + size);
-  grad.addColorStop(0, '#34d399');
-  grad.addColorStop(1, '#059669');
+  grad.addColorStop(0, palette.mainBright);
+  grad.addColorStop(1, palette.mainDark);
   drawRoundedCard(ctx, x, y, size, size, Math.round(size * 0.26), grad);
 
-  ctx.fillStyle = '#052e16';
+  ctx.fillStyle = palette.btnText;
   setFont(ctx, 'black', Math.round(size * 0.46));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -267,38 +383,41 @@ function drawBrandEmblem(ctx: SKRSContext2D, x: number, y: number, size: number)
   ctx.restore();
 }
 
-function drawSceneHeader(ctx: SKRSContext2D, scene: VideoScene, enterProgress: number): number {
-  const palette = ACCENT_PALETTE[scene.accent];
-  const slideY = (1 - easeOutCubic(enterProgress)) * 28;
-  const startY = 235 + slideY;
+function drawSceneHeader(
+  ctx: SKRSContext2D,
+  scene: VideoScene,
+  enterProgress: number,
+  palette: ThemePalette,
+): number {
+  const slideY = (1 - easeOutCubic(enterProgress)) * 24;
+  const startY = 230 + slideY;
 
   ctx.save();
-  ctx.globalAlpha = 0.15 + 0.85 * easeOutCubic(enterProgress);
+  ctx.globalAlpha = 0.2 + 0.8 * easeOutCubic(enterProgress);
 
-  const badgeBottom = drawBadgePill(ctx, scene.badge, VIDEO_WIDTH / 2, startY, scene.accent);
+  const badgeBottom = drawBadgePill(ctx, scene.badge, VIDEO_WIDTH / 2, startY, palette);
 
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
-  setFont(ctx, 'black', 58);
-  const titleLines = wrapTextLines(ctx, scene.title, 940, 3);
-  let y = badgeBottom + 70;
+  setFont(ctx, 'black', 66);
+  const titleLines = wrapTextLines(ctx, scene.title, 940, 2);
+  let y = badgeBottom + 78;
   for (const line of titleLines) {
     ctx.fillText(line, VIDEO_WIDTH / 2, y);
-    y += 70;
+    y += 78;
   }
 
   if (scene.subtitle) {
-    ctx.fillStyle = '#94a3b8';
-    setFont(ctx, 'medium', 31);
-    y = drawWrappedText(ctx, scene.subtitle, VIDEO_WIDTH / 2, y + 6, 900, 42, 2);
+    ctx.fillStyle = '#cbd5e1';
+    setFont(ctx, 'medium', 36);
+    y = drawWrappedText(ctx, scene.subtitle, VIDEO_WIDTH / 2, y + 6, 900, 46, 2);
   }
 
-  // Thin glowing divider
   ctx.beginPath();
-  ctx.moveTo(VIDEO_WIDTH / 2 - 90, y + 16);
-  ctx.lineTo(VIDEO_WIDTH / 2 + 90, y + 16);
+  ctx.moveTo(VIDEO_WIDTH / 2 - 80, y + 14);
+  ctx.lineTo(VIDEO_WIDTH / 2 + 80, y + 14);
   ctx.strokeStyle = palette.main;
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.stroke();
 
@@ -313,48 +432,43 @@ function renderBackgroundAndChrome(
   sceneIndex: number,
   sceneLocalSec: number,
   sceneDurationSec: number,
-  accent: AccentTone,
+  palette: ThemePalette,
 ): void {
-  const palette = ACCENT_PALETTE[accent];
-
-  // Base dark gradient (#090c12 -> #0d1522)
   const bgGrad = ctx.createLinearGradient(0, 0, 0, VIDEO_HEIGHT);
-  bgGrad.addColorStop(0, '#070a10');
-  bgGrad.addColorStop(0.5, '#0b1220');
-  bgGrad.addColorStop(1, '#070b12');
+  bgGrad.addColorStop(0, palette.bgTop);
+  bgGrad.addColorStop(0.5, palette.bgMid);
+  bgGrad.addColorStop(1, palette.bgBottom);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
-  // Subtle drifting ambient radial glow orbs
   const orb1X = 240 + Math.sin(globalTimeSec * 0.45) * 110;
   const orb1Y = 460 + Math.cos(globalTimeSec * 0.35) * 90;
-  const rad1 = ctx.createRadialGradient(orb1X, orb1Y, 20, orb1X, orb1Y, 540);
-  rad1.addColorStop(0, palette.glow);
-  rad1.addColorStop(1, 'rgba(9, 12, 18, 0)');
+  const rad1 = ctx.createRadialGradient(orb1X, orb1Y, 20, orb1X, orb1Y, 560);
+  rad1.addColorStop(0, palette.glow1);
+  rad1.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = rad1;
   ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
   const orb2X = 860 + Math.cos(globalTimeSec * 0.38) * 100;
   const orb2Y = 1320 + Math.sin(globalTimeSec * 0.42) * 110;
-  const rad2 = ctx.createRadialGradient(orb2X, orb2Y, 20, orb2X, orb2Y, 520);
-  rad2.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
-  rad2.addColorStop(1, 'rgba(9, 12, 18, 0)');
+  const rad2 = ctx.createRadialGradient(orb2X, orb2Y, 20, orb2X, orb2Y, 540);
+  rad2.addColorStop(0, palette.glow2);
+  rad2.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = rad2;
   ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
-  // Subtle architectural dot grid (cached offscreen canvas)
   ctx.drawImage(getDotGridCanvas(), 0, 0);
 
-  // Top safe-zone story progress bars (y = 88)
+  // Top story progress bars
   const barPadding = 64;
-  const gap = 10;
+  const gap = 12;
   const totalBarWidth = VIDEO_WIDTH - barPadding * 2;
   const segmentWidth =
     (totalBarWidth - gap * (script.scenes.length - 1)) / Math.max(1, script.scenes.length);
 
   for (let i = 0; i < script.scenes.length; i += 1) {
     const sx = barPadding + i * (segmentWidth + gap);
-    drawRoundedCard(ctx, sx, 92, segmentWidth, 8, 4, 'rgba(255, 255, 255, 0.16)');
+    drawRoundedCard(ctx, sx, 92, segmentWidth, 9, 4.5, 'rgba(255, 255, 255, 0.16)');
     let fillRatio = 0;
     if (i < sceneIndex) {
       fillRatio = 1;
@@ -362,56 +476,44 @@ function renderBackgroundAndChrome(
       fillRatio = clamp01(sceneLocalSec / Math.max(0.1, sceneDurationSec));
     }
     if (fillRatio > 0) {
-      drawRoundedCard(ctx, sx, 92, Math.max(8, segmentWidth * fillRatio), 8, 4, palette.main);
+      drawRoundedCard(
+        ctx,
+        sx,
+        92,
+        Math.max(9, segmentWidth * fillRatio),
+        9,
+        4.5,
+        palette.mainBright,
+      );
     }
   }
 
-  // Top header row (y = 126)
-  drawBrandEmblem(ctx, 64, 124, 52);
-  ctx.fillStyle = '#f8fafc';
-  setFont(ctx, 'extrabold', 28);
-  ctx.fillText('FitsForge', 132, 159);
+  // Brand header
+  drawBrandEmblem(ctx, 64, 124, 54, palette);
+  ctx.fillStyle = '#ffffff';
+  setFont(ctx, 'black', 30);
+  ctx.fillText('FitsForge', 134, 160);
 
-  // Timer pill on top-right
+  // Timer pill
   const secElapsed = Math.min(Math.floor(globalTimeSec), Math.ceil(script.totalDurationSec));
   const secTotal = Math.round(script.totalDurationSec);
   const timeText = `00:${String(secElapsed).padStart(2, '0')} / 00:${String(secTotal).padStart(2, '0')}`;
-  drawRoundedCard(
-    ctx,
-    790,
-    124,
-    226,
-    48,
-    24,
-    'rgba(15, 20, 30, 0.85)',
-    'rgba(148, 163, 184, 0.25)',
-    1.5,
-  );
-  ctx.fillStyle = '#cbd5e1';
-  setFont(ctx, 'semibold', 22);
+  drawRoundedCard(ctx, 780, 124, 236, 50, 25, palette.cardBg, 'rgba(148, 163, 184, 0.25)', 1.5);
+  ctx.fillStyle = '#e2e8f0';
+  setFont(ctx, 'bold', 24);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(timeText, 903, 149);
+  ctx.fillText(timeText, 898, 150);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 
-  // Bottom safe-zone subtle conversion bar (above Reels/Shorts caption overlay, y = 1560)
-  drawRoundedCard(
-    ctx,
-    180,
-    1555,
-    720,
-    62,
-    31,
-    'rgba(15, 23, 42, 0.86)',
-    'rgba(16, 185, 129, 0.38)',
-    2,
-  );
-  ctx.fillStyle = '#34d399';
-  setFont(ctx, 'bold', 23);
+  // Minimal safe-zone conversion bar
+  drawRoundedCard(ctx, 140, 1550, 800, 68, 34, palette.cardBg, palette.border, 2);
+  ctx.fillStyle = palette.mainBright;
+  setFont(ctx, 'extrabold', 27);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Pro $9.99/mo: Workouts + 7-Day Meals  |  fitsforge.com', VIDEO_WIDTH / 2, 1587);
+  ctx.fillText('fitsforge.com   ·   $9.99/mo Pro App', VIDEO_WIDTH / 2, 1585);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 }
@@ -421,9 +523,8 @@ function renderHookScene(
   scene: HookScene,
   localSec: number,
   globalTimeSec: number,
+  palette: ThemePalette,
 ): void {
-  const palette = ACCENT_PALETTE[scene.accent];
-  // Start almost fully visible at t=0 so frame 0 / thumbnail is crisp!
   const pop = 0.94 + 0.06 * easeOutBack(clamp01(localSec / 0.35));
 
   ctx.save();
@@ -431,92 +532,70 @@ function renderHookScene(
   ctx.scale(pop, pop);
   ctx.translate(-VIDEO_WIDTH / 2, -860);
 
-  const badgeBottom = drawBadgePill(ctx, scene.badge, VIDEO_WIDTH / 2, 310, scene.accent);
+  const badgeBottom = drawBadgePill(ctx, scene.badge, VIDEO_WIDTH / 2, 300, palette);
 
-  ctx.fillStyle = palette.main;
-  setFont(ctx, 'extrabold', 28);
+  ctx.fillStyle = palette.mainBright;
+  setFont(ctx, 'extrabold', 32);
   ctx.textAlign = 'center';
-  ctx.fillText(scene.kicker, VIDEO_WIDTH / 2, badgeBottom + 78);
+  ctx.fillText(scene.kicker, VIDEO_WIDTH / 2, badgeBottom + 76);
 
-  // Massive Hook Headline
+  // Big Minimal Hook Headline
   ctx.fillStyle = '#ffffff';
-  setFont(ctx, 'black', 74);
-  const titleLines = wrapTextLines(ctx, scene.title, 920, 4);
-  let y = badgeBottom + 165;
+  setFont(ctx, 'black', 84);
+  const titleLines = wrapTextLines(ctx, scene.title, 920, 3);
+  let y = badgeBottom + 174;
   for (const line of titleLines) {
     ctx.fillText(line, VIDEO_WIDTH / 2, y);
-    y += 88;
+    y += 96;
   }
 
   if (scene.subtitle) {
     ctx.fillStyle = '#cbd5e1';
-    setFont(ctx, 'medium', 35);
-    y = drawWrappedText(ctx, scene.subtitle, VIDEO_WIDTH / 2, y + 18, 860, 48, 3);
+    setFont(ctx, 'semibold', 38);
+    y = drawWrappedText(ctx, scene.subtitle, VIDEO_WIDTH / 2, y + 18, 860, 50, 2);
   }
 
-  // Hero metric callout card
   if (scene.heroMetric) {
     const cardY = Math.max(y + 42, 920);
-    const cardW = 760;
-    const cardH = 260;
+    const cardW = 780;
+    const cardH = 276;
     const cardX = (VIDEO_WIDTH - cardW) / 2;
 
-    const pulse = 1 + Math.sin(globalTimeSec * 4) * 0.012;
+    const pulse = 1 + Math.sin(globalTimeSec * 4) * 0.014;
     ctx.save();
     ctx.translate(VIDEO_WIDTH / 2, cardY + cardH / 2);
     ctx.scale(pulse, pulse);
     ctx.translate(-VIDEO_WIDTH / 2, -(cardY + cardH / 2));
 
-    drawRoundedCard(
-      ctx,
-      cardX,
-      cardY,
-      cardW,
-      cardH,
-      34,
-      'rgba(15, 20, 30, 0.92)',
-      palette.border,
-      3,
-    );
-    ctx.fillStyle = palette.main;
-    setFont(ctx, 'black', 106);
+    drawRoundedCard(ctx, cardX, cardY, cardW, cardH, 38, palette.cardBg, palette.border, 3);
+    ctx.fillStyle = palette.mainBright;
+    setFont(ctx, 'black', 124);
     ctx.textAlign = 'center';
-    ctx.fillText(scene.heroMetric, VIDEO_WIDTH / 2, cardY + 142);
+    ctx.fillText(scene.heroMetric, VIDEO_WIDTH / 2, cardY + 150);
 
     if (scene.heroUnit) {
-      ctx.fillStyle = '#e2e8f0';
-      setFont(ctx, 'bold', 32);
-      ctx.fillText(scene.heroUnit, VIDEO_WIDTH / 2, cardY + 210);
+      ctx.fillStyle = '#f1f5f9';
+      setFont(ctx, 'bold', 36);
+      ctx.fillText(scene.heroUnit, VIDEO_WIDTH / 2, cardY + 224);
     }
     ctx.restore();
   }
 
-  // Highlight Pills row
   const pills = scene.highlightPills.slice(0, 3);
   if (pills.length > 0) {
-    const pillY = 1280;
-    setFont(ctx, 'bold', 25);
-    const widths = pills.map((p) => ctx.measureText(p).width + 44);
-    const gap = 16;
+    const pillY = 1300;
+    setFont(ctx, 'bold', 28);
+    const widths = pills.map((p) => ctx.measureText(p).width + 48);
+    const gap = 18;
     const totalW = widths.reduce((a, b) => a + b, 0) + gap * (pills.length - 1);
     let px = (VIDEO_WIDTH - totalW) / 2;
     for (let i = 0; i < pills.length; i += 1) {
       const pw = widths[i]!;
-      drawRoundedCard(
-        ctx,
-        px,
-        pillY,
-        pw,
-        54,
-        27,
-        'rgba(30, 41, 59, 0.85)',
-        'rgba(148, 163, 184, 0.3)',
-        1.5,
-      );
-      ctx.fillStyle = '#f1f5f9';
+      drawRoundedCard(ctx, px, pillY, pw, 58, 29, palette.cardBg, 'rgba(148, 163, 184, 0.3)', 1.5);
+      ctx.fillStyle = '#f8fafc';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(pills[i]!, px + pw / 2, pillY + 28);
+      ctx.fillText(pills[i]!, px + pw / 2, pillY + 30);
       px += pw + gap;
     }
   }
@@ -526,81 +605,65 @@ function renderHookScene(
   ctx.restore();
 }
 
-function renderStatsGridScene(ctx: SKRSContext2D, scene: StatsGridScene, localSec: number): void {
-  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35));
+function renderStatsGridScene(
+  ctx: SKRSContext2D,
+  scene: StatsGridScene,
+  localSec: number,
+  palette: ThemePalette,
+): void {
+  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35), palette);
   const cols = 2;
-  const cardW = 456;
-  const cardH = 310;
+  const cardW = 458;
+  const cardH = 340;
   const gap = 36;
   const startX = (VIDEO_WIDTH - (cardW * cols + gap)) / 2;
-  const startY = Math.max(headerBottom + 36, 560);
+  const startY = Math.max(headerBottom + 36, 540);
 
   for (let i = 0; i < Math.min(4, scene.stats.length); i += 1) {
     const stat = scene.stats[i]!;
-    const delay = i * 0.16;
-    const p = easeOutCubic(clamp01((localSec - delay) / 0.45));
+    const delay = i * 0.14;
+    const p = easeOutCubic(clamp01((localSec - delay) / 0.42));
     const col = i % cols;
     const row = Math.floor(i / cols);
     const x = startX + col * (cardW + gap);
-    const y = startY + row * (cardH + gap) + (1 - p) * 40;
-    const palette = ACCENT_PALETTE[stat.accent ?? scene.accent];
+    const y = startY + row * (cardH + gap) + (1 - p) * 36;
 
     ctx.save();
     ctx.globalAlpha = p;
-    drawRoundedCard(ctx, x, y, cardW, cardH, 28, 'rgba(15, 20, 30, 0.92)', palette.border, 2);
-
-    // Top accent bar inside card
-    drawRoundedCard(ctx, x + 28, y + 28, 72, 8, 4, palette.main);
+    drawRoundedCard(ctx, x, y, cardW, cardH, 32, palette.cardBg, palette.border, 2);
+    drawRoundedCard(ctx, x + 32, y + 32, 82, 9, 4.5, palette.mainBright);
 
     ctx.fillStyle = '#94a3b8';
-    setFont(ctx, 'bold', 27);
-    ctx.fillText(stat.label.toUpperCase(), x + 28, y + 90);
+    setFont(ctx, 'extrabold', 30);
+    ctx.fillText(stat.label.toUpperCase(), x + 32, y + 102);
 
     let displayVal = stat.value;
     if (stat.numericTarget !== undefined) {
-      const countP = easeOutCubic(clamp01((localSec - delay) / 0.9));
+      const countP = easeOutCubic(clamp01((localSec - delay) / 0.85));
       const numVal = Math.round(stat.numericTarget * countP);
       displayVal = `${numVal}${stat.unit ?? ''}`;
     }
 
-    ctx.fillStyle = '#f8fafc';
-    setFont(ctx, 'black', displayVal.length > 10 ? 44 : 58);
-    drawWrappedText(ctx, displayVal, x + 28, y + 178, cardW - 56, 60, 2);
-    ctx.restore();
-  }
-
-  if (scene.footerNote) {
-    const p = easeOutCubic(clamp01((localSec - 0.6) / 0.4));
-    ctx.save();
-    ctx.globalAlpha = p;
-    drawRoundedCard(
-      ctx,
-      64,
-      1310,
-      952,
-      86,
-      20,
-      'rgba(15, 23, 42, 0.85)',
-      'rgba(148, 163, 184, 0.25)',
-      1.5,
-    );
-    ctx.fillStyle = '#cbd5e1';
-    setFont(ctx, 'semibold', 26);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(scene.footerNote, VIDEO_WIDTH / 2, 1354);
+    ctx.fillStyle = '#ffffff';
+    setFont(ctx, 'black', displayVal.length > 9 ? 50 : 66);
+    drawWrappedText(ctx, displayVal, x + 32, y + 205, cardW - 64, 68, 2);
     ctx.restore();
   }
 }
 
-function renderStepListScene(ctx: SKRSContext2D, scene: StepListScene, localSec: number): void {
-  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35));
-  const steps = scene.steps.slice(0, 4);
-  const startY = Math.max(headerBottom + 24, 520);
+function renderStepListScene(
+  ctx: SKRSContext2D,
+  scene: StepListScene,
+  localSec: number,
+  palette: ThemePalette,
+): void {
+  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35), palette);
+  const steps = scene.steps.slice(0, 3);
+  const startY = Math.max(headerBottom + 32, 520);
   const cardW = 952;
-  const availableH = 1440 - startY;
-  const gap = 22;
-  const cardH = Math.min(230, Math.floor((availableH - gap * (steps.length - 1)) / steps.length));
+  const availableH = 1480 - startY;
+  const gap = 28;
+  const cardH = Math.min(285, Math.floor((availableH - gap * (steps.length - 1)) / steps.length));
 
   const perStepDuration = (scene.durationSec - 0.5) / Math.max(1, steps.length);
   const activeIndex = Math.min(
@@ -610,12 +673,11 @@ function renderStepListScene(ctx: SKRSContext2D, scene: StepListScene, localSec:
 
   for (let i = 0; i < steps.length; i += 1) {
     const step = steps[i]!;
-    const enterP = easeOutCubic(clamp01((localSec - i * 0.14) / 0.4));
+    const enterP = easeOutCubic(clamp01((localSec - i * 0.14) / 0.38));
     const isActive = i === activeIndex;
     const isDone = i < activeIndex;
-    const palette = ACCENT_PALETTE[scene.accent];
 
-    const x = 64 + (1 - enterP) * 40;
+    const x = 64 + (1 - enterP) * 36;
     const y = startY + i * (cardH + gap);
 
     ctx.save();
@@ -626,49 +688,41 @@ function renderStepListScene(ctx: SKRSContext2D, scene: StepListScene, localSec:
       y,
       cardW,
       cardH,
-      26,
-      isActive ? 'rgba(16, 185, 129, 0.14)' : 'rgba(15, 20, 30, 0.9)',
-      isActive ? palette.main : 'rgba(148, 163, 184, 0.22)',
+      30,
+      isActive ? palette.soft : palette.cardBg,
+      isActive ? palette.mainBright : 'rgba(148, 163, 184, 0.24)',
       isActive ? 3 : 1.5,
     );
 
     if (isDone) {
-      drawCheckIcon(ctx, x + 58, y + cardH / 2, 26, palette.main);
+      drawCheckIcon(ctx, x + 64, y + cardH / 2, 30, palette.main, palette.btnText);
     } else {
       drawRoundedCard(
         ctx,
-        x + 32,
-        y + cardH / 2 - 26,
-        52,
-        52,
-        26,
-        isActive ? palette.main : 'rgba(30, 41, 59, 0.9)',
+        x + 34,
+        y + cardH / 2 - 30,
+        60,
+        60,
+        30,
+        isActive ? palette.mainBright : 'rgba(30, 41, 59, 0.9)',
       );
-      ctx.fillStyle = isActive ? '#052e16' : '#f1f5f9';
-      setFont(ctx, 'black', 26);
+      ctx.fillStyle = isActive ? palette.btnText : '#ffffff';
+      setFont(ctx, 'black', 30);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(i + 1), x + 58, y + cardH / 2 + 1);
+      ctx.fillText(String(i + 1), x + 64, y + cardH / 2 + 1);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
     }
 
-    ctx.fillStyle = isActive ? '#34d399' : '#f8fafc';
-    setFont(ctx, 'extrabold', 30);
-    ctx.fillText(step.heading, x + 108, y + 54);
+    ctx.fillStyle = isActive ? palette.mainBright : '#ffffff';
+    setFont(ctx, 'black', 38);
+    ctx.fillText(step.heading, x + 124, y + 86);
 
-    ctx.fillStyle = '#cbd5e1';
-    setFont(ctx, 'medium', 27);
-    drawWrappedText(ctx, step.detail, x + 108, y + 98, cardW - 140, 36, 3);
+    ctx.fillStyle = '#e2e8f0';
+    setFont(ctx, 'medium', 34);
+    drawWrappedText(ctx, step.detail, x + 124, y + 144, cardW - 156, 44, 3);
     ctx.restore();
-  }
-
-  if (scene.footerNote) {
-    ctx.fillStyle = '#94a3b8';
-    setFont(ctx, 'semibold', 24);
-    ctx.textAlign = 'center';
-    ctx.fillText(scene.footerNote, VIDEO_WIDTH / 2, 1495);
-    ctx.textAlign = 'left';
   }
 }
 
@@ -676,18 +730,19 @@ function renderMistakeCardsScene(
   ctx: SKRSContext2D,
   scene: MistakeCardsScene,
   localSec: number,
+  palette: ThemePalette,
 ): void {
-  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35));
-  const items = scene.mistakes.slice(0, 3);
-  const startY = Math.max(headerBottom + 32, 540);
+  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35), palette);
+  const items = scene.mistakes.slice(0, 2);
+  const startY = Math.max(headerBottom + 36, 540);
   const cardW = 952;
-  const cardH = 265;
-  const gap = 28;
+  const cardH = 385;
+  const gap = 36;
 
   for (let i = 0; i < items.length; i += 1) {
     const item = items[i]!;
-    const enterP = easeOutCubic(clamp01((localSec - i * 0.25) / 0.45));
-    const x = 64 + (1 - enterP) * 90;
+    const enterP = easeOutCubic(clamp01((localSec - i * 0.25) / 0.42));
+    const x = 64 + (1 - enterP) * 70;
     const y = startY + i * (cardH + gap);
 
     ctx.save();
@@ -698,78 +753,71 @@ function renderMistakeCardsScene(
       y,
       cardW,
       cardH,
-      28,
-      'rgba(28, 15, 22, 0.92)',
-      'rgba(244, 63, 94, 0.48)',
+      32,
+      'rgba(32, 14, 22, 0.92)',
+      'rgba(244, 63, 94, 0.55)',
       2.5,
     );
 
-    drawWarningIcon(ctx, x + 58, y + 72, 26, '#f43f5e');
+    drawWarningIcon(ctx, x + 64, y + 82, 30, '#fb7185');
 
     ctx.fillStyle = '#fda4af';
-    setFont(ctx, 'extrabold', 25);
-    ctx.fillText(`MISTAKE #${i + 1}`, x + 104, y + 79);
+    setFont(ctx, 'extrabold', 28);
+    ctx.fillText(`MISTAKE #${i + 1}`, x + 118, y + 92);
 
-    ctx.fillStyle = '#f8fafc';
-    setFont(ctx, 'bold', 30);
-    const nextY = drawWrappedText(ctx, item.mistake, x + 42, y + 135, cardW - 84, 39, 2);
+    ctx.fillStyle = '#ffffff';
+    setFont(ctx, 'bold', 38);
+    const nextY = drawWrappedText(ctx, item.mistake, x + 48, y + 166, cardW - 96, 48, 3);
 
-    ctx.fillStyle = '#34d399';
-    setFont(ctx, 'semibold', 25);
+    ctx.fillStyle = palette.mainBright;
+    setFont(ctx, 'bold', 32);
     drawWrappedText(
       ctx,
       `Fix: ${item.fixHint}`,
-      x + 42,
-      Math.max(nextY + 12, y + 216),
-      cardW - 84,
-      32,
-      1,
+      x + 48,
+      Math.max(nextY + 20, y + 314),
+      cardW - 96,
+      40,
+      2,
     );
 
     ctx.restore();
   }
 }
 
-function renderMacroRingsScene(ctx: SKRSContext2D, scene: MacroRingsScene, localSec: number): void {
-  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35));
-  const ringSweep = easeOutCubic(clamp01((localSec - 0.15) / 1.1));
+function renderMacroRingsScene(
+  ctx: SKRSContext2D,
+  scene: MacroRingsScene,
+  localSec: number,
+  palette: ThemePalette,
+): void {
+  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35), palette);
+  const ringSweep = easeOutCubic(clamp01((localSec - 0.15) / 1.0));
 
-  // Main Calories + Serving card
   const heroY = Math.max(headerBottom + 24, 520);
-  drawRoundedCard(
-    ctx,
-    64,
-    heroY,
-    952,
-    175,
-    28,
-    'rgba(15, 20, 30, 0.92)',
-    'rgba(16, 185, 129, 0.4)',
-    2,
-  );
+  drawRoundedCard(ctx, 64, heroY, 952, 184, 30, palette.cardBg, palette.border, 2);
 
   ctx.fillStyle = '#94a3b8';
-  setFont(ctx, 'bold', 25);
-  ctx.fillText(`SERVING: ${scene.servingLabel.toUpperCase()}`, 104, heroY + 62);
+  setFont(ctx, 'bold', 28);
+  ctx.fillText(scene.servingLabel.toUpperCase(), 108, heroY + 62);
 
   ctx.fillStyle = '#ffffff';
-  setFont(ctx, 'black', 62);
-  ctx.fillText(`${Math.round(scene.calories * ringSweep)} kcal`, 104, heroY + 134);
+  setFont(ctx, 'black', 72);
+  ctx.fillText(`${Math.round(scene.calories * ringSweep)} kcal`, 108, heroY + 144);
 
-  ctx.fillStyle = '#34d399';
-  setFont(ctx, 'extrabold', 32);
+  ctx.fillStyle = palette.mainBright;
+  setFont(ctx, 'extrabold', 36);
   ctx.textAlign = 'right';
-  ctx.fillText(`${scene.fiberG}g Fiber`, 976, heroY + 122);
+  ctx.fillText(`${scene.fiberG}g Fiber`, 972, heroY + 132);
   ctx.textAlign = 'left';
 
-  // 3 Animated Macro Ring Cards
   const macroSumKcal = Math.max(1, scene.proteinG * 4 + scene.carbsG * 4 + scene.fatG * 9);
   const rings = [
     {
       label: 'PROTEIN',
       grams: scene.proteinG,
       share: (scene.proteinG * 4) / macroSumKcal,
-      color: '#10b981',
+      color: '#34d399',
     },
     {
       label: 'CARBS',
@@ -785,15 +833,15 @@ function renderMacroRingsScene(ctx: SKRSContext2D, scene: MacroRingsScene, local
     },
   ];
 
-  const ringY = heroY + 210;
+  const ringY = heroY + 218;
   const cardW = 300;
-  const cardH = 360;
+  const cardH = 385;
   const gap = 26;
 
   for (let i = 0; i < rings.length; i += 1) {
     const r = rings[i]!;
     const cx = 64 + i * (cardW + gap) + cardW / 2;
-    const cy = ringY + 145;
+    const cy = ringY + 150;
     const cardX = 64 + i * (cardW + gap);
 
     drawRoundedCard(
@@ -802,130 +850,108 @@ function renderMacroRingsScene(ctx: SKRSContext2D, scene: MacroRingsScene, local
       ringY,
       cardW,
       cardH,
-      28,
-      'rgba(15, 20, 30, 0.92)',
-      'rgba(148, 163, 184, 0.22)',
+      30,
+      palette.cardBg,
+      'rgba(148, 163, 184, 0.24)',
       1.5,
     );
 
-    // Track arc
     ctx.beginPath();
-    ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 88, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 20;
     ctx.stroke();
 
-    // Animated value arc
     const sweepAngle = Math.max(0.15, r.share) * Math.PI * 2 * ringSweep;
     ctx.beginPath();
-    ctx.arc(cx, cy, 82, -Math.PI / 2, -Math.PI / 2 + sweepAngle);
+    ctx.arc(cx, cy, 88, -Math.PI / 2, -Math.PI / 2 + sweepAngle);
     ctx.strokeStyle = r.color;
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 20;
     ctx.lineCap = 'round';
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    setFont(ctx, 'black', 40);
-    ctx.fillText(`${Number((r.grams * ringSweep).toFixed(1))}g`, cx, cy + 12);
+    setFont(ctx, 'black', 46);
+    ctx.fillText(`${Number((r.grams * ringSweep).toFixed(1))}g`, cx, cy + 14);
 
     ctx.fillStyle = r.color;
-    setFont(ctx, 'extrabold', 25);
-    ctx.fillText(r.label, cx, ringY + 292);
+    setFont(ctx, 'extrabold', 28);
+    ctx.fillText(r.label, cx, ringY + 312);
 
-    ctx.fillStyle = '#94a3b8';
-    setFont(ctx, 'semibold', 23);
-    ctx.fillText(`${Math.round(r.share * 100)}% energy`, cx, ringY + 328);
+    ctx.fillStyle = '#cbd5e1';
+    setFont(ctx, 'semibold', 25);
+    ctx.fillText(`${Math.round(r.share * 100)}%`, cx, ringY + 350);
   }
   ctx.textAlign = 'left';
 
-  // Highlights grid
-  const hiY = ringY + cardH + 28;
-  const hiCols = 2;
+  // Bottom 2 minimal highlight cards
+  const hiY = ringY + cardH + 30;
   const hiW = 462;
-  const hiH = 112;
-  for (let i = 0; i < Math.min(4, scene.highlights.length); i += 1) {
+  const hiH = 148;
+  for (let i = 0; i < Math.min(2, scene.highlights.length); i += 1) {
     const hi = scene.highlights[i]!;
-    const col = i % hiCols;
-    const row = Math.floor(i / hiCols);
-    const hx = 64 + col * (hiW + 28);
-    const hy = hiY + row * (hiH + 20);
-    const p = easeOutCubic(clamp01((localSec - (0.4 + i * 0.12)) / 0.35));
+    const hx = 64 + i * (hiW + 28);
+    const p = easeOutCubic(clamp01((localSec - (0.4 + i * 0.14)) / 0.35));
 
     ctx.save();
     ctx.globalAlpha = p;
-    drawRoundedCard(
-      ctx,
-      hx,
-      hy,
-      hiW,
-      hiH,
-      22,
-      'rgba(15, 20, 30, 0.88)',
-      'rgba(148, 163, 184, 0.2)',
-      1.5,
-    );
+    drawRoundedCard(ctx, hx, hiY, hiW, hiH, 26, palette.cardBg, palette.border, 1.5);
     ctx.fillStyle = '#94a3b8';
-    setFont(ctx, 'bold', 22);
-    ctx.fillText(hi.label.toUpperCase(), hx + 28, hy + 42);
-    ctx.fillStyle = '#f8fafc';
-    setFont(ctx, 'extrabold', 34);
-    ctx.fillText(hi.value, hx + 28, hy + 86);
+    setFont(ctx, 'bold', 25);
+    ctx.fillText(hi.label.toUpperCase(), hx + 32, hiY + 54);
+    ctx.fillStyle = '#ffffff';
+    setFont(ctx, 'black', 42);
+    ctx.fillText(hi.value, hx + 32, hiY + 110);
     ctx.restore();
   }
 }
 
-function renderDuelBarsScene(ctx: SKRSContext2D, scene: DuelBarsScene, localSec: number): void {
-  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35));
-  const topY = Math.max(headerBottom + 10, 480);
+function renderDuelBarsScene(
+  ctx: SKRSContext2D,
+  scene: DuelBarsScene,
+  localSec: number,
+  palette: ThemePalette,
+): void {
+  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35), palette);
+  const topY = Math.max(headerBottom + 18, 460);
 
-  // Competitor headers
-  const headerCardH = 114;
-  drawRoundedCard(
-    ctx,
-    64,
-    topY,
-    456,
-    headerCardH,
-    22,
-    'rgba(16, 185, 129, 0.15)',
-    'rgba(16, 185, 129, 0.45)',
-    2,
-  );
+  const headerCardH = 128;
+  drawRoundedCard(ctx, 64, topY, 456, headerCardH, 26, palette.soft, palette.border, 2);
   drawRoundedCard(
     ctx,
     560,
     topY,
     456,
     headerCardH,
-    22,
+    26,
     'rgba(56, 189, 248, 0.15)',
     'rgba(56, 189, 248, 0.45)',
     2,
   );
 
-  ctx.fillStyle = '#34d399';
-  setFont(ctx, 'extrabold', 25);
-  ctx.fillText(scene.leftName, 90, topY + 48);
-  ctx.fillStyle = '#cbd5e1';
-  setFont(ctx, 'medium', 21);
-  ctx.fillText(scene.leftSub, 90, topY + 84);
+  ctx.fillStyle = palette.mainBright;
+  setFont(ctx, 'black', 30);
+  ctx.fillText(scene.leftName, 92, topY + 56);
+  ctx.fillStyle = '#e2e8f0';
+  setFont(ctx, 'medium', 24);
+  ctx.fillText(scene.leftSub, 92, topY + 98);
 
-  ctx.fillStyle = '#38bdf8';
-  setFont(ctx, 'extrabold', 25);
-  ctx.fillText(scene.rightName, 586, topY + 48);
-  ctx.fillStyle = '#cbd5e1';
-  setFont(ctx, 'medium', 21);
-  ctx.fillText(scene.rightSub, 586, topY + 84);
+  ctx.fillStyle = '#7dd3fc';
+  setFont(ctx, 'black', 30);
+  ctx.fillText(scene.rightName, 588, topY + 56);
+  ctx.fillStyle = '#e2e8f0';
+  setFont(ctx, 'medium', 24);
+  ctx.fillText(scene.rightSub, 588, topY + 98);
 
-  const rounds = scene.rounds.slice(0, 4);
-  const roundStartY = topY + headerCardH + 22;
-  const verdictH = 112;
-  const availableForRounds = 1525 - verdictH - 18 - roundStartY;
-  const roundGap = 14;
+  const rounds = scene.rounds.slice(0, 3);
+  const roundStartY = topY + headerCardH + 26;
+  const verdictH = 132;
+  const available = 1510 - verdictH - 22 - roundStartY;
+  const roundGap = 20;
   const roundH = Math.min(
-    136,
-    Math.floor((availableForRounds - roundGap * (rounds.length - 1)) / rounds.length),
+    185,
+    Math.floor((available - roundGap * (rounds.length - 1)) / rounds.length),
   );
 
   for (let i = 0; i < rounds.length; i += 1) {
@@ -936,86 +962,63 @@ function renderDuelBarsScene(ctx: SKRSContext2D, scene: DuelBarsScene, localSec:
 
     ctx.save();
     ctx.globalAlpha = clamp01((localSec - delay * 0.6) / 0.35);
-    drawRoundedCard(
-      ctx,
-      64,
-      y,
-      952,
-      roundH,
-      20,
-      'rgba(15, 20, 30, 0.9)',
-      'rgba(148, 163, 184, 0.2)',
-      1.5,
-    );
+    drawRoundedCard(ctx, 64, y, 952, roundH, 24, palette.cardBg, 'rgba(148, 163, 184, 0.22)', 1.5);
 
     ctx.fillStyle = '#94a3b8';
-    setFont(ctx, 'bold', 20);
+    setFont(ctx, 'extrabold', 24);
     ctx.textAlign = 'center';
-    ctx.fillText(round.metric.toUpperCase(), VIDEO_WIDTH / 2, y + 32);
+    ctx.fillText(round.metric.toUpperCase(), VIDEO_WIDTH / 2, y + 40);
     ctx.textAlign = 'left';
 
-    // Values
-    ctx.fillStyle = round.winner === 'left' ? '#34d399' : '#f1f5f9';
-    setFont(ctx, 'black', 30);
-    ctx.fillText(round.leftValue, 94, y + 70);
+    ctx.fillStyle = round.winner === 'left' ? palette.mainBright : '#f8fafc';
+    setFont(ctx, 'black', 42);
+    ctx.fillText(round.leftValue, 96, y + 96);
 
-    ctx.fillStyle = round.winner === 'right' ? '#38bdf8' : '#f1f5f9';
+    ctx.fillStyle = round.winner === 'right' ? '#7dd3fc' : '#f8fafc';
     ctx.textAlign = 'right';
-    ctx.fillText(round.rightValue, 986, y + 70);
+    ctx.fillText(round.rightValue, 984, y + 96);
     ctx.textAlign = 'left';
 
-    // Dual racing bars from center
     const barTrackW = 420;
-    const barH = 16;
-    const barY = y + roundH - 34;
-    const leftBarW = Math.max(12, Math.round(((barTrackW * round.leftPct) / 100) * barP));
-    const rightBarW = Math.max(12, Math.round(((barTrackW * round.rightPct) / 100) * barP));
+    const barH = 22;
+    const barY = y + roundH - 42;
+    const leftBarW = Math.max(14, Math.round(((barTrackW * round.leftPct) / 100) * barP));
+    const rightBarW = Math.max(14, Math.round(((barTrackW * round.rightPct) / 100) * barP));
 
-    drawRoundedCard(ctx, 94, barY, barTrackW, barH, 8, 'rgba(30, 41, 59, 0.9)');
+    drawRoundedCard(ctx, 96, barY, barTrackW, barH, 11, 'rgba(30, 41, 59, 0.9)');
     drawRoundedCard(
       ctx,
-      94 + barTrackW - leftBarW,
+      96 + barTrackW - leftBarW,
       barY,
       leftBarW,
       barH,
-      8,
-      round.winner === 'left' ? '#10b981' : '#475569',
+      11,
+      round.winner === 'left' ? palette.mainBright : '#475569',
     );
 
-    drawRoundedCard(ctx, 566, barY, barTrackW, barH, 8, 'rgba(30, 41, 59, 0.9)');
+    drawRoundedCard(ctx, 564, barY, barTrackW, barH, 11, 'rgba(30, 41, 59, 0.9)');
     drawRoundedCard(
       ctx,
-      566,
+      564,
       barY,
       rightBarW,
       barH,
-      8,
+      11,
       round.winner === 'right' ? '#38bdf8' : '#475569',
     );
 
     ctx.restore();
   }
 
-  // Verdict card dynamically placed below rounds with safe clearance
-  const verdictY = roundStartY + rounds.length * (roundH + roundGap) + 6;
-  const verdictP = easeOutCubic(clamp01((localSec - 2.4) / 0.5));
+  const verdictY = roundStartY + rounds.length * (roundH + roundGap) + 14;
+  const verdictP = easeOutCubic(clamp01((localSec - 1.8) / 0.45));
   ctx.save();
   ctx.globalAlpha = verdictP;
-  drawRoundedCard(
-    ctx,
-    64,
-    verdictY,
-    952,
-    verdictH,
-    24,
-    'rgba(16, 185, 129, 0.16)',
-    'rgba(52, 211, 153, 0.55)',
-    2.5,
-  );
-  ctx.fillStyle = '#ecfdf5';
-  setFont(ctx, 'bold', 26);
+  drawRoundedCard(ctx, 64, verdictY, 952, verdictH, 28, palette.soft, palette.border, 2.5);
+  ctx.fillStyle = '#ffffff';
+  setFont(ctx, 'bold', 32);
   ctx.textAlign = 'center';
-  drawWrappedText(ctx, `VERDICT: ${scene.verdict}`, VIDEO_WIDTH / 2, verdictY + 46, 880, 36, 2);
+  drawWrappedText(ctx, scene.verdict, VIDEO_WIDTH / 2, verdictY + 58, 860, 42, 2);
   ctx.restore();
 }
 
@@ -1023,98 +1026,58 @@ function renderComparisonTableScene(
   ctx: SKRSContext2D,
   scene: ComparisonTableScene,
   localSec: number,
+  palette: ThemePalette,
 ): void {
-  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35));
-  const tableY = Math.max(headerBottom + 24, 520);
+  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35), palette);
+  const tableY = Math.max(headerBottom + 24, 500);
 
-  // Column Header
-  drawRoundedCard(
-    ctx,
-    64,
-    tableY,
-    952,
-    76,
-    20,
-    'rgba(15, 23, 42, 0.95)',
-    'rgba(148, 163, 184, 0.25)',
-    1.5,
-  );
+  drawRoundedCard(ctx, 64, tableY, 952, 80, 22, palette.cardBg, 'rgba(148, 163, 184, 0.25)', 1.5);
   ctx.fillStyle = '#94a3b8';
-  setFont(ctx, 'extrabold', 23);
-  ctx.fillText('FEATURE', 92, tableY + 46);
-  ctx.fillStyle = '#34d399';
-  ctx.fillText(scene.leftColumn.toUpperCase(), 420, tableY + 46);
+  setFont(ctx, 'extrabold', 25);
+  ctx.fillText('FEATURE', 96, tableY + 49);
+  ctx.fillStyle = palette.mainBright;
+  ctx.fillText(scene.leftColumn.toUpperCase(), 420, tableY + 49);
   ctx.fillStyle = '#94a3b8';
-  ctx.fillText(scene.rightColumn.toUpperCase(), 720, tableY + 46);
+  ctx.fillText(scene.rightColumn.toUpperCase(), 730, tableY + 49);
 
-  const rows = scene.rows.slice(0, 4);
-  const rowStartY = tableY + 94;
-  const rowH = 152;
-  const rowGap = 18;
+  const rows = scene.rows.slice(0, 3);
+  const rowStartY = tableY + 100;
+  const rowH = 190;
+  const rowGap = 22;
 
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i]!;
-    const p = easeOutCubic(clamp01((localSec - i * 0.25) / 0.45));
+    const p = easeOutCubic(clamp01((localSec - i * 0.22) / 0.4));
     const y = rowStartY + i * (rowH + rowGap) + (1 - p) * 28;
 
     ctx.save();
     ctx.globalAlpha = p;
-    drawRoundedCard(
-      ctx,
-      64,
-      y,
-      952,
-      rowH,
-      22,
-      'rgba(15, 20, 30, 0.92)',
-      'rgba(148, 163, 184, 0.2)',
-      1.5,
-    );
+    drawRoundedCard(ctx, 64, y, 952, rowH, 26, palette.cardBg, 'rgba(148, 163, 184, 0.22)', 1.5);
 
-    ctx.fillStyle = '#f8fafc';
-    setFont(ctx, 'bold', 26);
-    drawWrappedText(ctx, row.feature, 92, y + 58, 295, 34, 3);
+    ctx.fillStyle = '#ffffff';
+    setFont(ctx, 'bold', 30);
+    drawWrappedText(ctx, row.feature, 96, y + 72, 295, 38, 3);
 
-    // Highlighted left FitsForge pill
-    drawRoundedCard(
-      ctx,
-      408,
-      y + 24,
-      286,
-      rowH - 48,
-      16,
-      'rgba(16, 185, 129, 0.14)',
-      'rgba(16, 185, 129, 0.45)',
-      1.5,
-    );
-    ctx.fillStyle = '#6ee7b7';
-    setFont(ctx, 'extrabold', 25);
-    drawWrappedText(ctx, row.leftText, 426, y + 66, 250, 34, 2);
+    drawRoundedCard(ctx, 410, y + 26, 290, rowH - 52, 18, palette.soft, palette.border, 1.5);
+    ctx.fillStyle = palette.mainBright;
+    setFont(ctx, 'extrabold', 29);
+    drawWrappedText(ctx, row.leftText, 430, y + 78, 250, 38, 2);
 
-    ctx.fillStyle = '#94a3b8';
-    setFont(ctx, 'medium', 24);
-    drawWrappedText(ctx, row.rightText, 720, y + 66, 270, 34, 2);
+    ctx.fillStyle = '#cbd5e1';
+    setFont(ctx, 'medium', 28);
+    drawWrappedText(ctx, row.rightText, 730, y + 78, 260, 38, 2);
     ctx.restore();
   }
 
-  const calloutP = easeOutCubic(clamp01((localSec - 1.1) / 0.4));
+  const calloutY = rowStartY + rows.length * (rowH + rowGap) + 12;
+  const calloutP = easeOutCubic(clamp01((localSec - 0.9) / 0.4));
   ctx.save();
   ctx.globalAlpha = calloutP;
-  drawRoundedCard(
-    ctx,
-    64,
-    1340,
-    952,
-    120,
-    24,
-    'rgba(16, 185, 129, 0.14)',
-    'rgba(52, 211, 153, 0.45)',
-    2,
-  );
-  ctx.fillStyle = '#ecfdf5';
-  setFont(ctx, 'semibold', 27);
+  drawRoundedCard(ctx, 64, calloutY, 952, 122, 26, palette.soft, palette.border, 2);
+  ctx.fillStyle = '#ffffff';
+  setFont(ctx, 'bold', 30);
   ctx.textAlign = 'center';
-  drawWrappedText(ctx, scene.callout, VIDEO_WIDTH / 2, 1388, 880, 38, 2);
+  drawWrappedText(ctx, scene.callout, VIDEO_WIDTH / 2, calloutY + 54, 860, 40, 2);
   ctx.restore();
 }
 
@@ -1123,84 +1086,65 @@ function renderCtaCardScene(
   scene: CtaCardScene,
   localSec: number,
   globalTimeSec: number,
+  palette: ThemePalette,
 ): void {
-  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35));
-  const cardY = Math.max(headerBottom + 24, 520);
-  const pop = 0.94 + 0.06 * easeOutBack(clamp01(localSec / 0.45));
+  const headerBottom = drawSceneHeader(ctx, scene, clamp01(localSec / 0.35), palette);
+  const cardY = Math.max(headerBottom + 24, 490);
+  const pop = 0.94 + 0.06 * easeOutBack(clamp01(localSec / 0.42));
 
   ctx.save();
-  ctx.translate(VIDEO_WIDTH / 2, cardY + 420);
+  ctx.translate(VIDEO_WIDTH / 2, cardY + 450);
   ctx.scale(pop, pop);
-  ctx.translate(-VIDEO_WIDTH / 2, -(cardY + 420));
+  ctx.translate(-VIDEO_WIDTH / 2, -(cardY + 450));
 
-  drawRoundedCard(
-    ctx,
-    64,
-    cardY,
-    952,
-    840,
-    38,
-    'rgba(15, 20, 30, 0.96)',
-    'rgba(52, 211, 153, 0.55)',
-    3,
-  );
+  drawRoundedCard(ctx, 64, cardY, 952, 900, 40, palette.cardBg, palette.border, 3);
 
-  drawBrandEmblem(ctx, VIDEO_WIDTH / 2 - 52, cardY + 52, 104);
+  drawBrandEmblem(ctx, VIDEO_WIDTH / 2 - 54, cardY + 46, 108, palette);
 
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
-  setFont(ctx, 'black', 56);
-  ctx.fillText(scene.headline, VIDEO_WIDTH / 2, cardY + 230);
+  setFont(ctx, 'black', 62);
+  ctx.fillText(scene.headline, VIDEO_WIDTH / 2, cardY + 232);
 
   ctx.fillStyle = '#cbd5e1';
-  setFont(ctx, 'medium', 31);
-  drawWrappedText(ctx, scene.subheadline, VIDEO_WIDTH / 2, cardY + 286, 820, 42, 2);
+  setFont(ctx, 'medium', 34);
+  drawWrappedText(ctx, scene.subheadline, VIDEO_WIDTH / 2, cardY + 292, 820, 44, 2);
 
   // Price badge
-  drawRoundedCard(
-    ctx,
-    220,
-    cardY + 382,
-    640,
-    68,
-    34,
-    'rgba(16, 185, 129, 0.16)',
-    'rgba(52, 211, 153, 0.5)',
-    2,
-  );
-  ctx.fillStyle = '#34d399';
-  setFont(ctx, 'extrabold', 30);
+  drawRoundedCard(ctx, 180, cardY + 372, 720, 78, 39, palette.soft, palette.border, 2.5);
+  ctx.fillStyle = palette.mainBright;
+  setFont(ctx, 'black', 36);
   ctx.textBaseline = 'middle';
-  ctx.fillText(scene.priceTag, VIDEO_WIDTH / 2, cardY + 417);
+  ctx.fillText(scene.priceTag, VIDEO_WIDTH / 2, cardY + 412);
   ctx.textBaseline = 'alphabetic';
 
-  // Value bullets
+  // Big clear value bullets
   ctx.textAlign = 'left';
-  let by = cardY + 505;
+  let by = cardY + 516;
   for (const bullet of scene.valueBullets.slice(0, 3)) {
-    drawCheckIcon(ctx, 134, by - 9, 18, '#10b981');
-    ctx.fillStyle = '#f1f5f9';
-    setFont(ctx, 'semibold', 27);
-    ctx.fillText(bullet, 174, by);
-    by += 62;
+    drawCheckIcon(ctx, 134, by - 10, 22, palette.mainBright, palette.btnText);
+    ctx.fillStyle = '#ffffff';
+    setFont(ctx, 'bold', 34);
+    ctx.fillText(bullet, 180, by);
+    by += 74;
   }
 
   // Animated CTA Button
-  const pulse = 1 + Math.sin(globalTimeSec * 5) * 0.015;
+  const pulse = 1 + Math.sin(globalTimeSec * 5) * 0.016;
   ctx.save();
-  ctx.translate(VIDEO_WIDTH / 2, cardY + 746);
+  ctx.translate(VIDEO_WIDTH / 2, cardY + 800);
   ctx.scale(pulse, pulse);
-  ctx.translate(-VIDEO_WIDTH / 2, -(cardY + 746));
+  ctx.translate(-VIDEO_WIDTH / 2, -(cardY + 800));
 
-  const btnGrad = ctx.createLinearGradient(140, cardY + 696, 940, cardY + 796);
-  btnGrad.addColorStop(0, '#34d399');
-  btnGrad.addColorStop(1, '#059669');
-  drawRoundedCard(ctx, 140, cardY + 696, 800, 100, 50, btnGrad);
-  ctx.fillStyle = '#022c22';
-  setFont(ctx, 'black', 34);
+  const btnGrad = ctx.createLinearGradient(120, cardY + 744, 960, cardY + 856);
+  btnGrad.addColorStop(0, palette.mainBright);
+  btnGrad.addColorStop(1, palette.mainDark);
+  drawRoundedCard(ctx, 120, cardY + 744, 840, 112, 56, btnGrad);
+  ctx.fillStyle = palette.btnText;
+  setFont(ctx, 'black', 40);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(scene.ctaUrlLabel, VIDEO_WIDTH / 2, cardY + 747);
+  ctx.fillText(scene.ctaUrlLabel, VIDEO_WIDTH / 2, cardY + 801);
   ctx.restore();
 
   ctx.restore();
@@ -1213,8 +1157,8 @@ export function renderFrameToCanvas(
 ): void {
   ensureFontsRegistered();
   const ctx = canvas.getContext('2d');
+  const palette = getThemePalette(script.themeId);
 
-  // Determine active scene
   let elapsed = 0;
   let sceneIndex = script.scenes.length - 1;
   let sceneLocalSec = 0;
@@ -1236,33 +1180,33 @@ export function renderFrameToCanvas(
     sceneIndex,
     sceneLocalSec,
     scene.durationSec,
-    scene.accent,
+    palette,
   );
 
   switch (scene.kind) {
     case 'hook':
-      renderHookScene(ctx, scene, sceneLocalSec, globalTimeSec);
+      renderHookScene(ctx, scene, sceneLocalSec, globalTimeSec, palette);
       break;
     case 'stats_grid':
-      renderStatsGridScene(ctx, scene, sceneLocalSec);
+      renderStatsGridScene(ctx, scene, sceneLocalSec, palette);
       break;
     case 'step_list':
-      renderStepListScene(ctx, scene, sceneLocalSec);
+      renderStepListScene(ctx, scene, sceneLocalSec, palette);
       break;
     case 'mistake_cards':
-      renderMistakeCardsScene(ctx, scene, sceneLocalSec);
+      renderMistakeCardsScene(ctx, scene, sceneLocalSec, palette);
       break;
     case 'macro_rings':
-      renderMacroRingsScene(ctx, scene, sceneLocalSec);
+      renderMacroRingsScene(ctx, scene, sceneLocalSec, palette);
       break;
     case 'duel_bars':
-      renderDuelBarsScene(ctx, scene, sceneLocalSec);
+      renderDuelBarsScene(ctx, scene, sceneLocalSec, palette);
       break;
     case 'comparison_table':
-      renderComparisonTableScene(ctx, scene, sceneLocalSec);
+      renderComparisonTableScene(ctx, scene, sceneLocalSec, palette);
       break;
     case 'cta_card':
-      renderCtaCardScene(ctx, scene, sceneLocalSec, globalTimeSec);
+      renderCtaCardScene(ctx, scene, sceneLocalSec, globalTimeSec, palette);
       break;
   }
 }

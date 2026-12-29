@@ -92,6 +92,7 @@ export async function renderVideoPackage(
       durationSec: script.totalDurationSec,
       mood: script.audioMood,
       sceneStartTimesSec,
+      variant: script.audioVariant,
     });
   }
 

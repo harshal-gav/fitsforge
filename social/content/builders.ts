@@ -2,7 +2,7 @@ import { BRAND_CONFIG } from '@/lib/config/brand';
 import { computeBmr, computeCalorieTarget, computeTdee } from '@/lib/calculators/bmr';
 import { computeMacroTargets, computeWaterTargetMl } from '@/lib/calculators/macros';
 import type { Exercise, FoodItem } from '@/types';
-import type { DailySelection, DuelRound, VideoScene, VideoScript } from '../types';
+import type { DailySelection, DuelRound, ThemeId, VideoScene, VideoScript } from '../types';
 import {
   FOOD_BATTLE_PAIRS,
   GOAL_BLUEPRINT_PRESETS,
@@ -12,6 +12,17 @@ import {
   selectDailyTopic,
 } from './catalog';
 
+const THEME_ORDER: ThemeId[] = [
+  'emerald',
+  'ocean',
+  'amber',
+  'crimson',
+  'violet',
+  'mint',
+  'cobalt',
+  'volt',
+];
+
 function formatGoalLabel(goal: string): string {
   switch (goal) {
     case 'lose_weight':
@@ -19,9 +30,9 @@ function formatGoalLabel(goal: string): string {
     case 'build_muscle':
       return 'Build Muscle';
     case 'maintain':
-      return 'Maintain';
+      return 'Stay Lean';
     default:
-      return 'General Fitness';
+      return 'Get Fit';
   }
 }
 
@@ -39,7 +50,7 @@ function shortenText(text: string, maxChars: number): string {
   }
   const sliced = clean.slice(0, maxChars - 3);
   const lastSpace = sliced.lastIndexOf(' ');
-  return `${(lastSpace > maxChars * 0.55 ? sliced.slice(0, lastSpace) : sliced).trim()}...`;
+  return `${(lastSpace > maxChars * 0.5 ? sliced.slice(0, lastSpace) : sliced).trim()}...`;
 }
 
 function normalizeTag(raw: string): string {
@@ -60,10 +71,40 @@ function buildScriptId(selection: DailySelection, slug: string): string {
   return `${timeTag}-${selection.topic.format}-${slug}`;
 }
 
+function sanitizeYt(s: string): string {
+  return s.replace(/->/g, ':').replace(/<=/g, 'max ').replace(/>=/g, 'min ').replace(/[<>]/g, '');
+}
+
+function buildStandardProCtaScene(title: string): VideoScene {
+  return {
+    kind: 'cta_card',
+    id: 'cta',
+    durationSec: 7,
+    badge: 'FITSFORGE PRO · $9.99/MO',
+    title,
+    headline: 'What $9.99/mo Gets You',
+    subheadline: 'Everything in 1 clean app — zero ads',
+    priceTag: '$9.99/month (~$0.33/day)',
+    valueBullets: [
+      'Custom home & gym workout plans',
+      '7-day meal plans + grocery list',
+      'Calorie, protein & weight tracker',
+    ],
+    ctaUrlLabel: 'Start at fitsforge.com',
+    accent: 'emerald',
+  };
+}
+
 function finalizeScript(
+  selection: DailySelection,
   partial: Omit<
     VideoScript,
-    'totalDurationSec' | 'youtubeTitle' | 'youtubeDescription' | 'instagramCaption'
+    | 'totalDurationSec'
+    | 'youtubeTitle'
+    | 'youtubeDescription'
+    | 'instagramCaption'
+    | 'audioVariant'
+    | 'themeId'
   > & {
     youtubeHookTitle: string;
     summaryLine: string;
@@ -79,9 +120,6 @@ function finalizeScript(
     );
   }
 
-  const sanitizeYt = (s: string): string =>
-    s.replace(/->/g, ':').replace(/<=/g, 'max ').replace(/>=/g, 'min ').replace(/[<>]/g, '');
-
   const hashLine = partial.hashtags.map((h) => `#${h}`).join(' ');
   const safeHookTitle = sanitizeYt(partial.youtubeHookTitle);
   const rawYtTitle = `${safeHookTitle} #Shorts`;
@@ -91,12 +129,14 @@ function finalizeScript(
   const youtubeDescription = [
     sanitizeYt(partial.summaryLine),
     '',
-    `Unlock FitsForge Pro for $9.99/mo (~$0.33/day, 100% ad-free): custom home/gym workouts, 7-day allergy-safe meal plans, grocery lists & progress tracking: ${BRAND_CONFIG.url}/pricing`,
-    `Explore free calculators & guides at ${partial.ctaUrl}`,
+    `What $9.99/mo (~$0.33/day) gets you at ${BRAND_CONFIG.url}/pricing:`,
+    `- Custom home & gym workout splits with rest timer`,
+    `- 7-day meal plans (7 diets, 9 allergy filters) + grocery list`,
+    `- Daily calorie, protein, water & weight progress tracker (100% ad-free)`,
     '',
     ...partial.valueLines.map((line) => `- ${sanitizeYt(line)}`),
     '',
-    `Website: ${BRAND_CONFIG.url} | Pro Subscription ($9.99/mo): ${BRAND_CONFIG.url}/pricing`,
+    `Website: ${BRAND_CONFIG.url} | Pro Plan ($9.99/mo): ${BRAND_CONFIG.url}/pricing`,
     `Disclaimer: ${sanitizeYt(BRAND_CONFIG.disclaimer)}`,
     '',
     hashLine,
@@ -109,11 +149,17 @@ function finalizeScript(
     '',
     ...partial.valueLines.map((line) => `• ${line}`),
     '',
-    `Get FitsForge Pro for $9.99/month (~$0.33/day) — custom workouts, 7-day meal plans & daily macro tracking with ZERO ads.`,
+    `What you get for $9.99/month at fitsforge.com:`,
+    `• Custom workouts for home or gym`,
+    `• 7-day meal plans + grocery list`,
+    `• Daily calorie, protein & weight tracker (0 ads)`,
+    '',
     `Start free or subscribe at fitsforge.com/pricing (${partial.ctaUrl})`,
     '',
     hashLine,
   ].join('\n');
+
+  const themeId = THEME_ORDER[Math.abs(selection.dayIndex) % THEME_ORDER.length]!;
 
   return {
     id: partial.id,
@@ -126,6 +172,8 @@ function finalizeScript(
     coverSubtitle: partial.coverSubtitle,
     totalDurationSec,
     audioMood: partial.audioMood,
+    audioVariant: selection.dayIndex,
+    themeId,
     scenes: partial.scenes,
     ctaUrl: partial.ctaUrl,
     youtubeTitle,
@@ -136,135 +184,100 @@ function finalizeScript(
 }
 
 function buildExerciseScript(selection: DailySelection, exercise: Exercise): VideoScript {
-  const stepSlice = exercise.instructions.slice(0, 4).map((inst, idx) => ({
+  const stepSlice = exercise.instructions.slice(0, 3).map((inst, idx) => ({
     heading: `Step ${idx + 1}`,
-    detail: shortenText(inst, 110),
+    detail: shortenText(inst, 95),
   }));
 
-  const contextualFixes = [
-    `Maintain steady ${exercise.primaryMuscle.toLowerCase()} tension through the full range`,
-    `Brace your core and control the lowering tempo (2-3 sec)`,
-    `Keep joints stacked and avoid rushing past peak contraction`,
+  const simpleFixes = [
+    `Keep control on the way down`,
+    `Keep your back & core tight`,
+    `Move smoothly — do not rush`,
   ];
-  const mistakeSlice = exercise.mistakes.slice(0, 3).map((m, idx) => ({
-    mistake: shortenText(m, 105),
-    fixHint: contextualFixes[idx % contextualFixes.length]!,
+  const mistakeSlice = exercise.mistakes.slice(0, 2).map((m, idx) => ({
+    mistake: shortenText(m, 68),
+    fixHint: simpleFixes[idx % simpleFixes.length]!,
   }));
-
-  const secondaryText =
-    exercise.secondaryMuscles.length > 0
-      ? exercise.secondaryMuscles.join(', ')
-      : 'Core Stabilizers';
 
   const scenes: VideoScene[] = [
     {
       kind: 'hook',
       id: 'hook',
       durationSec: 4,
-      badge: `${exercise.primaryMuscle.toUpperCase()} FORM GUIDE`,
-      kicker: 'EXERCISE BREAKDOWN',
-      title: `Master ${exercise.name}`,
-      subtitle: `${exercise.defaultSets} sets x ${exercise.defaultReps} reps · Stop leaving gains on the table`,
+      badge: `${exercise.primaryMuscle.toUpperCase()} EXERCISE`,
+      kicker: 'DO IT RIGHT',
+      title: shortenText(exercise.name, 34),
+      subtitle: `Builds ${exercise.primaryMuscle} · Simple 3-step form`,
       heroMetric: `${exercise.defaultSets}x${exercise.defaultReps}`,
-      heroUnit: `${exercise.defaultRestSeconds}s rest`,
-      highlightPills: [
-        formatEquipmentLabel(exercise.equipment),
-        exercise.difficulty.toUpperCase(),
-        exercise.category.toUpperCase(),
-      ],
-      accent: 'emerald',
-    },
-    {
-      kind: 'stats_grid',
-      id: 'targets',
-      durationSec: 7,
-      badge: 'MUSCLE & PROGRAM SPECS',
-      title: 'Target Profile & Setup',
-      subtitle: `Primary driver: ${exercise.primaryMuscle}`,
-      stats: [
-        { label: 'Primary Muscle', value: exercise.primaryMuscle, accent: 'emerald' },
-        { label: 'Secondary', value: shortenText(secondaryText, 24), accent: 'sky' },
-        {
-          label: 'Target Volume',
-          value: `${exercise.defaultSets} x ${exercise.defaultReps}`,
-          accent: 'emerald',
-        },
-        {
-          label: 'Rest Timer',
-          value: `${exercise.defaultRestSeconds} sec`,
-          numericTarget: exercise.defaultRestSeconds,
-          unit: 's',
-          accent: 'amber',
-        },
-      ],
-      footerNote: `Equipment: ${formatEquipmentLabel(exercise.equipment)} · Level: ${exercise.difficulty}`,
+      heroUnit: `Sets & Reps · ${exercise.defaultRestSeconds}s rest`,
+      highlightPills: [formatEquipmentLabel(exercise.equipment), '$9.99/mo Pro App'],
       accent: 'emerald',
     },
     {
       kind: 'step_list',
       id: 'cues',
-      durationSec: 15,
-      badge: 'PROPER EXECUTION',
-      title: `${stepSlice.length} Form Cues to Nail Every Rep`,
-      subtitle: 'Control the eccentric and lock in posture',
+      durationSec: 13,
+      badge: 'HOW TO DO IT',
+      title: '3 Easy Form Steps',
+      subtitle: `Focus on your ${exercise.primaryMuscle.toLowerCase()}`,
       steps: stepSlice,
-      footerNote: 'Log every set & progressive weight target inside FitsForge',
       accent: 'emerald',
     },
     {
       kind: 'mistake_cards',
       id: 'mistakes',
-      durationSec: 10,
-      badge: 'AVOID THESE ERRORS',
-      title: 'Common Mistakes That Kill Gains',
-      subtitle: 'Fix these immediately on your next session',
+      durationSec: 9,
+      badge: 'AVOID THIS',
+      title: 'Don’t Make These Mistakes',
       mistakes: mistakeSlice,
       accent: 'rose',
     },
     {
-      kind: 'cta_card',
-      id: 'cta',
+      kind: 'stats_grid',
+      id: 'specs',
       durationSec: 6,
-      badge: 'WWW.FITSFORGE.COM',
-      title: 'Unlock Custom Workouts & 7-Day Meals',
-      headline: 'Go Pro at FitsForge',
-      subheadline: 'Custom splits + rest timer + 7-day meal plans (100% ad-free)',
-      priceTag: 'Pro $9.99/mo (~$0.33/day) · Cancel Anytime',
-      valueBullets: [
-        '162+ exercise guides & calculators free at fitsforge.com',
-        'Pro ($9.99/mo) builds your custom workouts + 7-day menus',
-        'Syncs across phone & laptop — start at fitsforge.com/pricing',
+      badge: 'QUICK CHEAT SHEET',
+      title: 'Workout Numbers',
+      stats: [
+        { label: 'Target', value: exercise.primaryMuscle, accent: 'emerald' },
+        {
+          label: 'Sets x Reps',
+          value: `${exercise.defaultSets} x ${exercise.defaultReps}`,
+          accent: 'sky',
+        },
+        { label: 'Rest', value: `${exercise.defaultRestSeconds} sec`, accent: 'amber' },
+        { label: 'Gear', value: formatEquipmentLabel(exercise.equipment), accent: 'emerald' },
       ],
-      ctaUrlLabel: 'fitsforge.com/pricing',
       accent: 'emerald',
     },
+    buildStandardProCtaScene('Get Workouts Built For You'),
   ];
 
   const ctaUrl = `${BRAND_CONFIG.url}/exercises/${exercise.slug}`;
-  return finalizeScript({
+  return finalizeScript(selection, {
     id: buildScriptId(selection, exercise.slug),
     date: selection.date,
     format: selection.topic.format,
     slug: exercise.slug,
     topicLabel: exercise.name,
-    coverKicker: `${exercise.primaryMuscle.toUpperCase()} FORM`,
-    coverTitle: exercise.name,
-    coverSubtitle: `${exercise.defaultSets}x${exercise.defaultReps} · Form Cues & Mistakes`,
+    coverKicker: `${exercise.primaryMuscle.toUpperCase()} GUIDE`,
+    coverTitle: shortenText(exercise.name, 34),
+    coverSubtitle: `${exercise.defaultSets}x${exercise.defaultReps} · Form & Mistakes`,
     audioMood: 'energetic',
     scenes,
     ctaUrl,
-    youtubeHookTitle: `How to Do ${exercise.name} Correctly (${exercise.primaryMuscle} Form)`,
-    summaryLine: `${exercise.name} targets ${exercise.primaryMuscle} (${secondaryText}) with ${exercise.defaultSets} sets of ${exercise.defaultReps} reps and ${exercise.defaultRestSeconds}s rest.`,
+    youtubeHookTitle: `${shortenText(exercise.name, 48)}: Simple Form Guide`,
+    summaryLine: `How to do ${exercise.name} for ${exercise.primaryMuscle} (${exercise.defaultSets} sets of ${exercise.defaultReps} reps, ${exercise.defaultRestSeconds}s rest).`,
     valueLines: [
       ...stepSlice.map((s) => `${s.heading}: ${s.detail}`),
-      ...mistakeSlice.slice(0, 2).map((m) => `Avoid: ${m.mistake}`),
+      ...mistakeSlice.map((m) => `Avoid: ${m.mistake}`),
     ],
     hashtags: buildHashtags([
       exercise.primaryMuscle,
       exercise.equipment,
-      exercise.name.split(' ')[0] ?? 'strengthtraining',
-      'exercisetips',
-      'gymform',
+      exercise.name.split(' ')[0] ?? 'workout',
+      'gymtips',
+      'exerciseform',
     ]),
   });
 }
@@ -272,39 +285,22 @@ function buildExerciseScript(selection: DailySelection, exercise: Exercise): Vid
 function buildFoodSpotlightScript(selection: DailySelection, food: FoodItem): VideoScript {
   const proteinPer100Kcal =
     food.calories > 0 ? Number(((food.proteinG / food.calories) * 100).toFixed(1)) : 0;
-  const proteinCaloriesPct =
-    food.calories > 0 ? Math.min(100, Math.round(((food.proteinG * 4) / food.calories) * 100)) : 0;
-
-  const microHighlights: Array<{ label: string; value: string }> = [
-    { label: 'Protein / 100 kcal', value: `${proteinPer100Kcal} g` },
-    { label: 'Protein Share', value: `${proteinCaloriesPct}% of kcal` },
-  ];
-  if (food.micronutrients.potassiumMg) {
-    microHighlights.push({ label: 'Potassium', value: `${food.micronutrients.potassiumMg} mg` });
-  }
-  if (food.micronutrients.ironMg) {
-    microHighlights.push({ label: 'Iron', value: `${food.micronutrients.ironMg} mg` });
-  }
-  if (food.micronutrients.calciumMg) {
-    microHighlights.push({ label: 'Calcium', value: `${food.micronutrients.calciumMg} mg` });
-  }
-
-  const dietList = food.dietTags.slice(0, 4).map((d) => d.toUpperCase());
+  const dietLabel = food.dietTags.slice(0, 2).map((d) => d.toUpperCase());
   const allergenNote =
-    food.allergens.length > 0 ? `Contains: ${food.allergens.join(', ')}` : 'Top-9 Allergen Free';
+    food.allergens.length > 0 ? `Contains ${food.allergens.join(', ')}` : 'Allergy Friendly';
 
   const tipSteps = [
     {
-      heading: 'Portion Baseline',
-      detail: `1 standard serving (${food.servingLabel}) = ${food.calories} kcal & ${food.proteinG} g protein`,
+      heading: '1 Standard Serving',
+      detail: `${food.servingLabel} gives ${food.proteinG}g protein for ${food.calories} kcal`,
     },
     {
-      heading: 'Macro Efficiency',
-      detail: `${proteinPer100Kcal} g protein per 100 kcal (${proteinCaloriesPct}% calories from protein)`,
+      heading: 'Protein Score',
+      detail: `${proteinPer100Kcal}g protein per 100 calories`,
     },
     {
-      heading: 'Diet Compatibility',
-      detail: `${food.dietTags.join(', ')} · ${allergenNote}`,
+      heading: 'Who It Fits',
+      detail: `${food.dietTags.slice(0, 3).join(', ')} (${allergenNote})`,
     },
   ];
 
@@ -317,21 +313,21 @@ function buildFoodSpotlightScript(selection: DailySelection, food: FoodItem): Vi
       kind: 'hook',
       id: 'hook',
       durationSec: 4,
-      badge: `${food.category.toUpperCase()} SPOTLIGHT`,
-      kicker: 'NUTRITION LABEL CHECK',
-      title: shortenText(food.name, 48),
-      subtitle: `${food.servingLabel} -> ${food.proteinG}g Protein for ${food.calories} kcal`,
+      badge: 'FOOD MACRO CHECK',
+      kicker: 'IS IT WORTH IT?',
+      title: shortenText(food.name, 36),
+      subtitle: `${food.servingLabel} · Simple nutrition facts`,
       heroMetric: `${food.proteinG}g`,
-      heroUnit: `Protein / ${food.calories} kcal`,
-      highlightPills: dietList.slice(0, 3),
+      heroUnit: `Protein in ${food.calories} kcal`,
+      highlightPills: [...dietLabel, '$9.99/mo Meal Plans'].slice(0, 3),
       accent: 'emerald',
     },
     {
       kind: 'macro_rings',
       id: 'macros',
-      durationSec: 12,
-      badge: 'EXACT MACRO PROFILE',
-      title: 'Full Macro & Micronutrient Split',
+      durationSec: 11,
+      badge: 'INSIDE 1 SERVING',
+      title: 'Calories & Macros',
       subtitle: servingSubtitle,
       servingLabel: food.servingLabel,
       calories: food.calories,
@@ -339,75 +335,44 @@ function buildFoodSpotlightScript(selection: DailySelection, food: FoodItem): Vi
       carbsG: food.carbsG,
       fatG: food.fatG,
       fiberG: food.fiberG,
-      highlights: microHighlights.slice(0, 4),
+      highlights: [
+        { label: 'Protein / 100 kcal', value: `${proteinPer100Kcal} g` },
+        { label: 'Fiber', value: `${food.fiberG} g` },
+      ],
       accent: 'emerald',
     },
     {
       kind: 'step_list',
       id: 'takeaways',
-      durationSec: 14,
-      badge: 'HOW TO USE IT',
-      title: 'Smart Meal Planning Takeaways',
-      subtitle: 'Built from verified cooked serving weights',
+      durationSec: 12,
+      badge: 'SIMPLE TAKEAWAY',
+      title: 'How It Fits Your Diet',
       steps: tipSteps,
-      footerNote: 'Swap & scale portions automatically in FitsForge 7-Day Meal Plans',
       accent: 'sky',
     },
-    {
-      kind: 'stats_grid',
-      id: 'efficiency',
-      durationSec: 6,
-      badge: 'KEY NUMBERS',
-      title: 'Quick Reference Card',
-      stats: [
-        { label: 'Calories', value: `${food.calories} kcal`, accent: 'amber' },
-        { label: 'Protein', value: `${food.proteinG} g`, accent: 'emerald' },
-        { label: 'Carbs / Fiber', value: `${food.carbsG}g / ${food.fiberG}g`, accent: 'sky' },
-        { label: 'Fat', value: `${food.fatG} g`, accent: 'amber' },
-      ],
-      footerNote: allergenNote,
-      accent: 'emerald',
-    },
-    {
-      kind: 'cta_card',
-      id: 'cta',
-      durationSec: 6,
-      badge: 'WWW.FITSFORGE.COM',
-      title: 'Turn Real Foods Into Your 7-Day Plan',
-      headline: 'Upgrade to FitsForge Pro',
-      subheadline: '327 foods + 7-day allergy-safe meal plans & custom workouts',
-      priceTag: 'Pro $9.99/mo (~$0.33/day) · Cancel Anytime',
-      valueBullets: [
-        'Filter 7 diets & 9 allergens automatically',
-        '1-tap meal swaps, grocery list & daily macro log',
-        'Get the complete system at fitsforge.com/pricing',
-      ],
-      ctaUrlLabel: 'fitsforge.com/pricing',
-      accent: 'emerald',
-    },
+    buildStandardProCtaScene('Turn Foods Into a 7-Day Plan'),
   ];
 
   const ctaUrl = `${BRAND_CONFIG.url}/foods/${food.id}`;
-  return finalizeScript({
+  return finalizeScript(selection, {
     id: buildScriptId(selection, food.id),
     date: selection.date,
     format: selection.topic.format,
     slug: food.id,
     topicLabel: food.name,
-    coverKicker: 'MACRO SPOTLIGHT',
-    coverTitle: shortenText(food.name, 42),
-    coverSubtitle: `${food.calories} kcal · ${food.proteinG}g Protein · ${food.servingLabel}`,
+    coverKicker: 'FOOD CHECK',
+    coverTitle: shortenText(food.name, 34),
+    coverSubtitle: `${food.proteinG}g Protein · ${food.calories} kcal`,
     audioMood: 'clean',
     scenes,
     ctaUrl,
-    youtubeHookTitle: `${shortenText(food.name, 52)} Macros: ${food.proteinG}g Protein`,
-    summaryLine: `1 serving (${food.servingLabel}) of ${food.name} delivers ${food.calories} kcal, ${food.proteinG}g protein, ${food.carbsG}g carbs, ${food.fatG}g fat, and ${food.fiberG}g fiber.`,
+    youtubeHookTitle: `${shortenText(food.name, 46)}: ${food.proteinG}g Protein (${food.calories} kcal)`,
+    summaryLine: `${food.name} (${food.servingLabel}) has ${food.calories} kcal, ${food.proteinG}g protein, ${food.carbsG}g carbs, ${food.fatG}g fat, and ${food.fiberG}g fiber.`,
     valueLines: [
-      `Protein efficiency: ${proteinPer100Kcal}g per 100 kcal`,
+      `${proteinPer100Kcal}g protein per 100 kcal`,
       `Diet fit: ${food.dietTags.join(', ')}`,
-      allergenNote,
     ],
-    hashtags: buildHashtags(['highprotein', 'macros', 'caloriedeficit', food.category, 'mealprep']),
+    hashtags: buildHashtags(['highprotein', 'macros', 'fatloss', 'healthyfood', 'mealprep']),
   });
 }
 
@@ -419,8 +384,8 @@ function buildDuelRound(
   higherIsBetter: boolean,
 ): DuelRound {
   const maxVal = Math.max(leftVal, rightVal, 0.01);
-  const leftPct = Math.max(8, Math.round((leftVal / maxVal) * 100));
-  const rightPct = Math.max(8, Math.round((rightVal / maxVal) * 100));
+  const leftPct = Math.max(10, Math.round((leftVal / maxVal) * 100));
+  const rightPct = Math.max(10, Math.round((rightVal / maxVal) * 100));
   let winner: 'left' | 'right' | 'tie' = 'tie';
   if (Math.abs(leftVal - rightVal) > 0.05) {
     winner = higherIsBetter
@@ -450,57 +415,49 @@ function buildFoodBattleScript(
   const left = allFoods.find((f) => f.id === pair.leftId);
   const right = allFoods.find((f) => f.id === pair.rightId);
   if (!left || !right) {
-    throw new Error(
-      `Missing foods for battle pair "${pair.slug}" (${pair.leftId}, ${pair.rightId}).`,
-    );
+    throw new Error(`Missing foods for battle pair "${pair.slug}".`);
   }
 
   const leftDensity = Number(((left.proteinG / Math.max(left.calories, 1)) * 100).toFixed(1));
   const rightDensity = Number(((right.proteinG / Math.max(right.calories, 1)) * 100).toFixed(1));
 
   const rounds: DuelRound[] = [
-    buildDuelRound('Protein / Serving (Higher Wins)', left.proteinG, right.proteinG, 'g', true),
-    buildDuelRound(
-      'Calories / Serving (Lower for Cut)',
-      left.calories,
-      right.calories,
-      ' kcal',
-      false,
-    ),
+    buildDuelRound('Protein (More Wins)', left.proteinG, right.proteinG, 'g', true),
+    buildDuelRound('Calories (Fewer = Leaner)', left.calories, right.calories, ' kcal', false),
     buildDuelRound('Protein per 100 kcal', leftDensity, rightDensity, 'g', true),
-    buildDuelRound('Dietary Fat', left.fatG, right.fatG, 'g', false),
   ];
 
-  const leftShort = shortenText(left.name, 26);
-  const rightShort = shortenText(right.name, 26);
-  const densityWinner = leftDensity >= rightDensity ? leftShort : rightShort;
-  const verdict = `${densityWinner} delivers higher protein density (${Math.max(leftDensity, rightDensity)}g per 100 kcal).`;
+  const cleanFoodTitle = (raw: string): string =>
+    shortenText(raw.replace(/\s*\([^)]*\)/g, '').trim(), 24);
+  const leftShort = cleanFoodTitle(left.name);
+  const rightShort = cleanFoodTitle(right.name);
+  const winnerName = leftDensity >= rightDensity ? leftShort : rightShort;
+  const verdict = `${winnerName} gives you more protein per calorie.`;
 
   const scenes: VideoScene[] = [
     {
       kind: 'hook',
       id: 'hook',
       durationSec: 4,
-      badge: 'MACRO SHOWDOWN',
-      kicker: pair.angle.toUpperCase(),
+      badge: 'FOOD BATTLE',
+      kicker: 'WHICH IS BETTER?',
       title: `${leftShort} vs ${rightShort}`,
-      subtitle: 'Which actually wins for lean protein and calories?',
+      subtitle: 'Simple side-by-side calorie & protein check',
       heroMetric: 'VS',
-      heroUnit: 'Head-to-Head Macros',
-      highlightPills: [`${left.proteinG}g vs ${right.proteinG}g Protein`, 'Real Database Numbers'],
+      heroUnit: `${left.proteinG}g vs ${right.proteinG}g Protein`,
+      highlightPills: ['Real Food Data', '$9.99/mo Meal Plans'],
       accent: 'amber',
     },
     {
       kind: 'duel_bars',
       id: 'duel',
-      durationSec: 16,
-      badge: '4-ROUND MACRO DUEL',
-      title: 'Serving-by-Serving Comparison',
-      subtitle: `${left.servingLabel} vs ${right.servingLabel}`,
+      durationSec: 13,
+      badge: 'HEAD TO HEAD',
+      title: 'Which Wins?',
       leftName: leftShort,
-      leftSub: `${left.calories} kcal · ${left.servingLabel}`,
+      leftSub: left.servingLabel,
       rightName: rightShort,
-      rightSub: `${right.calories} kcal · ${right.servingLabel}`,
+      rightSub: right.servingLabel,
       rounds,
       verdict,
       accent: 'amber',
@@ -508,72 +465,45 @@ function buildFoodBattleScript(
     {
       kind: 'step_list',
       id: 'when-to-pick',
-      durationSec: 13,
-      badge: 'HOW TO CHOOSE',
-      title: 'Which One Fits Your Goal?',
+      durationSec: 10,
+      badge: 'QUICK ANSWER',
+      title: 'Which Should You Eat?',
       steps: [
         {
-          heading: `Pick ${leftShort}`,
-          detail: `${left.proteinG}g protein · ${left.calories} kcal (${left.carbsG}g C / ${left.fatG}g F) — ${leftDensity}g P per 100 kcal`,
+          heading: leftShort,
+          detail: `${left.proteinG}g protein · ${left.calories} kcal (${leftDensity}g / 100 kcal)`,
         },
         {
-          heading: `Pick ${rightShort}`,
-          detail: `${right.proteinG}g protein · ${right.calories} kcal (${right.carbsG}g C / ${right.fatG}g F) — ${rightDensity}g P per 100 kcal`,
-        },
-        {
-          heading: 'Pro Swap Advantage',
-          detail:
-            'FitsForge adjusts servings automatically so both hit your exact daily macro target',
+          heading: rightShort,
+          detail: `${right.proteinG}g protein · ${right.calories} kcal (${rightDensity}g / 100 kcal)`,
         },
       ],
       accent: 'emerald',
     },
-    {
-      kind: 'cta_card',
-      id: 'cta',
-      durationSec: 6,
-      badge: 'WWW.FITSFORGE.COM',
-      title: 'Compare 327 Foods & Automate Your Plan',
-      headline: 'Unlock FitsForge Pro',
-      subheadline: 'Custom workouts + 7-day meal plans + grocery list',
-      priceTag: 'Pro $9.99/mo (~$0.33/day) · 100% Ad-Free',
-      valueBullets: [
-        'Compare 327 foods & macro calculators free at fitsforge.com',
-        'Pro generates your 7-day allergy-safe meal & workout plan',
-        'Start today for $9.99/mo at fitsforge.com/pricing',
-      ],
-      ctaUrlLabel: 'fitsforge.com/pricing',
-      accent: 'emerald',
-    },
+    buildStandardProCtaScene('Get Easy Meal Swaps Daily'),
   ];
 
   const ctaUrl = `${BRAND_CONFIG.url}/foods`;
-  return finalizeScript({
+  return finalizeScript(selection, {
     id: buildScriptId(selection, pair.slug),
     date: selection.date,
     format: selection.topic.format,
     slug: pair.slug,
     topicLabel: pair.title,
-    coverKicker: 'FOOD SHOWDOWN',
+    coverKicker: 'FOOD BATTLE',
     coverTitle: `${leftShort} vs ${rightShort}`,
     coverSubtitle: `${left.proteinG}g vs ${right.proteinG}g Protein`,
     audioMood: 'versus',
     scenes,
     ctaUrl,
-    youtubeHookTitle: `${leftShort} vs ${rightShort}: Which Wins for Protein?`,
-    summaryLine: `Side-by-side macro battle: ${left.name} (${left.calories} kcal, ${left.proteinG}g protein) vs ${right.name} (${right.calories} kcal, ${right.proteinG}g protein).`,
+    youtubeHookTitle: `${leftShort} vs ${rightShort}: Which Has Better Protein?`,
+    summaryLine: `${left.name} (${left.calories} kcal, ${left.proteinG}g protein) vs ${right.name} (${right.calories} kcal, ${right.proteinG}g protein).`,
     valueLines: [
-      `${left.name}: ${left.proteinG}g protein in ${left.calories} kcal (${leftDensity}g/100 kcal)`,
-      `${right.name}: ${right.proteinG}g protein in ${right.calories} kcal (${rightDensity}g/100 kcal)`,
+      `${left.name}: ${left.proteinG}g protein in ${left.calories} kcal`,
+      `${right.name}: ${right.proteinG}g protein in ${right.calories} kcal`,
       verdict,
     ],
-    hashtags: buildHashtags([
-      'foodcomparison',
-      'highprotein',
-      'fatloss',
-      'musclebuilding',
-      'macros',
-    ]),
+    hashtags: buildHashtags(['foodcomparison', 'highprotein', 'fatloss', 'macros', 'diettips']),
   });
 }
 
@@ -604,8 +534,8 @@ function buildGoalBlueprintScript(
     .filter((f): f is FoodItem => Boolean(f));
 
   const mealSteps = sampleMeals.map((food, idx) => ({
-    heading: `Sample Anchor ${idx + 1}: ${shortenText(food.name, 36)}`,
-    detail: `${food.servingLabel} -> ${food.calories} kcal · ${food.proteinG}g P · ${food.carbsG}g C · ${food.fatG}g F`,
+    heading: `Meal Idea ${idx + 1}: ${shortenText(food.name, 26)}`,
+    detail: `${food.proteinG}g protein · ${food.calories} kcal (${food.servingLabel})`,
   }));
 
   const scenes: VideoScene[] = [
@@ -613,75 +543,31 @@ function buildGoalBlueprintScript(
       kind: 'hook',
       id: 'hook',
       durationSec: 4,
-      badge: `${formatGoalLabel(preset.goal).toUpperCase()} BLUEPRINT`,
-      kicker: preset.dietPreference.toUpperCase(),
-      title: preset.title,
-      subtitle: preset.audienceLabel,
+      badge: `${formatGoalLabel(preset.goal).toUpperCase()} PLAN`,
+      kicker: `${preset.weightKg} KG · ${preset.dietPreference.toUpperCase()}`,
+      title: `Daily ${formatGoalLabel(preset.goal)} Numbers`,
+      subtitle: 'Simple daily calories & protein anyone can follow',
       heroMetric: `${calorieTarget}`,
-      heroUnit: `kcal/day · ${macros.proteinG}g Protein`,
-      highlightPills: [
-        `${preset.dietPreference.toUpperCase()}`,
-        `${(waterMl / 1000).toFixed(2)}L Water`,
-        'Mifflin-St Jeor Math',
-      ],
-      accent: 'sky',
-    },
-    {
-      kind: 'stats_grid',
-      id: 'math',
-      durationSec: 9,
-      badge: 'EXACT CALCULATOR MATH',
-      title: 'Step-by-Step Calorie Equation',
-      subtitle: 'Powered by FitsForge BMR & TDEE engine',
-      stats: [
-        {
-          label: 'Resting BMR',
-          value: `${bmr} kcal`,
-          numericTarget: bmr,
-          unit: ' kcal',
-          accent: 'sky',
-        },
-        {
-          label: 'Maintenance TDEE',
-          value: `${tdee} kcal`,
-          numericTarget: tdee,
-          unit: ' kcal',
-          accent: 'amber',
-        },
-        {
-          label: `Target (${formatGoalLabel(preset.goal)})`,
-          value: `${calorieTarget} kcal`,
-          numericTarget: calorieTarget,
-          unit: ' kcal',
-          accent: 'emerald',
-        },
-        {
-          label: 'Daily Hydration',
-          value: `${(waterMl / 1000).toFixed(2)} L`,
-          accent: 'sky',
-        },
-      ],
-      footerNote: `Formula: Mifflin-St Jeor (${preset.weightKg}kg, ${preset.heightCm}cm, ${preset.age}y)`,
+      heroUnit: `Calories / Day · ${macros.proteinG}g Protein`,
+      highlightPills: [`${(waterMl / 1000).toFixed(1)}L Water`, '$9.99/mo Auto Plans'],
       accent: 'sky',
     },
     {
       kind: 'macro_rings',
       id: 'macros',
       durationSec: 11,
-      badge: 'DAILY MACRO TARGETS',
-      title: 'Exact Macro Breakdown',
-      subtitle: `${preset.dietPreference.toUpperCase()} · ${calorieTarget} kcal/day`,
-      servingLabel: 'Full Day Target',
+      badge: 'DAILY TARGETS',
+      title: 'What to Eat Each Day',
+      subtitle: `${preset.weightKg} kg ${preset.dietPreference} plan`,
+      servingLabel: 'Full Day Goal',
       calories: calorieTarget,
       proteinG: macros.proteinG,
       carbsG: macros.carbsG,
       fatG: macros.fatG,
       fiberG: macros.fiberG,
       highlights: [
-        { label: 'Protein / kg', value: `${(macros.proteinG / preset.weightKg).toFixed(1)} g/kg` },
-        { label: 'Fiber Minimum', value: `${macros.fiberG} g/day` },
-        { label: 'Water Goal', value: `${waterMl} ml` },
-        { label: 'Goal Type', value: formatGoalLabel(preset.goal) },
+        { label: 'Daily Water', value: `${(waterMl / 1000).toFixed(1)} Liters` },
+        { label: 'Burn Rate (TDEE)', value: `${tdee} kcal` },
       ],
       accent: 'emerald',
     },
@@ -689,57 +575,39 @@ function buildGoalBlueprintScript(
       kind: 'step_list',
       id: 'sample-foods',
       durationSec: 12,
-      badge: 'REAL FOOD ANCHORS',
-      title: '3 Real Foods That Hit These Numbers',
+      badge: 'REAL MEAL IDEAS',
+      title: '3 Easy Foods to Hit This',
       steps: mealSteps,
-      footerNote: 'Customize your own weight, goal & allergies at fitsforge.com/calculators/macro',
       accent: 'emerald',
     },
-    {
-      kind: 'cta_card',
-      id: 'cta',
-      durationSec: 6,
-      badge: 'WWW.FITSFORGE.COM',
-      title: 'Calculate Targets Free · Automate With Pro',
-      headline: 'Your Plan, Automated',
-      subheadline: 'Free calculators -> Pro 7-day meal plans & workout splits',
-      priceTag: 'Pro $9.99/mo (~$0.33/day) · Cancel Anytime',
-      valueBullets: [
-        'Free BMR, TDEE & Macro calculators at fitsforge.com',
-        'Pro ($9.99/mo) builds 7-day menus + grocery checklists',
-        'Includes custom workouts & weight forecasts (ad-free)',
-      ],
-      ctaUrlLabel: 'fitsforge.com/pricing',
-      accent: 'emerald',
-    },
+    buildStandardProCtaScene('Get Your Exact Numbers + Plan'),
   ];
 
   const ctaUrl = `${BRAND_CONFIG.url}/calculators/macro`;
-  return finalizeScript({
+  return finalizeScript(selection, {
     id: buildScriptId(selection, preset.slug),
     date: selection.date,
     format: selection.topic.format,
     slug: preset.slug,
     topicLabel: preset.title,
-    coverKicker: 'MACRO BLUEPRINT',
-    coverTitle: preset.title,
-    coverSubtitle: `${calorieTarget} kcal · ${macros.proteinG}g P · ${macros.carbsG}g C · ${macros.fatG}g F`,
+    coverKicker: 'DAILY PLAN',
+    coverTitle: `${preset.weightKg}kg ${formatGoalLabel(preset.goal)}`,
+    coverSubtitle: `${calorieTarget} kcal · ${macros.proteinG}g Protein`,
     audioMood: 'clean',
     scenes,
     ctaUrl,
-    youtubeHookTitle: `${preset.title}: ${calorieTarget} kcal & ${macros.proteinG}g Protein`,
-    summaryLine: `Complete Mifflin-St Jeor blueprint for ${preset.audienceLabel}: ${calorieTarget} kcal/day, ${macros.proteinG}g protein, ${macros.carbsG}g carbs, ${macros.fatG}g fat, and ${waterMl}ml water.`,
+    youtubeHookTitle: `${preset.weightKg} kg ${formatGoalLabel(preset.goal)} Plan: ${calorieTarget} kcal`,
+    summaryLine: `Daily target for ${preset.weightKg} kg (${preset.dietPreference}): ${calorieTarget} calories, ${macros.proteinG}g protein, ${macros.carbsG}g carbs, ${macros.fatG}g fat.`,
     valueLines: [
-      `BMR: ${bmr} kcal -> TDEE: ${tdee} kcal -> Target: ${calorieTarget} kcal`,
-      `Macros: ${macros.proteinG}g P / ${macros.carbsG}g C / ${macros.fatG}g F / ${macros.fiberG}g Fiber`,
-      `Calculate your own targets free at ${ctaUrl}`,
+      `Daily burn (TDEE): ${tdee} kcal | Target: ${calorieTarget} kcal`,
+      `Protein: ${macros.proteinG}g | Carbs: ${macros.carbsG}g | Fat: ${macros.fatG}g`,
     ],
     hashtags: buildHashtags([
-      'macros',
-      'tdee',
-      preset.dietPreference,
-      formatGoalLabel(preset.goal),
       'caloriedeficit',
+      'macros',
+      preset.dietPreference,
+      'fatloss',
+      'mealplan',
     ]),
   });
 }
@@ -753,102 +621,71 @@ function buildPromoScript(selection: DailySelection, slug: string): VideoScript 
       kind: 'hook',
       id: 'hook',
       durationSec: 4,
-      badge: 'FITSFORGE PLATFORM',
-      kicker: promo.hookKicker,
-      title: promo.hookTitle,
-      subtitle: 'Custom workouts + 7-day meal plans + macro tracking in 1 ad-free place',
+      badge: 'FITSFORGE.COM',
+      kicker: 'ONE SIMPLE APP',
+      title: shortenText(promo.hookTitle, 42),
+      subtitle: 'Workouts + 7-Day Meal Plans + Macro Tracker',
       heroMetric: '$9.99',
-      heroUnit: 'per month (~$0.33/day)',
-      highlightPills: promo.highlightPills,
+      heroUnit: 'per month (~$0.33/day) · Zero Ads',
+      highlightPills: ['No Ads', 'Home & Gym', '7-Day Menus'],
+      accent: 'emerald',
+    },
+    {
+      kind: 'step_list',
+      id: 'what-you-get',
+      durationSec: 12,
+      badge: 'WHAT $9.99/MO GETS YOU',
+      title: 'Everything In One Place',
+      steps: [
+        {
+          heading: '1. Custom Workouts',
+          detail: 'Home or gym plans + built-in rest timer',
+        },
+        {
+          heading: '2. 7-Day Meal Plans',
+          detail: 'Allergy-safe menus + auto grocery list',
+        },
+        {
+          heading: '3. Daily Progress Tracker',
+          detail: 'Calories, protein, water & weight trend',
+        },
+      ],
       accent: 'emerald',
     },
     {
       kind: 'comparison_table',
       id: 'compare',
-      durationSec: 15,
-      badge: 'SIDE-BY-SIDE',
-      title: promo.title,
-      subtitle: 'What you get vs typical fragmented fitness apps',
+      durationSec: 11,
+      badge: 'WHY SWITCH',
+      title: 'FitsForge vs Other Apps',
       leftColumn: promo.leftColumn,
       rightColumn: promo.rightColumn,
-      rows: promo.rows.map((r) => ({ ...r, highlightLeft: true })),
-      callout: promo.callout,
+      rows: promo.rows.slice(0, 3).map((r) => ({ ...r, highlightLeft: true })),
+      callout: 'Try calculators free first — upgrade anytime for $9.99/mo.',
       accent: 'emerald',
     },
-    {
-      kind: 'stats_grid',
-      id: 'scale',
-      durationSec: 9,
-      badge: 'EVERYTHING INCLUDED',
-      title: 'Built Into One Clean Workspace',
-      stats: [
-        {
-          label: 'Exercise Guides',
-          value: '162+',
-          numericTarget: 162,
-          unit: '+',
-          accent: 'emerald',
-        },
-        { label: 'Food Profiles', value: '327+', numericTarget: 327, unit: '+', accent: 'sky' },
-        { label: 'Allergen Filters', value: '9 Top Allergens', accent: 'amber' },
-        { label: 'Free Tools', value: '$0 Forever', accent: 'emerald' },
-      ],
-      footerNote: 'Supports kg/cm & lb/ft-in · Syncs across phone, tablet & laptop',
-      accent: 'emerald',
-    },
-    {
-      kind: 'step_list',
-      id: 'how-it-works',
-      durationSec: 9,
-      badge: '60-SECOND SETUP',
-      title: 'How to Start in Under 1 Minute',
-      steps: [
-        {
-          heading: '1. Preview Day 1 Free',
-          detail: 'Run free TDEE & macro calculators or preview a sample plan at fitsforge.com',
-        },
-        {
-          heading: '2. Unlock Pro ($9.99/mo)',
-          detail: 'Pick your goal, equipment, diet (7 options) & allergies (9 exclusions)',
-        },
-        {
-          heading: '3. Train, Eat & Track',
-          detail:
-            'Follow custom splits, 7-day grocery plans, weight forecasts & weekly PDF reports',
-        },
-      ],
-      accent: 'sky',
-    },
-    {
-      kind: 'cta_card',
-      id: 'cta',
-      durationSec: 6,
-      badge: 'WWW.FITSFORGE.COM',
-      title: promo.ctaHeadline,
-      headline: 'Simple Workouts. Real Meals.',
-      subheadline: 'Start with free tools ($0) or go Pro for $9.99/mo',
-      priceTag: 'Pro $9.99/mo · Cancel Anytime',
-      valueBullets: promo.valueBullets,
-      ctaUrlLabel: 'fitsforge.com/pricing',
-      accent: 'emerald',
-    },
+    buildStandardProCtaScene('Start Today at fitsforge.com'),
   ];
 
-  return finalizeScript({
+  return finalizeScript(selection, {
     id: buildScriptId(selection, promo.slug),
     date: selection.date,
     format: selection.topic.format,
     slug: promo.slug,
     topicLabel: promo.title,
-    coverKicker: promo.hookKicker,
-    coverTitle: promo.title,
-    coverSubtitle: '100% Ad-Free · Free Tools $0 · Pro $9.99/mo',
+    coverKicker: '$9.99/MO PRO APP',
+    coverTitle: shortenText(promo.title, 34),
+    coverSubtitle: 'Workouts + 7-Day Meal Plans · No Ads',
     audioMood: 'energetic',
     scenes,
     ctaUrl: promo.ctaUrl,
-    youtubeHookTitle: promo.hookTitle,
+    youtubeHookTitle: shortenText(promo.hookTitle, 80),
     summaryLine: promo.callout,
-    valueLines: promo.valueBullets,
+    valueLines: [
+      'Custom home & gym workout plans + live rest timer',
+      '7-day meal plans (7 diets, 9 allergy filters) + grocery list',
+      'Daily food, water & weight forecast tracker for $9.99/mo',
+    ],
     hashtags: buildHashtags(promo.hashtags),
   });
 }

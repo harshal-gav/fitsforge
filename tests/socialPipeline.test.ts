@@ -44,9 +44,11 @@ describe('social video content pipeline', () => {
     expect(seenFormats.size).toBe(FORMAT_ROTATION.length);
   });
 
-  it('produces 24 distinct hourly scripts per day promoting $9.99 Pro and fitsforge.com', () => {
+  it('produces 24 distinct hourly scripts per day rotating themes, audio, and $9.99 Pro CTA', () => {
     const seenHourIds = new Set<string>();
     const seenTopics = new Set<string>();
+    const seenThemes = new Set<string>();
+    const seenAudioVariants = new Set<number>();
 
     for (let hour = 0; hour < 24; hour += 1) {
       const selection = selectDailyTopic({ date: '2026-12-29', hour });
@@ -56,6 +58,8 @@ describe('social video content pipeline', () => {
       seenHourIds.add(script.id);
       expect(seenTopics.has(`${script.format}:${script.slug}`)).toBe(false);
       seenTopics.add(`${script.format}:${script.slug}`);
+      seenThemes.add(script.themeId);
+      seenAudioVariants.add(script.audioVariant);
 
       const cta = script.scenes[script.scenes.length - 1];
       expect(cta?.kind).toBe('cta_card');
@@ -64,6 +68,9 @@ describe('social video content pipeline', () => {
         expect(cta.ctaUrlLabel).toContain('fitsforge.com');
       }
     }
+
+    expect(seenThemes.size).toBe(8);
+    expect(seenAudioVariants.size).toBe(24);
   });
 
   it('generates valid 30-60s scripts for every exercise, spotlight food, battle, blueprint, and promo', () => {
@@ -128,6 +135,31 @@ describe('procedural WAV synthesizer', () => {
     expect(nonZeroCount).toBeGreaterThan(expectedSamples);
     expect(peak).toBeGreaterThan(1000);
     expect(peak).toBeLessThanOrEqual(32767);
+  });
+
+  it('generates distinct audio waveforms across different track variants', () => {
+    const wav0 = synthesizeTrackWavBuffer({
+      durationSec: 3,
+      mood: 'energetic',
+      sceneStartTimesSec: [0, 1.5],
+      variant: 0,
+    });
+    const wav1 = synthesizeTrackWavBuffer({
+      durationSec: 3,
+      mood: 'energetic',
+      sceneStartTimesSec: [0, 1.5],
+      variant: 1,
+    });
+    const wav2 = synthesizeTrackWavBuffer({
+      durationSec: 3,
+      mood: 'energetic',
+      sceneStartTimesSec: [0, 1.5],
+      variant: 2,
+    });
+
+    expect(wav0.equals(wav1)).toBe(false);
+    expect(wav1.equals(wav2)).toBe(false);
+    expect(wav0.equals(wav2)).toBe(false);
   });
 });
 
