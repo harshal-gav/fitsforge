@@ -92,51 +92,69 @@ export async function publishInstagramReel(
   const videoBytes = fs.readFileSync(options.videoPath);
   const shareToFeed = options.shareToFeed ?? true;
 
-  // Step 1: Initialize resumable REELS media container
-  const createUrl = `https://graph.facebook.com/${creds.graphApiVersion}/${creds.igUserId}/media`;
-  const initBody = new URLSearchParams({
-    access_token: creds.accessToken,
-    upload_type: 'resumable',
-    media_type: 'REELS',
-    caption: options.caption.slice(0, 2200),
-    share_to_feed: shareToFeed ? 'true' : 'false',
-  });
+  let containerId = '';
+  let lastError: Error | null = null;
 
-  const initRes = await fetch(createUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: initBody.toString(),
-  });
-  const initText = await initRes.text();
-  if (!initRes.ok) {
-    throw new Error(`Instagram container creation failed (${initRes.status}): ${initText}`);
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    // Step 1: Initialize resumable REELS media container
+    const createUrl = `https://graph.facebook.com/${creds.graphApiVersion}/${creds.igUserId}/media`;
+    const initBody = new URLSearchParams({
+      access_token: creds.accessToken,
+      upload_type: 'resumable',
+      media_type: 'REELS',
+      caption: options.caption.slice(0, 2200),
+      share_to_feed: shareToFeed ? 'true' : 'false',
+    });
+
+    const initRes = await fetch(createUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: initBody.toString(),
+    });
+    const initText = await initRes.text();
+    if (!initRes.ok) {
+      throw new Error(`Instagram container creation failed (${initRes.status}): ${initText}`);
+    }
+
+    const initJson = JSON.parse(initText) as { id?: string; uri?: string };
+    if (!initJson.id || !initJson.uri) {
+      throw new Error(`Instagram container response missing id/uri: ${initText}`);
+    }
+
+    // Step 2: Upload MP4 bytes directly to rupload.facebook.com URI
+    const uploadRes = await fetch(initJson.uri, {
+      method: 'POST',
+      headers: {
+        Authorization: `OAuth ${creds.accessToken}`,
+        offset: '0',
+        file_size: String(videoBytes.byteLength),
+        'Content-Length': String(videoBytes.byteLength),
+        'Content-Type': 'application/octet-stream',
+      },
+      body: new Uint8Array(videoBytes),
+    });
+    const uploadText = await uploadRes.text();
+    if (uploadRes.ok) {
+      containerId = initJson.id;
+      break;
+    }
+
+    lastError = new Error(`Instagram rupload failed (${uploadRes.status}): ${uploadText}`);
+    if (attempt < 3 && (uploadRes.status >= 500 || uploadText.includes('ProcessingFailedError'))) {
+      await new Promise((r) => setTimeout(r, attempt * 3000));
+      continue;
+    }
+    throw lastError;
   }
 
-  const initJson = JSON.parse(initText) as { id?: string; uri?: string };
-  if (!initJson.id || !initJson.uri) {
-    throw new Error(`Instagram container response missing id/uri: ${initText}`);
-  }
-
-  // Step 2: Upload MP4 bytes directly to rupload.facebook.com URI
-  const uploadRes = await fetch(initJson.uri, {
-    method: 'POST',
-    headers: {
-      Authorization: `OAuth ${creds.accessToken}`,
-      offset: '0',
-      file_size: String(videoBytes.byteLength),
-      'Content-Type': 'application/octet-stream',
-    },
-    body: new Uint8Array(videoBytes),
-  });
-  const uploadText = await uploadRes.text();
-  if (!uploadRes.ok) {
-    throw new Error(`Instagram rupload failed (${uploadRes.status}): ${uploadText}`);
+  if (!containerId) {
+    throw lastError ?? new Error('Instagram rupload failed after retries.');
   }
 
   // Step 3: Poll until Meta finishes transcoding & verifying the MP4
   await pollContainerUntilReady(
     creds,
-    initJson.id,
+    containerId,
     options.pollIntervalMs ?? 5000,
     options.maxPollAttempts ?? 48,
   );
@@ -145,7 +163,7 @@ export async function publishInstagramReel(
   const publishUrl = `https://graph.facebook.com/${creds.graphApiVersion}/${creds.igUserId}/media_publish`;
   const pubBody = new URLSearchParams({
     access_token: creds.accessToken,
-    creation_id: initJson.id,
+    creation_id: containerId,
   });
   const pubRes = await fetch(publishUrl, {
     method: 'POST',

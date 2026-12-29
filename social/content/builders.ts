@@ -79,23 +79,25 @@ function finalizeScript(
     );
   }
 
+  const sanitizeYt = (s: string): string =>
+    s.replace(/->/g, ':').replace(/<=/g, 'max ').replace(/>=/g, 'min ').replace(/[<>]/g, '');
+
   const hashLine = partial.hashtags.map((h) => `#${h}`).join(' ');
-  const rawYtTitle = `${partial.youtubeHookTitle} #Shorts`;
+  const safeHookTitle = sanitizeYt(partial.youtubeHookTitle);
+  const rawYtTitle = `${safeHookTitle} #Shorts`;
   const youtubeTitle =
-    rawYtTitle.length <= 100
-      ? rawYtTitle
-      : `${partial.youtubeHookTitle.slice(0, 91).trim()} #Shorts`;
+    rawYtTitle.length <= 100 ? rawYtTitle : `${safeHookTitle.slice(0, 91).trim()} #Shorts`;
 
   const youtubeDescription = [
-    partial.summaryLine,
+    sanitizeYt(partial.summaryLine),
     '',
-    `Unlock FitsForge Pro for $9.99/mo (~$0.33/day, 100% ad-free): custom home/gym workouts, 7-day allergy-safe meal plans, grocery lists & progress tracking -> ${BRAND_CONFIG.url}/pricing`,
+    `Unlock FitsForge Pro for $9.99/mo (~$0.33/day, 100% ad-free): custom home/gym workouts, 7-day allergy-safe meal plans, grocery lists & progress tracking: ${BRAND_CONFIG.url}/pricing`,
     `Explore free calculators & guides at ${partial.ctaUrl}`,
     '',
-    ...partial.valueLines.map((line) => `- ${line}`),
+    ...partial.valueLines.map((line) => `- ${sanitizeYt(line)}`),
     '',
     `Website: ${BRAND_CONFIG.url} | Pro Subscription ($9.99/mo): ${BRAND_CONFIG.url}/pricing`,
-    `Disclaimer: ${BRAND_CONFIG.disclaimer}`,
+    `Disclaimer: ${sanitizeYt(BRAND_CONFIG.disclaimer)}`,
     '',
     hashLine,
   ].join('\n');
@@ -105,7 +107,7 @@ function finalizeScript(
     '',
     partial.summaryLine,
     '',
-    ...partial.valueLines.map((line) => `> ${line}`),
+    ...partial.valueLines.map((line) => `• ${line}`),
     '',
     `Get FitsForge Pro for $9.99/month (~$0.33/day) — custom workouts, 7-day meal plans & daily macro tracking with ZERO ads.`,
     `Start free or subscribe at fitsforge.com/pricing (${partial.ctaUrl})`,

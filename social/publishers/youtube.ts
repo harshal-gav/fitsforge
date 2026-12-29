@@ -19,6 +19,14 @@ export interface YouTubeCredentials {
   refreshToken: string;
 }
 
+export function sanitizeYouTubeMetadataText(input: string): string {
+  return input
+    .replace(/->/g, ':')
+    .replace(/<=/g, 'max ')
+    .replace(/>=/g, 'min ')
+    .replace(/[<>]/g, '');
+}
+
 export function readYouTubeCredentialsFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): YouTubeCredentials | null {
@@ -74,11 +82,14 @@ export async function publishYouTubeShort(
   const privacyStatus: YouTubePrivacyStatus = options.privacyStatus ?? 'public';
   const categoryId = options.categoryId ?? '17'; // 17 = Sports (ideal for fitness/workouts)
 
+  const safeTitle = sanitizeYouTubeMetadataText(options.title).slice(0, 100);
+  const safeDescription = sanitizeYouTubeMetadataText(options.description).slice(0, 5000);
+
   if (options.dryRun) {
     return {
       platform: 'youtube',
       status: 'skipped',
-      reason: `[dry-run] Would upload "${options.title}" (${privacyStatus}) from ${options.videoPath}`,
+      reason: `[dry-run] Would upload "${safeTitle}" (${privacyStatus}) from ${options.videoPath}`,
     };
   }
 
@@ -97,8 +108,8 @@ export async function publishYouTubeShort(
       },
       body: JSON.stringify({
         snippet: {
-          title: options.title.slice(0, 100),
-          description: options.description.slice(0, 5000),
+          title: safeTitle,
+          description: safeDescription,
           tags: options.tags.slice(0, 15),
           categoryId,
         },

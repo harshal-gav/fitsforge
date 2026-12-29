@@ -79,6 +79,8 @@ describe('social video content pipeline', () => {
         });
         expect(script.totalDurationSec).toBeGreaterThanOrEqual(30);
         expect(script.totalDurationSec).toBeLessThanOrEqual(60);
+        expect(script.youtubeTitle).not.toMatch(/[<>]/);
+        expect(script.youtubeDescription).not.toMatch(/[<>]/);
         expect(script.scenes.length).toBeGreaterThanOrEqual(4);
         expect(script.scenes[0]?.kind).toBe('hook');
         expect(script.scenes[script.scenes.length - 1]?.kind).toBe('cta_card');

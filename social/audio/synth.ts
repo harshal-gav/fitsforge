@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import type { AudioMood } from '../types';
 
-export const SAMPLE_RATE = 44100;
+export const SAMPLE_RATE = 48000;
 export const NUM_CHANNELS = 2;
 export const BITS_PER_SAMPLE = 16;
 
