@@ -19,12 +19,16 @@ interface CliArgs {
   date: string;
   hour?: number;
   hourly: boolean;
+  runNumber?: number;
+  uniqueLocal: boolean;
   format?: VideoFormat;
   slug?: string;
   index?: number;
   outDir: string;
   platforms: 'none' | 'youtube' | 'instagram' | 'facebook' | 'both' | 'all';
   youtubePrivacy: YouTubePrivacyStatus;
+  preferredVoice?: string;
+  disableVoice: boolean;
   dryRun: boolean;
   skipRender: boolean;
   strict: boolean;
@@ -36,6 +40,20 @@ function addUtcDays(dateStr: string, deltaDays: number): string {
   return new Date(daysSinceEpoch * 86_400_000).toISOString().slice(0, 10);
 }
 
+function nextLocalRunCounter(outDir: string): number {
+  fs.mkdirSync(outDir, { recursive: true });
+  const counterFile = path.join(outDir, '.local-run-seq');
+  let nextVal = 100;
+  if (fs.existsSync(counterFile)) {
+    const raw = Number(fs.readFileSync(counterFile, 'utf8').trim());
+    if (Number.isInteger(raw) && raw >= 0) {
+      nextVal = raw + 1;
+    }
+  }
+  fs.writeFileSync(counterFile, `${nextVal}\n`, 'utf8');
+  return nextVal;
+}
+
 function parseArgs(argv: string[]): CliArgs {
   const rawPrivacy = process.env.YOUTUBE_PRIVACY_STATUS?.trim();
   const defaultPrivacy: YouTubePrivacyStatus =
@@ -44,9 +62,11 @@ function parseArgs(argv: string[]): CliArgs {
   const parsed: CliArgs = {
     date: formatUtcDate(),
     hourly: false,
+    uniqueLocal: false,
     outDir: path.resolve(process.cwd(), 'out/social'),
     platforms: 'none',
     youtubePrivacy: defaultPrivacy,
+    disableVoice: false,
     dryRun: false,
     skipRender: false,
     strict: false,
@@ -76,6 +96,19 @@ function parseArgs(argv: string[]): CliArgs {
         break;
       case '--hourly':
         parsed.hourly = true;
+        break;
+      case '--run-number':
+        if (next !== undefined) {
+          const n = Number(next);
+          if (!Number.isInteger(n) || n < 0) {
+            throw new Error(`Invalid --run-number "${next}". Expected non-negative integer.`);
+          }
+          parsed.runNumber = n;
+          i += 1;
+        }
+        break;
+      case '--unique':
+        parsed.uniqueLocal = true;
         break;
       case '--format':
         if (next) {
@@ -130,6 +163,15 @@ function parseArgs(argv: string[]): CliArgs {
           i += 1;
         }
         break;
+      case '--voice':
+        if (next) {
+          parsed.preferredVoice = next;
+          i += 1;
+        }
+        break;
+      case '--no-voice':
+        parsed.disableVoice = true;
+        break;
       case '--preview-schedule':
         if (next) {
           parsed.previewScheduleSlots = Math.max(1, Math.min(96, Number(next) || 24));
@@ -159,7 +201,7 @@ function parseArgs(argv: string[]): CliArgs {
 
 function printHelp(): void {
   console.log(`
-FitsForge Zero-AI Social Video Generator & Publisher
+FitsForge Social Video Generator & Publisher (120-Track Album + Piper Voice)
 
 Usage:
   npm run social:generate -- [options]
@@ -167,15 +209,19 @@ Usage:
 
 Options:
   --date YYYY-MM-DD          Target calendar date (default: today UTC)
-  --hourly                   Use hourly UTC slot rotation (24 unique posts/day)
+  --hourly                   Use hourly UTC slot rotation
   --hour <0-23>              Explicit UTC hour slot (implies --hourly)
+  --run-number <n>           Monotonic CI run number (guarantees unique post per run)
+  --unique                   Auto-increment local run sequence so every run is unique
   --format <format>          exercise_form | food_spotlight | food_battle | goal_blueprint | fitsforge_promo
   --slug <slug>              Specific item slug/id inside the selected format
   --index <n>                Override deterministic rotation index
   --out-dir <dir>            Output folder (default: out/social)
   --platforms <mode>         none | youtube | instagram | facebook | both | all (default: none)
   --youtube-privacy <mode>   public | unlisted | private (default: public)
-  --preview-schedule <n>     Print upcoming N scheduled slots (daily, or hourly with --hourly)
+  --voice <modelId>          Piper voice model (e.g. en_US-ryan-medium, en_US-lessac-medium)
+  --no-voice                 Skip Piper voiceover and render music only
+  --preview-schedule <n>     Print upcoming N scheduled slots
   --skip-render              Build & save metadata JSON without rendering MP4
   --dry-run                  Render MP4 & log platform actions without calling APIs
   --strict                   Exit non-zero if any enabled platform fails or lacks secrets
@@ -192,7 +238,8 @@ function writeGitHubStepSummary(lines: string[]): void {
 
 async function main(): Promise<void> {
   loadSocialEnv();
-  const args = parseArgs(process.argv.slice(2));
+  const rawArgv = process.argv.slice(2);
+  const args = parseArgs(rawArgv);
   const resolvedHour = args.hourly ? (args.hour ?? formatUtcHour()) : undefined;
 
   if (args.previewScheduleSlots) {
@@ -216,29 +263,50 @@ async function main(): Promise<void> {
       const stamp =
         slotHour !== undefined ? `${slotDate}T${String(slotHour).padStart(2, '0')}:00Z` : slotDate;
       console.log(
-        `${stamp} | ${sel.topic.format.padEnd(15)} | ${String(script.totalDurationSec).padStart(2)}s | ${sel.topic.title} (${script.ctaUrl})`,
+        `${stamp} | ${sel.topic.format.padEnd(15)} | ${script.themeId.padEnd(7)} | ${script.albumTrackTitle ?? ''} | ${sel.topic.title}`,
       );
     }
     return;
   }
 
+  // Guarantee unique post on every CI run (via GITHUB_RUN_NUMBER) or local --unique run
+  const explicitTarget =
+    rawArgv.includes('--date') ||
+    rawArgv.includes('--hour') ||
+    rawArgv.includes('--index') ||
+    rawArgv.includes('--slug');
+  let resolvedRunNumber = args.runNumber;
+  if (resolvedRunNumber === undefined && !explicitTarget) {
+    const envRun = Number(process.env.GITHUB_RUN_NUMBER);
+    if (Number.isInteger(envRun) && envRun > 0) {
+      resolvedRunNumber = envRun;
+    } else if (args.uniqueLocal) {
+      resolvedRunNumber = nextLocalRunCounter(args.outDir);
+    }
+  }
+
   const selection = selectDailyTopic({
     date: args.date,
     hour: resolvedHour,
+    runNumber: resolvedRunNumber,
     format: args.format,
     slug: args.slug,
     index: args.index,
   });
   const script = buildVideoScript(selection);
   const slotStamp =
-    selection.hour !== undefined
-      ? `${selection.date}T${String(selection.hour).padStart(2, '0')}:00Z`
-      : selection.date;
+    selection.runNumber !== undefined
+      ? `run#${selection.runNumber} (${selection.date})`
+      : selection.hour !== undefined
+        ? `${selection.date}T${String(selection.hour).padStart(2, '0')}:00Z`
+        : selection.date;
 
   console.log(
     `[FitsForge Social] Selected topic for ${slotStamp} (slotIndex=${selection.dayIndex}):`,
   );
   console.log(`  Format:   ${script.format}`);
+  console.log(`  Theme:    ${script.themeId}`);
+  console.log(`  Album:    ${script.albumTrackTitle}`);
   console.log(`  Title:    ${script.youtubeTitle}`);
   console.log(`  Duration: ${script.totalDurationSec}s (${script.scenes.length} scenes)`);
   console.log(`  CTA URL:  ${script.ctaUrl}`);
@@ -254,11 +322,19 @@ async function main(): Promise<void> {
   }
 
   const t0 = Date.now();
-  console.log(`[FitsForge Social] Rendering 1080x1920 MP4 + procedural audio -> ${args.outDir}`);
-  const renderOut = await renderVideoPackage(script, args.outDir, selection.dayIndex);
+  console.log(
+    `[FitsForge Social] Rendering 1080x1920 MP4 + voiceover + album music -> ${args.outDir}`,
+  );
+  const renderOut = await renderVideoPackage(script, args.outDir, selection.dayIndex, {
+    preferredVoice: args.preferredVoice,
+    disableVoice: args.disableVoice,
+  });
+  const renderedMeta = JSON.parse(fs.readFileSync(renderOut.metadataPath, 'utf8')) as {
+    render?: { voiceId?: string | null };
+  };
   const elapsedSec = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(
-    `[FitsForge Social] Rendered ${renderOut.videoPath} (${(renderOut.sizeBytes / (1024 * 1024)).toFixed(2)} MB, ${renderOut.durationSec.toFixed(1)}s) in ${elapsedSec}s`,
+    `[FitsForge Social] Rendered ${renderOut.videoPath} (${(renderOut.sizeBytes / (1024 * 1024)).toFixed(2)} MB, ${renderOut.durationSec.toFixed(1)}s, voice=${renderedMeta.render?.voiceId ?? 'none'}) in ${elapsedSec}s`,
   );
 
   const results: PublishResult[] = [];
@@ -338,8 +414,9 @@ async function main(): Promise<void> {
 
   writeGitHubStepSummary([
     `## FitsForge Social Reel / Short (${slotStamp})`,
-    `- **Format:** \`${script.format}\``,
+    `- **Format:** \`${script.format}\` | **Theme:** \`${script.themeId}\``,
     `- **Topic:** ${script.topicLabel}`,
+    `- **Music:** ${script.albumTrackTitle ?? 'Custom'} | **Voice:** ${renderedMeta.render?.voiceId ?? 'Music only'}`,
     `- **Duration:** ${renderOut.durationSec.toFixed(1)}s (${renderOut.width}x${renderOut.height} @ ${renderOut.fps}fps)`,
     `- **Pro Offer:** $9.99/mo · ${script.ctaUrl}`,
     '',

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { ALBUM_TRACKS, pickCompatibleAlbumTrack } from '@/social/audio/album';
 import { synthesizeTrackWavBuffer, SAMPLE_RATE } from '@/social/audio/synth';
+import { buildSceneSpokenText, normalizeTextForSpeech } from '@/social/audio/voice';
 import { buildDailyVideoScript, buildVideoScript } from '@/social/content/builders';
 import {
   FOOD_BATTLE_PAIRS,
@@ -71,6 +73,26 @@ describe('social video content pipeline', () => {
 
     expect(seenThemes.size).toBe(8);
     expect(seenAudioVariants.size).toBe(24);
+  });
+
+  it('produces unique posts across consecutive CI run numbers even on the same date and hour', () => {
+    const seenIds = new Set<string>();
+    const seenTopics = new Set<string>();
+    const seenSongs = new Set<string>();
+
+    for (let runNumber = 1; runNumber <= 24; runNumber += 1) {
+      const selection = selectDailyTopic({ date: '2026-12-29', hour: 11, runNumber });
+      const script = buildVideoScript(selection);
+
+      expect(seenIds.has(script.id)).toBe(false);
+      seenIds.add(script.id);
+      expect(seenTopics.has(`${script.format}:${script.slug}`)).toBe(false);
+      seenTopics.add(`${script.format}:${script.slug}`);
+      expect(script.albumTrackId).toBeTruthy();
+      seenSongs.add(script.albumTrackId!);
+    }
+
+    expect(seenSongs.size).toBe(24);
   });
 
   it('generates valid 30-60s scripts for every exercise, spotlight food, battle, blueprint, and promo', () => {
@@ -160,6 +182,35 @@ describe('procedural WAV synthesizer', () => {
     expect(wav0.equals(wav1)).toBe(false);
     expect(wav1.equals(wav2)).toBe(false);
     expect(wav0.equals(wav2)).toBe(false);
+  });
+
+  it('provides 120 mood-compatible album tracks and clean speech normalization', () => {
+    expect(ALBUM_TRACKS.length).toBe(120);
+    expect(ALBUM_TRACKS.filter((t) => t.mood === 'energetic').length).toBe(40);
+    expect(ALBUM_TRACKS.filter((t) => t.mood === 'versus').length).toBe(40);
+    expect(ALBUM_TRACKS.filter((t) => t.mood === 'clean').length).toBe(40);
+
+    const pickedIds = new Set<string>();
+    for (let i = 0; i < 40; i += 1) {
+      const track = pickCompatibleAlbumTrack('energetic', i);
+      expect(track.mood).toBe('energetic');
+      pickedIds.add(track.id);
+    }
+    expect(pickedIds.size).toBe(40);
+
+    const spoken = normalizeTextForSpeech(
+      '4x8 reps · 248 kcal · 46g protein · $9.99/mo at fitsforge.com',
+    );
+    expect(spoken).toContain('4 sets of 8 reps');
+    expect(spoken).toContain('248 calories');
+    expect(spoken).toContain('46 grams protein');
+    expect(spoken).toContain('nine ninety-nine a month');
+    expect(spoken).toContain('fitsforge dot com');
+
+    const script = buildDailyVideoScript({ runNumber: 1 });
+    for (const scene of script.scenes) {
+      expect(buildSceneSpokenText(scene).length).toBeGreaterThan(10);
+    }
   });
 });
 

@@ -1,17 +1,14 @@
 name: Hourly Social Reels & Shorts
 
 on:
-  schedule:
-    # Off-peak minute (:23) avoids GitHub's heavily congested :00 top-of-hour cron queue
-    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       date:
-        description: 'Target UTC date (YYYY-MM-DD). Leave blank for today.'
+        description: 'Target UTC date (YYYY-MM-DD). Leave blank for unique automatic slot.'
         required: false
         type: string
       hour:
-        description: 'Target UTC hour (0-23). Leave blank for current UTC hour.'
+        description: 'Target UTC hour (0-23). Leave blank for unique automatic slot.'
         required: false
         type: string
       format:
@@ -76,15 +73,69 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
-      - name: Install dependencies
+      - name: Cache node_modules
+        id: cache-node
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node20-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Node dependencies
+        if: steps.cache-node.outputs.cache-hit != 'true'
         run: npm ci
 
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Cache static FFmpeg & FFprobe
+        id: cache-ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/ffmpeg-bin
+          key: ffmpeg-static-linux64-v1
 
-      - name: Generate 9:16 video and publish same post to YouTube, Instagram & Facebook
+      - name: Install static FFmpeg if not cached
+        run: |
+          mkdir -p "$HOME/.local/ffmpeg-bin"
+          if [ ! -x "$HOME/.local/ffmpeg-bin/ffmpeg" ] || [ ! -x "$HOME/.local/ffmpeg-bin/ffprobe" ]; then
+            (curl -fsSL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz | tar -xJ --wildcards --strip-components=2 -C "$HOME/.local/ffmpeg-bin" '*/bin/ffmpeg' '*/bin/ffprobe') || (sudo apt-get update && sudo apt-get install -y ffmpeg && cp "$(which ffmpeg)" "$(which ffprobe)" "$HOME/.local/ffmpeg-bin/")
+          fi
+          chmod +x "$HOME/.local/ffmpeg-bin/ffmpeg" "$HOME/.local/ffmpeg-bin/ffprobe"
+          echo "$HOME/.local/ffmpeg-bin" >> "$GITHUB_PATH"
+
+      - name: Setup Python for offline Piper voiceover
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache Piper Python venv
+        id: cache-piper-venv
+        uses: actions/cache@v4
+        with:
+          path: .venv-social
+          key: piper-venv-${{ runner.os }}-py312-v1
+
+      - name: Install Piper TTS into venv if not cached
+        run: |
+          if [ "${{ steps.cache-piper-venv.outputs.cache-hit }}" != "true" ] || ! .venv-social/bin/python -c "import piper" 2>/dev/null; then
+            rm -rf .venv-social
+            python -m venv --copies .venv-social
+            .venv-social/bin/python -m pip install --upgrade pip
+            .venv-social/bin/pip install piper-tts
+          fi
+
+      - name: Cache Piper English voice models
+        id: cache-voices
+        uses: actions/cache@v4
+        with:
+          path: social/assets/voices
+          key: piper-voices-en-us-v1
+
+      - name: Download Piper English voice models if not cached
+        if: steps.cache-voices.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p social/assets/voices
+          .venv-social/bin/python -m piper.download_voices --download-dir social/assets/voices en_US-ryan-medium en_US-lessac-medium
+
+      - name: Generate 9:16 video with voice + compatible album music and publish
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -96,27 +147,27 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           FB_GRAPH_API_VERSION: ${{ vars.FB_GRAPH_API_VERSION || 'v22.0' }}
+          PIPER_PYTHON: .venv-social/bin/python
+          PIPER_VOICES_DIR: social/assets/voices
         run: |
-          ARGS=(--out-dir out/social --hourly)
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            ARGS+=(--platforms "${{ inputs.platforms || 'all' }}")
-            if [ -n "${{ inputs.date }}" ]; then
-              ARGS+=(--date "${{ inputs.date }}")
-            fi
-            if [ -n "${{ inputs.hour }}" ]; then
-              ARGS+=(--hour "${{ inputs.hour }}")
-            fi
-            if [ -n "${{ inputs.format }}" ]; then
-              ARGS+=(--format "${{ inputs.format }}")
-            fi
-            if [ -n "${{ inputs.slug }}" ]; then
-              ARGS+=(--slug "${{ inputs.slug }}")
-            fi
-            if [ "${{ inputs.dry_run }}" = "true" ]; then
-              ARGS+=(--dry-run)
-            fi
-          else
-            ARGS+=(--platforms all)
+          ARGS=(--out-dir out/social --platforms "${{ inputs.platforms || 'all' }}")
+          if [ -n "${{ inputs.date }}" ]; then
+            ARGS+=(--date "${{ inputs.date }}")
+          fi
+          if [ -n "${{ inputs.hour }}" ]; then
+            ARGS+=(--hour "${{ inputs.hour }}")
+          fi
+          if [ -n "${{ inputs.format }}" ]; then
+            ARGS+=(--format "${{ inputs.format }}")
+          fi
+          if [ -n "${{ inputs.slug }}" ]; then
+            ARGS+=(--slug "${{ inputs.slug }}")
+          fi
+          if [ -z "${{ inputs.date }}" ] && [ -z "${{ inputs.hour }}" ] && [ -z "${{ inputs.slug }}" ]; then
+            ARGS+=(--run-number "${{ github.run_number }}")
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
           fi
           npx tsx social/cli.ts "${ARGS[@]}"
 

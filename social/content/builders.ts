@@ -2,6 +2,7 @@ import { BRAND_CONFIG } from '@/lib/config/brand';
 import { computeBmr, computeCalorieTarget, computeTdee } from '@/lib/calculators/bmr';
 import { computeMacroTargets, computeWaterTargetMl } from '@/lib/calculators/macros';
 import type { Exercise, FoodItem } from '@/types';
+import { pickCompatibleAlbumTrack } from '../audio/album';
 import type { DailySelection, DuelRound, ThemeId, VideoScene, VideoScript } from '../types';
 import {
   FOOD_BATTLE_PAIRS,
@@ -68,7 +69,8 @@ function buildScriptId(selection: DailySelection, slug: string): string {
     selection.hour !== undefined
       ? `${selection.date}T${String(selection.hour).padStart(2, '0')}`
       : selection.date;
-  return `${timeTag}-${selection.topic.format}-${slug}`;
+  const runSuffix = selection.runNumber !== undefined ? `-r${selection.runNumber}` : '';
+  return `${timeTag}${runSuffix}-${selection.topic.format}-${slug}`;
 }
 
 function sanitizeYt(s: string): string {
@@ -104,6 +106,8 @@ function finalizeScript(
     | 'youtubeDescription'
     | 'instagramCaption'
     | 'audioVariant'
+    | 'albumTrackId'
+    | 'albumTrackTitle'
     | 'themeId'
   > & {
     youtubeHookTitle: string;
@@ -160,6 +164,7 @@ function finalizeScript(
   ].join('\n');
 
   const themeId = THEME_ORDER[Math.abs(selection.dayIndex) % THEME_ORDER.length]!;
+  const albumTrack = pickCompatibleAlbumTrack(partial.audioMood, selection.dayIndex);
 
   return {
     id: partial.id,
@@ -173,6 +178,8 @@ function finalizeScript(
     totalDurationSec,
     audioMood: partial.audioMood,
     audioVariant: selection.dayIndex,
+    albumTrackId: albumTrack.id,
+    albumTrackTitle: `${albumTrack.title} (${albumTrack.keyLabel}, ${albumTrack.bpm} BPM)`,
     themeId,
     scenes: partial.scenes,
     ctaUrl: partial.ctaUrl,
@@ -722,6 +729,7 @@ export function buildDailyVideoScript(
   options: {
     date?: string;
     hour?: number;
+    runNumber?: number;
     format?: DailySelection['topic']['format'];
     slug?: string;
     index?: number;

@@ -2,7 +2,9 @@ import { spawn, execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { pickCompatibleAlbumTrack } from '../audio/album';
 import { writeSynthesizedWavFile } from '../audio/synth';
+import { synthesizeVoiceoverTrack } from '../audio/voice';
 import { findCustomMusicFiles } from '../content/catalog';
 import type { RenderOutput, VideoScript } from '../types';
 import {
@@ -65,6 +67,7 @@ export async function renderVideoPackage(
   script: VideoScript,
   outDir: string,
   dayIndex = 0,
+  options: { preferredVoice?: string; disableVoice?: boolean } = {},
 ): Promise<RenderOutput> {
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -74,37 +77,69 @@ export async function renderVideoPackage(
   const audioPath = path.join(outDir, `${baseName}.wav`);
   const metadataPath = path.join(outDir, `${baseName}.meta.json`);
 
+  // 1. Synthesize human voiceover reading each scene's text (if Piper TTS is available)
+  const voiceOut = options.disableVoice
+    ? null
+    : await synthesizeVoiceoverTrack({
+        scenes: script.scenes,
+        workDir: outDir,
+        baseName,
+        seed: dayIndex,
+        preferredVoice: options.preferredVoice,
+      });
+
+  const workingScenes = script.scenes.map((scene, idx) =>
+    voiceOut
+      ? { ...scene, durationSec: voiceOut.adjustedDurationsSec[idx] ?? scene.durationSec }
+      : scene,
+  );
+  const workingDurationSec = Number(
+    workingScenes.reduce((sum, s) => sum + s.durationSec, 0).toFixed(2),
+  );
+
+  const albumTrack = pickCompatibleAlbumTrack(script.audioMood, script.audioVariant);
+  const workingScript: VideoScript = {
+    ...script,
+    scenes: workingScenes,
+    totalDurationSec: workingDurationSec,
+    albumTrackId: albumTrack.id,
+    albumTrackTitle: `${albumTrack.title} (${albumTrack.keyLabel}, ${albumTrack.bpm} BPM)`,
+    voiceId: voiceOut?.voiceId,
+  };
+
   // Compute scene start timestamps for transition chimes
   const sceneStartTimesSec: number[] = [];
   let accum = 0;
-  for (const scene of script.scenes) {
+  for (const scene of workingScript.scenes) {
     sceneStartTimesSec.push(accum);
     accum += scene.durationSec;
   }
 
-  // 1. Prepare deterministic audio (optional custom music track if user placed files, else pure synth WAV)
+  // 2. Prepare compatible music track from custom folder OR 120-song procedural album (ducked under voice)
   const customTracks = findCustomMusicFiles();
   const customTrack =
     customTracks.length > 0 ? customTracks[dayIndex % customTracks.length] : undefined;
 
   if (!customTrack) {
     writeSynthesizedWavFile(audioPath, {
-      durationSec: script.totalDurationSec,
-      mood: script.audioMood,
+      durationSec: workingScript.totalDurationSec,
+      mood: workingScript.audioMood,
       sceneStartTimesSec,
-      variant: script.audioVariant,
+      variant: workingScript.audioVariant,
+      track: albumTrack,
+      duckingRangesSec: voiceOut?.duckingRangesSec,
     });
   }
 
-  const totalFrames = Math.round(script.totalDurationSec * VIDEO_FPS);
+  const totalFrames = Math.round(workingScript.totalDurationSec * VIDEO_FPS);
   const canvas = createVideoCanvas();
 
-  // 2. Render crisp hero cover image (frame at t=0.45s so animations are settled)
-  renderFrameToCanvas(canvas, script, 0.45);
+  // 3. Render crisp hero cover image (frame at t=0.45s so animations are settled)
+  renderFrameToCanvas(canvas, workingScript, 0.45);
   const coverBuffer = canvas.toBuffer('image/jpeg', 92);
   fs.writeFileSync(coverPath, coverBuffer);
 
-  // 3. Stream raw RGBA frames directly to FFmpeg stdin
+  // 4. Stream raw RGBA frames + mix voiceover & compatible album music in FFmpeg
   const ffmpegArgs: string[] = [
     '-y',
     '-f',
@@ -119,16 +154,43 @@ export async function renderVideoPackage(
     'pipe:0',
   ];
 
-  if (customTrack) {
-    // Custom music track faded cleanly in/out
-    const fadeOutStart = Math.max(0.5, script.totalDurationSec - 1.2).toFixed(2);
+  const fadeOutStart = Math.max(0.5, workingScript.totalDurationSec - 1.2).toFixed(2);
+  if (customTrack && voiceOut) {
+    ffmpegArgs.push(
+      '-stream_loop',
+      '-1',
+      '-i',
+      customTrack,
+      '-i',
+      voiceOut.voiceWavPath,
+      '-filter_complex',
+      `[1:a]atrim=0:${workingScript.totalDurationSec.toFixed(2)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st=${fadeOutStart}:d=1.2,volume=0.18[mus];[2:a]volume=1.0[voc];[mus][voc]amix=inputs=2:duration=first:normalize=0[aout]`,
+      '-map',
+      '0:v',
+      '-map',
+      '[aout]',
+    );
+  } else if (customTrack) {
     ffmpegArgs.push(
       '-stream_loop',
       '-1',
       '-i',
       customTrack,
       '-filter_complex',
-      `[1:a]atrim=0:${script.totalDurationSec.toFixed(2)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st=${fadeOutStart}:d=1.2,volume=0.72[aout]`,
+      `[1:a]atrim=0:${workingScript.totalDurationSec.toFixed(2)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st=${fadeOutStart}:d=1.2,volume=0.72[aout]`,
+      '-map',
+      '0:v',
+      '-map',
+      '[aout]',
+    );
+  } else if (voiceOut) {
+    ffmpegArgs.push(
+      '-i',
+      audioPath,
+      '-i',
+      voiceOut.voiceWavPath,
+      '-filter_complex',
+      `[1:a][2:a]amix=inputs=2:duration=first:normalize=0[aout]`,
       '-map',
       '0:v',
       '-map',
@@ -177,46 +239,52 @@ export async function renderVideoPackage(
     videoPath,
   );
 
-  await new Promise<void>((resolve, reject) => {
-    const proc = spawn('ffmpeg', ffmpegArgs, { stdio: ['pipe', 'ignore', 'pipe'] });
-    let stderrLogs = '';
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const proc = spawn('ffmpeg', ffmpegArgs, { stdio: ['pipe', 'ignore', 'pipe'] });
+      let stderrLogs = '';
 
-    proc.stderr.on('data', (chunk: Buffer) => {
-      stderrLogs += chunk.toString();
-    });
+      proc.stderr.on('data', (chunk: Buffer) => {
+        stderrLogs += chunk.toString();
+      });
 
-    proc.on('error', (err) => {
-      reject(new Error(`Failed to spawn ffmpeg: ${err.message}`));
-    });
+      proc.on('error', (err) => {
+        reject(new Error(`Failed to spawn ffmpeg: ${err.message}`));
+      });
 
-    proc.on('close', (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`ffmpeg exited with code ${code}:\n${stderrLogs.slice(-1500)}`));
-      }
-    });
-
-    (async () => {
-      try {
-        for (let frame = 0; frame < totalFrames; frame += 1) {
-          const timeSec = frame / VIDEO_FPS;
-          renderFrameToCanvas(canvas, script, timeSec);
-          const rawRgba = canvas.data();
-          const ok = proc.stdin.write(rawRgba);
-          if (!ok) {
-            await new Promise<void>((r) => proc.stdin.once('drain', r));
-          }
+      proc.on('close', (code) => {
+        if (code === 0) {
+          resolve();
+        } else {
+          reject(new Error(`ffmpeg exited with code ${code}:\n${stderrLogs.slice(-1500)}`));
         }
-        proc.stdin.end();
-      } catch (err) {
-        proc.kill('SIGKILL');
-        reject(err);
-      }
-    })().catch(reject);
-  });
+      });
 
-  // 4. Verify rendered MP4 stream compliance via ffprobe
+      (async () => {
+        try {
+          for (let frame = 0; frame < totalFrames; frame += 1) {
+            const timeSec = frame / VIDEO_FPS;
+            renderFrameToCanvas(canvas, workingScript, timeSec);
+            const rawRgba = canvas.data();
+            const ok = proc.stdin.write(rawRgba);
+            if (!ok) {
+              await new Promise<void>((r) => proc.stdin.once('drain', r));
+            }
+          }
+          proc.stdin.end();
+        } catch (err) {
+          proc.kill('SIGKILL');
+          reject(err);
+        }
+      })().catch(reject);
+    });
+  } finally {
+    if (voiceOut && fs.existsSync(voiceOut.voiceWavPath)) {
+      fs.unlinkSync(voiceOut.voiceWavPath);
+    }
+  }
+
+  // 5. Verify rendered MP4 stream compliance via ffprobe
   const probe = await probeVideoFile(videoPath);
   if (probe.width !== VIDEO_WIDTH || probe.height !== VIDEO_HEIGHT) {
     throw new Error(`Unexpected video dimensions: ${probe.width}x${probe.height}`);
@@ -229,7 +297,7 @@ export async function renderVideoPackage(
 
   const stat = fs.statSync(videoPath);
   const metadataPayload = {
-    script,
+    script: workingScript,
     render: {
       videoPath,
       coverPath,
@@ -242,6 +310,7 @@ export async function renderVideoPackage(
       audioCodec: probe.audioCodec,
       sizeBytes: stat.size,
       customMusicUsed: Boolean(customTrack),
+      voiceId: voiceOut?.voiceId ?? null,
     },
   };
   fs.writeFileSync(metadataPath, JSON.stringify(metadataPayload, null, 2));

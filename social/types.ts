@@ -15,6 +15,7 @@ export interface SceneBase {
   title: string;
   subtitle?: string;
   accent: AccentTone;
+  voiceText?: string;
 }
 
 export interface HookScene extends SceneBase {
@@ -136,6 +137,9 @@ export interface VideoScript {
   totalDurationSec: number;
   audioMood: AudioMood;
   audioVariant: number;
+  albumTrackId?: string;
+  albumTrackTitle?: string;
+  voiceId?: string;
   themeId: ThemeId;
   scenes: VideoScene[];
   ctaUrl: string;
@@ -154,6 +158,7 @@ export interface TopicEntry {
 export interface DailySelection {
   date: string;
   hour?: number;
+  runNumber?: number;
   dayIndex: number;
   topic: TopicEntry;
 }

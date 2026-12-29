@@ -707,6 +707,7 @@ export function selectDailyTopic(
   options: {
     date?: string;
     hour?: number;
+    runNumber?: number;
     epochDate?: string;
     format?: VideoFormat;
     slug?: string;
@@ -720,7 +721,13 @@ export function selectDailyTopic(
 
   let normalizedHour: number | undefined;
   let dayIndex: number;
-  if (options.hour !== undefined) {
+  if (options.runNumber !== undefined) {
+    if (!Number.isInteger(options.runNumber) || options.runNumber < 0) {
+      throw new Error(`Invalid runNumber "${options.runNumber}". Expected non-negative integer.`);
+    }
+    normalizedHour = options.hour;
+    dayIndex = options.index ?? options.runNumber;
+  } else if (options.hour !== undefined) {
     if (!Number.isInteger(options.hour) || options.hour < 0 || options.hour > 23) {
       throw new Error(`Invalid hour "${options.hour}". Expected integer 0-23.`);
     }
@@ -746,14 +753,14 @@ export function selectDailyTopic(
     if (!matched) {
       throw new Error(`Topic slug "${options.slug}" not found in format "${format}".`);
     }
-    return { date, hour: normalizedHour, dayIndex, topic: matched };
+    return { date, hour: normalizedHour, runNumber: options.runNumber, dayIndex, topic: matched };
   }
 
   // When rotating naturally without an explicit format override, advance within the format's cycle.
   const cycleIndex =
     options.format !== undefined ? dayIndex : Math.floor(dayIndex / FORMAT_ROTATION.length);
   const selected = topics[((cycleIndex % topics.length) + topics.length) % topics.length]!;
-  return { date, hour: normalizedHour, dayIndex, topic: selected };
+  return { date, hour: normalizedHour, runNumber: options.runNumber, dayIndex, topic: selected };
 }
 
 export function findCustomMusicFiles(
