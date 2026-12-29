@@ -101,6 +101,7 @@ export function LocalCurrencyPrice({
               <button
                 type="button"
                 onClick={resetToAuto}
+                title="Reset to detected country currency"
                 className="text-[11px] font-semibold text-accent-600 hover:underline dark:text-accent-400"
               >
                 Auto

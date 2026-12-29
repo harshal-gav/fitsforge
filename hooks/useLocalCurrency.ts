@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { FALLBACK_USD_RATES } from '@/lib/currency/rates';
 import { useCurrencyStore } from '@/store/useCurrencyStore';
 
 export function useLocalCurrency() {
@@ -25,7 +26,7 @@ export function useLocalCurrency() {
     currency,
     isLocalNonUsd: ready && currency !== 'USD',
     isManualOverride,
-    rate: rates[currency] ?? 1,
+    rate: rates[currency] ?? FALLBACK_USD_RATES[currency] ?? 1,
     source,
     updatedAt,
     setCurrency,

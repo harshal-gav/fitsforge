@@ -4,9 +4,10 @@ import {
   detectCurrencyFromBrowser,
   FALLBACK_USD_RATES,
   formatLocalCurrency,
+  resolvePreferredCurrency,
 } from '@/lib/currency/rates';
 
-const FX_CACHE_KEY = 'fitsforge_fx_cache_v1';
+const FX_CACHE_KEY = 'fitsforge_fx_cache_v2';
 const CURRENCY_OVERRIDE_KEY = 'fitsforge_currency_override';
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
@@ -34,6 +35,21 @@ interface CurrencyState {
 }
 
 let inFlightFetch: Promise<void> | null = null;
+let hasSyncedServerFx = false;
+
+export function resetCurrencyRuntimeForTests(): void {
+  inFlightFetch = null;
+  hasSyncedServerFx = false;
+  useCurrencyStore.setState({
+    ready: false,
+    currency: 'USD',
+    isManualOverride: false,
+    rates: FALLBACK_USD_RATES,
+    source: 'fallback',
+    updatedAt: null,
+    suggestedCurrency: null,
+  });
+}
 
 function readCachedFx(): CachedFxPayload | null {
   if (typeof window === 'undefined') return null;
@@ -52,6 +68,15 @@ function readCachedFx(): CachedFxPayload | null {
     return parsed;
   } catch {
     return null;
+  }
+}
+
+function writeCachedFx(payload: CachedFxPayload): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(FX_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota errors
   }
 }
 
@@ -78,27 +103,28 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
     if (typeof window === 'undefined') return;
 
     const override = readCurrencyOverride();
-    const browserCurrency = detectCurrencyFromBrowser();
     const cached = readCachedFx();
 
-    const initialCurrency = override ?? browserCurrency ?? cached?.suggestedCurrency ?? 'USD';
-
-    set({
-      ready: true,
-      currency: initialCurrency,
-      isManualOverride: Boolean(override),
-      ...(cached
-        ? {
-            rates: { ...FALLBACK_USD_RATES, ...cached.rates, USD: 1 },
-            source: cached.source,
-            updatedAt: cached.updatedAt,
-            suggestedCurrency: cached.suggestedCurrency,
-          }
-        : {}),
-    });
-
-    if (cached && cached.source === 'live') {
+    if (hasSyncedServerFx) {
+      if (override && get().currency !== override) {
+        set({ currency: override, isManualOverride: true, ready: true });
+      } else if (!get().ready) {
+        set({ ready: true });
+      }
       return;
+    }
+
+    // Pre-seed cached FX rates immediately; if the user chose a manual currency, render right away.
+    // Otherwise wait for /api/fx country geo-detection so local OS timezone never flashes first.
+    if (cached) {
+      set({
+        rates: { ...FALLBACK_USD_RATES, ...cached.rates, USD: 1 },
+        source: cached.source,
+        updatedAt: cached.updatedAt,
+        ...(override ? { currency: override, isManualOverride: true, ready: true } : {}),
+      });
+    } else if (override) {
+      set({ currency: override, isManualOverride: true, ready: true });
     }
 
     if (inFlightFetch) {
@@ -107,9 +133,17 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
     }
 
     inFlightFetch = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+
       try {
-        const res = await fetch('/api/fx');
-        if (!res.ok) return;
+        const res = await fetch('/api/fx', {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          throw new Error(`FX API responded with ${res.status}`);
+        }
         const data = (await res.json()) as {
           updatedAt?: string;
           source?: 'live' | 'fallback';
@@ -126,31 +160,23 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
         const nextSource = data.source ?? 'fallback';
         const nextUpdatedAt = data.updatedAt ?? new Date().toISOString();
 
-        try {
-          window.localStorage.setItem(
-            FX_CACHE_KEY,
-            JSON.stringify({
-              fetchedAt: Date.now(),
-              updatedAt: nextUpdatedAt,
-              source: nextSource,
-              rates: mergedRates,
-              suggestedCurrency: nextSuggested,
-            } satisfies CachedFxPayload),
-          );
-        } catch {
-          // Ignore storage quota errors
-        }
+        writeCachedFx({
+          fetchedAt: Date.now(),
+          updatedAt: nextUpdatedAt,
+          source: nextSource,
+          rates: mergedRates,
+          suggestedCurrency: nextSuggested,
+        });
 
-        const currentState = get();
         const latestOverride = readCurrencyOverride();
         const latestBrowser = detectCurrencyFromBrowser();
-        const resolvedCurrency =
-          latestOverride ??
-          latestBrowser ??
-          nextSuggested ??
-          currentState.currency ??
-          'USD';
+        const resolvedCurrency = resolvePreferredCurrency({
+          manualOverride: latestOverride,
+          geoCurrency: nextSuggested,
+          browserCurrency: latestBrowser,
+        });
 
+        hasSyncedServerFx = true;
         set({
           ready: true,
           currency: resolvedCurrency,
@@ -161,8 +187,24 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
           suggestedCurrency: nextSuggested,
         });
       } catch {
-        // Keep fallback rates cleanly when offline
+        const latestOverride = readCurrencyOverride();
+        const latestBrowser = detectCurrencyFromBrowser();
+        const fallbackSuggested = cached?.suggestedCurrency ?? null;
+        const resolvedCurrency = resolvePreferredCurrency({
+          manualOverride: latestOverride,
+          geoCurrency: fallbackSuggested,
+          browserCurrency: latestBrowser,
+        });
+
+        hasSyncedServerFx = true;
+        set({
+          ready: true,
+          currency: resolvedCurrency,
+          isManualOverride: Boolean(latestOverride),
+          suggestedCurrency: fallbackSuggested,
+        });
       } finally {
+        clearTimeout(timer);
         inFlightFetch = null;
       }
     })();
@@ -192,7 +234,10 @@ export const useCurrencyStore = create<CurrencyState>((set, get) => ({
       }
     }
     const { suggestedCurrency } = get();
-    const detected = detectCurrencyFromBrowser() ?? suggestedCurrency ?? 'USD';
+    const detected = resolvePreferredCurrency({
+      geoCurrency: suggestedCurrency,
+      browserCurrency: detectCurrencyFromBrowser(),
+    });
     set({ currency: detected, isManualOverride: false, ready: true });
   },
 
