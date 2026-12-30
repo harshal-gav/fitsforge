@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALBUM_TRACKS, pickCompatibleAlbumTrack } from '@/social/audio/album';
 import { synthesizeTrackWavBuffer, SAMPLE_RATE } from '@/social/audio/synth';
 import { buildSceneSpokenText, normalizeTextForSpeech } from '@/social/audio/voice';
@@ -14,7 +17,11 @@ import {
 } from '@/social/content/catalog';
 import { publishFacebookPageReel } from '@/social/publishers/facebook';
 import { publishInstagramReel } from '@/social/publishers/instagram';
-import { publishYouTubeShort } from '@/social/publishers/youtube';
+import {
+  classifyYouTubeLimitReason,
+  parseYouTubeApiError,
+  publishYouTubeShort,
+} from '@/social/publishers/youtube';
 
 describe('social video content pipeline', () => {
   it('rotates evenly across all 5 formats with unique topics over 35 consecutive days', () => {
@@ -289,5 +296,153 @@ describe('social publishers safety guards', () => {
     );
     expect(fbDry.status).toBe('skipped');
     expect(fbDry.reason).toContain('[dry-run]');
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('parses and distinguishes YouTube channel uploadLimitExceeded from API quotaExceeded', () => {
+    const channelErr = parseYouTubeApiError(
+      'upload session init',
+      400,
+      JSON.stringify({
+        error: {
+          code: 400,
+          message: 'The user has exceeded the number of videos they may upload.',
+          errors: [
+            {
+              message: 'The user has exceeded the number of videos they may upload.',
+              domain: 'youtube.video',
+              reason: 'uploadLimitExceeded',
+            },
+          ],
+        },
+      }),
+    );
+    expect(channelErr.reason).toBe('uploadLimitExceeded');
+    expect(channelErr.message).not.toContain('\n');
+    const channelClass = classifyYouTubeLimitReason(channelErr);
+    expect(channelClass?.kind).toBe('channel_limit');
+    expect(channelClass?.message).toContain('rolling 24h');
+    expect(channelClass?.message).toContain('Advanced Features');
+
+    const quotaErr = parseYouTubeApiError(
+      'upload session init',
+      403,
+      JSON.stringify({
+        error: {
+          code: 403,
+          message: 'The request cannot be completed because you have exceeded your quota.',
+          errors: [{ domain: 'youtube.quota', reason: 'quotaExceeded' }],
+        },
+      }),
+    );
+    expect(quotaErr.reason).toBe('quotaExceeded');
+    const quotaClass = classifyYouTubeLimitReason(quotaErr);
+    expect(quotaClass?.kind).toBe('api_quota');
+    expect(quotaClass?.message).toContain('midnight PT');
+
+    const authErr = parseYouTubeApiError(
+      'OAuth token refresh',
+      400,
+      JSON.stringify({
+        error: 'invalid_grant',
+        error_description: 'Token has been expired or revoked.',
+      }),
+    );
+    expect(authErr.reason).toBe('invalid_grant');
+    expect(classifyYouTubeLimitReason(authErr)).toBeNull();
+  });
+
+  it('retries Instagram rupload on ProcessingFailedError with a fresh container and publishes', async () => {
+    const dummyPath = path.join(os.tmpdir(), `fitsforge-ig-unit-${Date.now()}.mp4`);
+    fs.writeFileSync(dummyPath, Buffer.from('not-a-real-mp4'));
+
+    const calls: string[] = [];
+    let ruploadAttempts = 0;
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push(`${init?.method ?? 'GET'} ${url}`);
+
+        if (url.endsWith('/178414/media')) {
+          const n = ruploadAttempts + 1;
+          return new Response(
+            JSON.stringify({
+              id: `container_${n}`,
+              uri: `https://rupload.facebook.com/ig-api-upload/v27.0/container_${n}`,
+            }),
+            { status: 200 },
+          );
+        }
+
+        if (url.includes('rupload.facebook.com/ig-api-upload')) {
+          ruploadAttempts += 1;
+          expect(init?.headers).not.toHaveProperty('Content-Length');
+          if (ruploadAttempts === 1) {
+            return new Response(
+              JSON.stringify({
+                debug_info: {
+                  retriable: false,
+                  type: 'ProcessingFailedError',
+                  message: 'Request processing failed',
+                },
+              }),
+              { status: 400 },
+            );
+          }
+          return new Response(JSON.stringify({ success: true }), { status: 200 });
+        }
+
+        if (url.includes('/container_2?')) {
+          return new Response(JSON.stringify({ status_code: 'FINISHED' }), { status: 200 });
+        }
+
+        if (url.endsWith('/178414/media_publish')) {
+          return new Response(JSON.stringify({ id: 'ig_media_999' }), { status: 200 });
+        }
+
+        if (url.includes('/ig_media_999?')) {
+          return new Response(
+            JSON.stringify({ permalink: 'https://www.instagram.com/reel/XYZ/' }),
+            {
+              status: 200,
+            },
+          );
+        }
+
+        throw new Error(`Unexpected fetch URL: ${url}`);
+      }),
+    );
+
+    try {
+      const result = await publishInstagramReel(
+        {
+          videoPath: dummyPath,
+          caption: 'Test Reel',
+          pollIntervalMs: 1,
+          retryDelayMs: 1,
+        },
+        {
+          IG_USER_ID: '178414',
+          IG_ACCESS_TOKEN: 'tok',
+        },
+      );
+      expect(result).toEqual({
+        platform: 'instagram',
+        status: 'published',
+        postId: 'ig_media_999',
+        postUrl: 'https://www.instagram.com/reel/XYZ/',
+      });
+      expect(ruploadAttempts).toBe(2);
+      expect(calls.some((c) => c.includes('container_2'))).toBe(true);
+    } finally {
+      if (fs.existsSync(dummyPath)) {
+        fs.unlinkSync(dummyPath);
+      }
+    }
   });
 });

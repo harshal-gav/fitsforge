@@ -11,7 +11,11 @@ import {
 } from './content/catalog';
 import { publishFacebookPageReel } from './publishers/facebook';
 import { publishInstagramReel } from './publishers/instagram';
-import { publishYouTubeShort, type YouTubePrivacyStatus } from './publishers/youtube';
+import {
+  classifyYouTubeLimitReason,
+  publishYouTubeShort,
+  type YouTubePrivacyStatus,
+} from './publishers/youtube';
 import { renderVideoPackage } from './render/videoEncoder';
 import type { PublishResult, VideoFormat } from './types';
 
@@ -356,14 +360,15 @@ async function main(): Promise<void> {
       });
       results.push(yt);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (!args.strict && /quotaExceeded|uploadLimitExceeded/i.test(msg)) {
+      const limitInfo = classifyYouTubeLimitReason(err);
+      if (limitInfo) {
         results.push({
           platform: 'youtube',
-          status: 'skipped',
-          reason: `YouTube daily API upload quota/limit reached for today; request a quota increase in Google Cloud Console for 24/day hourly YouTube uploads. (${msg.slice(0, 180)})`,
+          status: args.strict ? 'failed' : 'skipped',
+          reason: limitInfo.message,
         });
       } else {
+        const msg = err instanceof Error ? err.message : String(err);
         results.push({ platform: 'youtube', status: 'failed', reason: msg });
       }
     }

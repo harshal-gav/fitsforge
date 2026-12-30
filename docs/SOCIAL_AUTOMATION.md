@@ -56,7 +56,7 @@ Add these secrets in **GitHub Repository → Settings → Secrets and variables 
    npm run social:youtube-auth
    ```
 5. Save `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` as GitHub Secrets.
-   _(Note on hourly YouTube frequency: a default YouTube Data API v3 project provides 10,000 units/day where each upload costs 1,600 units (~6 uploads/day) unless you request a quota increase in Google Cloud Console; `social/cli.ts` gracefully skips YouTube if `quotaExceeded` occurs so Instagram & Facebook still post all 24 hours/day.)_
+   _(Note on hourly YouTube frequency: YouTube enforces both a per-project API quota — 10,000 units/day + `videos.insert` upload bucket resetting at midnight PT — and a per-channel rolling 24-hour upload cap (`uploadLimitExceeded`), which is raised by enabling Intermediate/Advanced Features in YouTube Studio; `social/cli.ts` gracefully skips YouTube on either limit so Instagram & Facebook still publish cleanly.)_
 
 ### B. Instagram Reels & Facebook Page Reels (`IG_USER_ID`, `IG_ACCESS_TOKEN`, `FB_PAGE_ID`)
 
