@@ -29,7 +29,7 @@ on:
       platforms:
         description: 'Target platforms to publish the same post to'
         required: false
-        default: youtube
+        default: all
         type: choice
         options:
           - all
@@ -151,12 +151,7 @@ jobs:
           KOKORO_PYTHON: .venv-social/bin/python
           KOKORO_MODELS_DIR: social/assets/kokoro
         run: |
-          # Keep only YouTube Shorts live for now; Instagram & Facebook stay disabled until Meta checkpoint clears.
-          TARGET_PLATFORMS="youtube"
-          if [ "${{ inputs.platforms }}" = "none" ]; then
-            TARGET_PLATFORMS="none"
-          fi
-          ARGS=(--out-dir out/social --platforms "$TARGET_PLATFORMS")
+          ARGS=(--out-dir out/social --platforms "${{ inputs.platforms || 'all' }}")
           if [ -n "${{ inputs.date }}" ]; then
             ARGS+=(--date "${{ inputs.date }}")
           fi
