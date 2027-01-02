@@ -72,6 +72,11 @@ export default function GuidesIndexPage() {
             <Link href="/editorial-policy" className="underline hover:text-ink">
               editorial methodology
             </Link>
+            . Looking for 2,500+ word deep dives on fat loss, protein rankings, and weekly meal
+            plans? Visit the{' '}
+            <Link href="/blog" className="font-semibold underline hover:text-ink">
+              FitsForge Blog
+            </Link>
             .
           </p>
         </div>

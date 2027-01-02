@@ -50,6 +50,11 @@ export function MarketingFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/blog" className="hover:text-ink">
+                  Health &amp; Fitness Blog
+                </Link>
+              </li>
+              <li>
                 <Link href="/compare" className="hover:text-ink">
                   App Comparisons
                 </Link>

@@ -38,6 +38,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent,
       allow: [
         '/',
+        '/blog/',
         '/guides/',
         '/calculators/',
         '/foods/',

@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { BRAND_CONFIG } from '@/lib/config/brand';
+import { getAllBlogSummaries } from '@/lib/blog/loader';
+import { BLOG_CATEGORIES } from '@/lib/blog/schema';
 import { COMPARISON_PAGES } from '@/lib/content/comparisons';
 import { GUIDE_ARTICLES } from '@/lib/content/guides';
 import { USE_CASE_PAGES } from '@/lib/content/useCases';
@@ -26,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/foods', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/exercises', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/guides', priority: 0.9, changeFrequency: 'weekly' },
+    { path: '/blog', priority: 0.95, changeFrequency: 'daily' },
     { path: '/compare', priority: 0.85, changeFrequency: 'monthly' },
     { path: '/use-cases', priority: 0.85, changeFrequency: 'monthly' },
     { path: '/about', priority: 0.7, changeFrequency: 'monthly' },
@@ -66,6 +69,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
+  const blogCategoryEntries: MetadataRoute.Sitemap = BLOG_CATEGORIES.map((category) => ({
+    url: `${baseUrl}/blog/category/${category}`,
+    lastModified: siteUpdated,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
+  const blogEntries: MetadataRoute.Sitemap = getAllBlogSummaries().map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: new Date(`${post.updatedAt}T00:00:00Z`),
+    changeFrequency: 'monthly',
+    priority: post.featured ? 0.9 : 0.8,
+  }));
+
   const foodCategoryEntries: MetadataRoute.Sitemap = getFoodCategoryHubs().map((hub) => ({
     url: `${baseUrl}/foods/category/${hub.slug}`,
     lastModified: dataUpdated,
@@ -99,6 +116,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...comparisonEntries,
     ...useCaseEntries,
     ...guideEntries,
+    ...blogCategoryEntries,
+    ...blogEntries,
     ...foodCategoryEntries,
     ...foodEntries,
     ...exerciseMuscleEntries,
