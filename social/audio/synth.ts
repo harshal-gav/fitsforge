@@ -10,6 +10,7 @@ interface SynthOptions {
   durationSec: number;
   mood: AudioMood;
   sceneStartTimesSec: number[];
+  sceneKinds?: string[];
   variant?: number;
   track?: AlbumTrack;
   duckingRangesSec?: Array<{ startSec: number; endSec: number }>;
@@ -228,22 +229,52 @@ export function synthesizeTrackWavBuffer(options: SynthOptions): Buffer {
     right[i]! += padR * barEnv * track.padLevel;
   }
 
-  // Transition chimes at scene cuts
-  for (let idx = 1; idx < sceneStartTimesSec.length; idx += 1) {
+  // Dynamic viral SFX transitions: crisp filtered whoosh + pop/alert/ding at scene cuts
+  const sfxNoise = createDeterministicNoise(track.noiseSeed ^ 0x9e3779b9);
+  for (let idx = 0; idx < sceneStartTimesSec.length; idx += 1) {
     const triggerSec = sceneStartTimesSec[idx]!;
-    if (triggerSec <= 0 || triggerSec >= durationSec - 0.2) {
+    if (triggerSec < 0 || triggerSec >= durationSec - 0.2) {
       continue;
     }
+    const kind = options.sceneKinds?.[idx] ?? '';
+    const isHook = idx === 0;
+    const isAlert = kind === 'mistake_cards';
+    const isCta = kind === 'cta_card';
+
+    // Short whoosh leading into non-hook scene cuts
+    if (!isHook && triggerSec > 0.14) {
+      const whooshStart = Math.max(0, Math.floor((triggerSec - 0.13) * SAMPLE_RATE));
+      const whooshLen = Math.min(Math.floor(0.2 * SAMPLE_RATE), totalSamples - whooshStart);
+      let bp = 0;
+      for (let i = 0; i < whooshLen; i += 1) {
+        const t = i / SAMPLE_RATE;
+        const p = i / Math.max(1, whooshLen - 1);
+        const env = Math.sin(Math.PI * p);
+        const raw = sfxNoise();
+        bp = bp * (0.72 - p * 0.25) + raw * (0.28 + p * 0.25);
+        const s = bp * env * 0.14;
+        left[whooshStart + i]! += s * 0.92;
+        right[whooshStart + i]! += s * 1.08;
+      }
+    }
+
+    // Crisp tonal pop / alert thud / chime right on the beat
     const startSample = Math.floor(triggerSec * SAMPLE_RATE);
-    const chimeLen = Math.min(Math.floor(0.3 * SAMPLE_RATE), totalSamples - startSample);
-    const baseHz = midiToHz(track.rootMidi + (idx === sceneStartTimesSec.length - 1 ? 36 : 31));
+    const chimeLen = Math.min(Math.floor(0.28 * SAMPLE_RATE), totalSamples - startSample);
+    const baseHz = isAlert
+      ? 148
+      : isHook
+        ? midiToHz(track.rootMidi + 24)
+        : midiToHz(track.rootMidi + (isCta ? 36 : 31));
+
     for (let i = 0; i < chimeLen; i += 1) {
       const t = i / SAMPLE_RATE;
-      const env = (1 - Math.exp(-t * 300)) * Math.exp(-t * 11);
+      const env = (1 - Math.exp(-t * 340)) * Math.exp(-t * (isAlert ? 16 : 13));
+      const pitchSweep = isAlert ? baseHz * (1 + 0.45 * Math.exp(-t * 28)) : baseHz;
       const tone =
-        Math.sin(2 * Math.PI * baseHz * t) * 0.65 +
-        Math.sin(2 * Math.PI * (baseHz * 1.5) * t) * 0.35;
-      const s = tone * env * 0.085;
+        Math.sin(2 * Math.PI * pitchSweep * t) * 0.65 +
+        Math.sin(2 * Math.PI * (pitchSweep * (isAlert ? 1.414 : 1.5)) * t) * 0.35;
+      const s = tone * env * (isAlert ? 0.16 : 0.11);
       left[startSample + i]! += s * 0.94;
       right[startSample + i]! += s * 1.06;
     }
@@ -274,7 +305,7 @@ export function synthesizeTrackWavBuffer(options: SynthOptions): Buffer {
 
   let offset = 44;
   for (let i = 0; i < totalSamples; i += 1) {
-    let gain = hasVoiceDuck ? 0.38 : 0.85;
+    let gain = hasVoiceDuck ? 0.44 : 0.85;
     if (hasVoiceDuck && duckingRangesSec) {
       const t = i / SAMPLE_RATE;
       while (duckIdx < duckingRangesSec.length && t > duckingRangesSec[duckIdx]!.endSec) {
@@ -282,7 +313,7 @@ export function synthesizeTrackWavBuffer(options: SynthOptions): Buffer {
       }
       const range = duckingRangesSec[duckIdx];
       if (range && t >= range.startSec && t <= range.endSec) {
-        gain = 0.24; // Duck music cleanly while narrator speaks
+        gain = 0.20; // Duck music cleanly so presenter voice cuts through clearly
       }
     }
 

@@ -334,11 +334,11 @@ async function main(): Promise<void> {
     disableVoice: args.disableVoice,
   });
   const renderedMeta = JSON.parse(fs.readFileSync(renderOut.metadataPath, 'utf8')) as {
-    render?: { voiceId?: string | null };
+    render?: { voiceId?: string | null; presenterId?: string | null };
   };
   const elapsedSec = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(
-    `[FitsForge Social] Rendered ${renderOut.videoPath} (${(renderOut.sizeBytes / (1024 * 1024)).toFixed(2)} MB, ${renderOut.durationSec.toFixed(1)}s, voice=${renderedMeta.render?.voiceId ?? 'none'}) in ${elapsedSec}s`,
+    `[FitsForge Social] Rendered ${renderOut.videoPath} (${(renderOut.sizeBytes / (1024 * 1024)).toFixed(2)} MB, ${renderOut.durationSec.toFixed(1)}s, voice=${renderedMeta.render?.voiceId ?? 'none'}, presenter=${renderedMeta.render?.presenterId ?? script.presenterId ?? 'alex'}) in ${elapsedSec}s`,
   );
 
   const results: PublishResult[] = [];
@@ -354,7 +354,7 @@ async function main(): Promise<void> {
         videoPath: renderOut.videoPath,
         title: script.youtubeTitle,
         description: script.youtubeDescription,
-        tags: script.hashtags,
+        tags: script.youtubeTags,
         privacyStatus: args.youtubePrivacy,
         dryRun: args.dryRun,
       });
@@ -380,6 +380,7 @@ async function main(): Promise<void> {
         videoPath: renderOut.videoPath,
         caption: script.instagramCaption,
         shareToFeed: true,
+        thumbOffsetMs: 450,
         dryRun: args.dryRun,
       });
       results.push(ig);
@@ -396,8 +397,8 @@ async function main(): Promise<void> {
     try {
       const fb = await publishFacebookPageReel({
         videoPath: renderOut.videoPath,
-        title: script.coverTitle,
-        description: script.instagramCaption,
+        title: script.facebookTitle,
+        description: script.facebookDescription,
         shareToFeed: true,
         dryRun: args.dryRun,
       });
@@ -421,8 +422,10 @@ async function main(): Promise<void> {
     `## FitsForge Social Reel / Short (${slotStamp})`,
     `- **Format:** \`${script.format}\` | **Theme:** \`${script.themeId}\``,
     `- **Topic:** ${script.topicLabel}`,
-    `- **Music:** ${script.albumTrackTitle ?? 'Custom'} | **Voice:** ${renderedMeta.render?.voiceId ?? 'Music only'}`,
+    `- **Presenter:** ${renderedMeta.render?.presenterId ?? script.presenterId ?? 'alex'} | **Voice:** ${renderedMeta.render?.voiceId ?? 'Music only'} | **Music:** ${script.albumTrackTitle ?? 'Custom'}`,
     `- **Duration:** ${renderOut.durationSec.toFixed(1)}s (${renderOut.width}x${renderOut.height} @ ${renderOut.fps}fps)`,
+    `- **YouTube SEO:** \`${script.youtubeTitle}\` (${script.youtubeTags.length} tags)`,
+    `- **Facebook SEO:** \`${script.facebookTitle}\``,
     `- **Pro Offer:** $9.99/mo · ${script.ctaUrl}`,
     '',
     '### Publishing Results',

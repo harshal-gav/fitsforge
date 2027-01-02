@@ -4,7 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { pickCompatibleAlbumTrack } from '../audio/album';
 import { writeSynthesizedWavFile } from '../audio/synth';
-import { synthesizeVoiceoverTrack } from '../audio/voice';
+import { inferPresenterFromVoiceId, synthesizeVoiceoverTrack } from '../audio/voice';
 import { findCustomMusicFiles } from '../content/catalog';
 import type { RenderOutput, VideoScript } from '../types';
 import {
@@ -14,6 +14,7 @@ import {
   VIDEO_HEIGHT,
   VIDEO_WIDTH,
 } from './canvasRenderer';
+import { preloadPresenters } from './presenter';
 
 const execFileAsync = promisify(execFile);
 
@@ -77,7 +78,9 @@ export async function renderVideoPackage(
   const audioPath = path.join(outDir, `${baseName}.wav`);
   const metadataPath = path.join(outDir, `${baseName}.meta.json`);
 
-  // 1. Synthesize human voiceover reading each scene's text (if Piper TTS is available)
+  await preloadPresenters();
+
+  // 1. Synthesize human voiceover reading each scene's text (Kokoro-ONNX -> Piper fallback)
   const voiceOut = options.disableVoice
     ? null
     : await synthesizeVoiceoverTrack({
@@ -90,7 +93,12 @@ export async function renderVideoPackage(
 
   const workingScenes = script.scenes.map((scene, idx) =>
     voiceOut
-      ? { ...scene, durationSec: voiceOut.adjustedDurationsSec[idx] ?? scene.durationSec }
+      ? {
+          ...scene,
+          durationSec: voiceOut.adjustedDurationsSec[idx] ?? scene.durationSec,
+          captionWords: voiceOut.sceneCaptionWords[idx],
+          mouthTimeline: voiceOut.sceneMouthTimelines[idx],
+        }
       : scene,
   );
   const workingDurationSec = Number(
@@ -98,6 +106,10 @@ export async function renderVideoPackage(
   );
 
   const albumTrack = pickCompatibleAlbumTrack(script.audioMood, script.audioVariant);
+  const presenterId =
+    voiceOut?.presenterId ??
+    script.presenterId ??
+    inferPresenterFromVoiceId(options.preferredVoice, dayIndex);
   const workingScript: VideoScript = {
     ...script,
     scenes: workingScenes,
@@ -105,9 +117,10 @@ export async function renderVideoPackage(
     albumTrackId: albumTrack.id,
     albumTrackTitle: `${albumTrack.title} (${albumTrack.keyLabel}, ${albumTrack.bpm} BPM)`,
     voiceId: voiceOut?.voiceId,
+    presenterId,
   };
 
-  // Compute scene start timestamps for transition chimes
+  // Compute scene start timestamps for transition chimes & viral SFX
   const sceneStartTimesSec: number[] = [];
   let accum = 0;
   for (const scene of workingScript.scenes) {
@@ -125,6 +138,7 @@ export async function renderVideoPackage(
       durationSec: workingScript.totalDurationSec,
       mood: workingScript.audioMood,
       sceneStartTimesSec,
+      sceneKinds: workingScript.scenes.map((s) => s.kind),
       variant: workingScript.audioVariant,
       track: albumTrack,
       duckingRangesSec: voiceOut?.duckingRangesSec,
@@ -296,8 +310,9 @@ export async function renderVideoPackage(
   }
 
   const stat = fs.statSync(videoPath);
+  const compactScenes = workingScript.scenes.map(({ mouthTimeline: _mt, ...rest }) => rest);
   const metadataPayload = {
-    script: workingScript,
+    script: { ...workingScript, scenes: compactScenes },
     render: {
       videoPath,
       coverPath,
@@ -311,6 +326,7 @@ export async function renderVideoPackage(
       sizeBytes: stat.size,
       customMusicUsed: Boolean(customTrack),
       voiceId: voiceOut?.voiceId ?? null,
+      presenterId,
     },
   };
   fs.writeFileSync(metadataPath, JSON.stringify(metadataPayload, null, 2));

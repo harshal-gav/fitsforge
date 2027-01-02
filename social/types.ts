@@ -8,6 +8,19 @@ export type AccentTone = 'emerald' | 'sky' | 'amber' | 'rose';
 
 export type AudioMood = 'energetic' | 'clean' | 'versus';
 
+export type PresenterId = 'alex' | 'maya';
+
+export type PresenterLayout = 'hero' | 'split' | 'pip';
+
+export type PresenterPose = 'neutral' | 'gesture';
+
+export interface CaptionWord {
+  word: string;
+  startSec: number;
+  endSec: number;
+  emphasize?: boolean;
+}
+
 export interface SceneBase {
   id: string;
   durationSec: number;
@@ -16,6 +29,10 @@ export interface SceneBase {
   subtitle?: string;
   accent: AccentTone;
   voiceText?: string;
+  presenterLayout?: PresenterLayout;
+  presenterPose?: PresenterPose;
+  captionWords?: CaptionWord[];
+  mouthTimeline?: number[];
 }
 
 export interface HookScene extends SceneBase {
@@ -115,6 +132,21 @@ export interface CtaCardScene extends SceneBase {
   ctaUrlLabel: string;
 }
 
+export interface TipSpotlightScene extends SceneBase {
+  kind: 'tip_spotlight';
+  stepLabel: string;
+  headline: string;
+  detail: string;
+  metricValue?: string;
+  metricLabel?: string;
+  calloutBadge?: string;
+  visualTag?: 'exercise' | 'food' | 'winner' | 'app';
+  muscleGroup?: string;
+  tempoLabel?: string;
+  progressCurrent?: number;
+  progressTotal?: number;
+}
+
 export type VideoScene =
   | HookScene
   | StatsGridScene
@@ -123,7 +155,8 @@ export type VideoScene =
   | MacroRingsScene
   | DuelBarsScene
   | ComparisonTableScene
-  | CtaCardScene;
+  | CtaCardScene
+  | TipSpotlightScene;
 
 export interface VideoScript {
   id: string;
@@ -140,12 +173,18 @@ export interface VideoScript {
   albumTrackId?: string;
   albumTrackTitle?: string;
   voiceId?: string;
+  presenterId?: PresenterId;
   themeId: ThemeId;
   scenes: VideoScene[];
   ctaUrl: string;
   youtubeTitle: string;
   youtubeDescription: string;
+  youtubeTags: string[];
   instagramCaption: string;
+  instagramHashtags: string[];
+  facebookTitle: string;
+  facebookDescription: string;
+  facebookHashtags: string[];
   hashtags: string[];
 }
 

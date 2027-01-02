@@ -12,3 +12,5 @@ next-env.d.ts
 .venv-social
 social/assets/voices
 social/assets/kokoro
+__pycache__/
+*.pyc

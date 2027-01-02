@@ -11,6 +11,7 @@ export interface InstagramPublishOptions {
   videoPath: string;
   caption: string;
   shareToFeed?: boolean;
+  thumbOffsetMs?: number;
   dryRun?: boolean;
   pollIntervalMs?: number;
   maxPollAttempts?: number;
@@ -207,6 +208,7 @@ export async function publishInstagramReel(
         media_type: 'REELS',
         caption: options.caption.slice(0, 2200),
         share_to_feed: shareToFeed ? 'true' : 'false',
+        thumb_offset: String(Math.max(0, Math.round(options.thumbOffsetMs ?? 450))),
       });
 
       const initRes = await fetch(createUrl, {

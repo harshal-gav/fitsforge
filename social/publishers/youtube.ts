@@ -163,11 +163,27 @@ export async function publishYouTubeShort(
   const safeTitle = sanitizeYouTubeMetadataText(options.title).slice(0, 100);
   const safeDescription = sanitizeYouTubeMetadataText(options.description).slice(0, 5000);
 
+  // Enforce YouTube's 500-character combined tags limit safely
+  const safeTags: string[] = [];
+  let tagChars = 0;
+  for (const rawTag of options.tags) {
+    const clean = sanitizeYouTubeMetadataText(rawTag).replace(/^#+/, '').trim();
+    if (!clean) {
+      continue;
+    }
+    const nextChars = tagChars + clean.length + (safeTags.length > 0 ? 2 : 0);
+    if (nextChars > 480) {
+      break;
+    }
+    safeTags.push(clean);
+    tagChars = nextChars;
+  }
+
   if (options.dryRun) {
     return {
       platform: 'youtube',
       status: 'skipped',
-      reason: `[dry-run] Would upload "${safeTitle}" (${privacyStatus}) from ${options.videoPath}`,
+      reason: `[dry-run] Would upload "${safeTitle}" (${privacyStatus}, ${safeTags.length} tags) from ${options.videoPath}`,
     };
   }
 
@@ -191,8 +207,10 @@ export async function publishYouTubeShort(
           snippet: {
             title: safeTitle,
             description: safeDescription,
-            tags: options.tags.slice(0, 15),
+            tags: safeTags,
             categoryId,
+            defaultLanguage: 'en',
+            defaultAudioLanguage: 'en-US',
           },
           status: {
             privacyStatus,

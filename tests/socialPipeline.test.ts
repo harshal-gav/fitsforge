@@ -4,7 +4,12 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALBUM_TRACKS, pickCompatibleAlbumTrack } from '@/social/audio/album';
 import { synthesizeTrackWavBuffer, SAMPLE_RATE } from '@/social/audio/synth';
-import { buildSceneSpokenText, normalizeTextForSpeech } from '@/social/audio/voice';
+import {
+  buildCaptionWordsFromSegments,
+  buildSceneSpokenText,
+  inferPresenterFromVoiceId,
+  normalizeTextForSpeech,
+} from '@/social/audio/voice';
 import { buildDailyVideoScript, buildVideoScript } from '@/social/content/builders';
 import {
   FOOD_BATTLE_PAIRS,
@@ -439,6 +444,107 @@ describe('social publishers safety guards', () => {
       });
       expect(ruploadAttempts).toBe(2);
       expect(calls.some((c) => c.includes('container_2'))).toBe(true);
+    } finally {
+      if (fs.existsSync(dummyPath)) {
+        fs.unlinkSync(dummyPath);
+      }
+    }
+  });
+
+  it('generates platform-specific SEO metadata, multi-word YouTube tags, presenter gender pairing, and word captions', () => {
+    for (const format of FORMAT_ROTATION) {
+      const topic = getTopicsForFormat(format)[0]!;
+      const script = buildVideoScript({ date: '2027-01-02', dayIndex: 0, topic });
+
+      expect(script.youtubeTags.length).toBeGreaterThanOrEqual(8);
+      expect(script.youtubeTags.some((t) => t.includes(' '))).toBe(true);
+      expect(script.youtubeTags.join(', ').length).toBeLessThanOrEqual(500);
+      expect(script.youtubeTags).not.toContain('reels');
+      expect(script.youtubeDescription.toLowerCase()).not.toContain('#reels');
+
+      expect(script.instagramHashtags.length).toBeGreaterThanOrEqual(3);
+      expect(script.instagramHashtags.length).toBeLessThanOrEqual(5);
+      expect(script.instagramCaption.toLowerCase()).not.toContain('#shorts');
+
+      expect(script.facebookTitle.length).toBeGreaterThan(15);
+      expect(script.facebookTitle.length).toBeLessThanOrEqual(100);
+      expect(script.facebookDescription.toLowerCase()).not.toContain('#shorts');
+      expect(script.facebookHashtags.length).toBeGreaterThanOrEqual(3);
+      expect(script.facebookHashtags.length).toBeLessThanOrEqual(5);
+    }
+
+    expect(inferPresenterFromVoiceId('kokoro:am_michael', 1)).toBe('alex');
+    expect(inferPresenterFromVoiceId('kokoro:af_heart', 0)).toBe('maya');
+    expect(inferPresenterFromVoiceId('piper:en_US-lessac-medium', 0)).toBe('maya');
+
+    const words = buildCaptionWordsFromSegments(
+      [
+        {
+          text: 'Stop doing bench press wrong!',
+          startSec: 0,
+          endSec: 1.8,
+          voicedStartSec: 0.05,
+          voicedEndSec: 1.75,
+        },
+      ],
+      0.04,
+    );
+    expect(words.length).toBe(5);
+    expect(words[0]!.startSec).toBeGreaterThanOrEqual(0.08);
+    expect(words[words.length - 1]!.endSec).toBeLessThanOrEqual(1.85);
+    expect(words[0]!.emphasize).toBe(true);
+  });
+
+  it('sends sanitized YouTube long-tail tags and language fields when publishing', async () => {
+    const dummyPath = path.join(os.tmpdir(), `fitsforge-yt-unit-${Date.now()}.mp4`);
+    fs.writeFileSync(dummyPath, Buffer.from('fake-mp4'));
+
+    let capturedInitBody: Record<string, unknown> | null = null;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes('oauth2.googleapis.com/token')) {
+          return new Response(JSON.stringify({ access_token: 'yt_access_tok' }), { status: 200 });
+        }
+        if (url.includes('upload/youtube/v3/videos')) {
+          capturedInitBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+          return new Response('', {
+            status: 200,
+            headers: { location: 'https://upload.example.com/resumable/1' },
+          });
+        }
+        if (url === 'https://upload.example.com/resumable/1') {
+          return new Response(JSON.stringify({ id: 'yt_short_123' }), { status: 200 });
+        }
+        throw new Error(`Unexpected fetch URL: ${url}`);
+      }),
+    );
+
+    try {
+      const longTags = Array.from({ length: 30 }, (_, i) => `#fitness keyword phrase ${i}`);
+      const res = await publishYouTubeShort(
+        {
+          videoPath: dummyPath,
+          title: 'STOP Doing Bench Press Wrong #Shorts',
+          description: 'Clean description',
+          tags: longTags,
+          privacyStatus: 'public',
+        },
+        {
+          YOUTUBE_CLIENT_ID: 'cid',
+          YOUTUBE_CLIENT_SECRET: 'csec',
+          YOUTUBE_REFRESH_TOKEN: 'rtok',
+        },
+      );
+      expect(res.status).toBe('published');
+      expect(res.postUrl).toBe('https://youtube.com/shorts/yt_short_123');
+      const snippet = (capturedInitBody as { snippet?: Record<string, unknown> } | null)?.snippet;
+      expect(snippet?.defaultLanguage).toBe('en');
+      expect(snippet?.defaultAudioLanguage).toBe('en-US');
+      const sentTags = snippet?.tags as string[];
+      expect(sentTags.every((t) => !t.startsWith('#'))).toBe(true);
+      expect(sentTags.join(', ').length).toBeLessThanOrEqual(500);
     } finally {
       if (fs.existsSync(dummyPath)) {
         fs.unlinkSync(dummyPath);

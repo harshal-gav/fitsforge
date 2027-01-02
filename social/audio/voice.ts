@@ -2,19 +2,33 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { VideoScene } from '../types';
+import type { CaptionWord, PresenterId, VideoScene } from '../types';
 import { SAMPLE_RATE } from './synth';
 
 const execFileAsync = promisify(execFile);
 
+export interface SpeechSegmentMeta {
+  text: string;
+  startSec: number;
+  endSec: number;
+  voicedStartSec: number;
+  voicedEndSec: number;
+}
+
 export interface VoiceSynthesisResult {
   voiceWavPath: string;
   voiceId: string;
+  presenterId: PresenterId;
   adjustedDurationsSec: number[];
   duckingRangesSec: Array<{ startSec: number; endSec: number }>;
+  sceneCaptionWords: CaptionWord[][];
+  sceneMouthTimelines: number[][];
 }
 
 // Expressive, natural human-sounding Kokoro-82M v1.0 voices
+export const KOKORO_MALE_VOICES = ['am_michael', 'am_fenrir', 'bm_george'] as const;
+export const KOKORO_FEMALE_VOICES = ['af_heart', 'af_bella', 'bf_emma'] as const;
+
 export const KOKORO_VOICES = [
   'am_michael',
   'af_heart',
@@ -25,6 +39,29 @@ export const KOKORO_VOICES = [
 ] as const;
 
 const PIPER_FALLBACK_VOICES = ['en_US-ryan-medium', 'en_US-lessac-medium'] as const;
+
+export function inferPresenterFromVoiceId(voiceId?: string, seed = 0): PresenterId {
+  if (voiceId) {
+    const clean = voiceId.replace(/^(kokoro|piper):/, '');
+    if (
+      clean.startsWith('af_') ||
+      clean.startsWith('bf_') ||
+      clean.includes('lessac') ||
+      clean.includes('female')
+    ) {
+      return 'maya';
+    }
+    if (
+      clean.startsWith('am_') ||
+      clean.startsWith('bm_') ||
+      clean.includes('ryan') ||
+      clean.includes('male')
+    ) {
+      return 'alex';
+    }
+  }
+  return Math.abs(seed) % 2 === 0 ? 'alex' : 'maya';
+}
 
 /**
  * Converts short visual copy into natural, conversational spoken English.
@@ -39,15 +76,17 @@ export function normalizeTextForSpeech(raw: string): string {
     .replace(/\$0/g, 'zero dollars')
     .replace(/(\d+)\s*x\s*(\d+(?:-\d+)?)/gi, '$1 sets of $2')
     .replace(/(\d+(?:\.\d+)?)\s*kcal\b/gi, '$1 calories')
+    .replace(/\/\s*day\b/gi, ' per day')
     .replace(/(\d+(?:\.\d+)?)\s*g\b/gi, '$1 grams')
     .replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, '$1 kilograms')
     .replace(/(\d+(?:\.\d+)?)\s*sec\b/gi, '$1 seconds')
     .replace(/(\d+(?:\.\d+)?)\s*L\b/gi, '$1 liters')
-    .replace(/\bvs\b/gi, 'versus')
+    .replace(/\bvs\.?\b/gi, 'versus')
     .replace(/\s*[·|]\s*/g, ', ')
     .replace(/->/g, ', ')
     .replace(/[()]/g, ', ')
     .replace(/\s+/g, ' ')
+    .replace(/,\s*,/g, ',')
     .replace(/\.\s*\./g, '.')
     .trim();
 }
@@ -70,6 +109,8 @@ export function buildSceneSpokenText(scene: VideoScene): string {
       return normalizeTextForSpeech(
         `${scene.title}. ${scene.steps.map((s) => `${s.heading}: ${s.detail}`).join('. ')}.`,
       );
+    case 'tip_spotlight':
+      return normalizeTextForSpeech(`${scene.headline}. ${scene.detail}`);
     case 'mistake_cards':
       return normalizeTextForSpeech(
         `${scene.title}. ${scene.mistakes.map((m, i) => `Mistake ${i + 1}: ${m.mistake}. ${m.fixHint}`).join('. ')}.`,
@@ -91,6 +132,96 @@ export function buildSceneSpokenText(scene: VideoScene): string {
         `For just nine ninety-nine a month on fitsforge dot com, you get ${scene.valueBullets.join(', ')}. Start today at fitsforge dot com.`,
       );
   }
+}
+
+const EMPHASIS_PATTERN =
+  /\b(stop|never|don't|dont|mistake|fix|winner|protein|calories|grams|free|save|best|exact|secret|truth|fat|muscle|pro|zero|only)\b|\d+/i;
+
+function estimateWordWeight(word: string): number {
+  const cleaned = word.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!cleaned) {
+    return 1;
+  }
+  const vowelGroups = cleaned.match(/[aeiouy]+/g)?.length ?? 0;
+  const syllables = Math.max(1, vowelGroups || Math.ceil(cleaned.length / 3));
+  const punctBoost = /[,;:!?]$/.test(word) ? 0.55 : /\.$/.test(word) ? 0.45 : 0;
+  return syllables + Math.min(1.5, cleaned.length * 0.14) + punctBoost;
+}
+
+/**
+ * Maps spoken speech segments onto word-by-word caption timings relative to scene start (t=0).
+ */
+export function buildCaptionWordsFromSegments(
+  segments: SpeechSegmentMeta[],
+  speechDelaySec: number,
+  displayTextFallback?: string,
+): CaptionWord[] {
+  const result: CaptionWord[] = [];
+
+  for (const seg of segments) {
+    const rawWords = seg.text
+      .replace(/fitsforge dot com/gi, 'fitsforge.com')
+      .replace(/nine ninety-nine/gi, '$9.99')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ')
+      .filter(Boolean);
+
+    if (rawWords.length === 0) {
+      continue;
+    }
+
+    const start = speechDelaySec + seg.voicedStartSec;
+    const end = Math.max(start + 0.25, speechDelaySec + seg.voicedEndSec);
+    const span = end - start;
+
+    const weights = rawWords.map(estimateWordWeight);
+    const totalWeight = weights.reduce((a, b) => a + b, 0) || rawWords.length;
+
+    let cursor = start;
+    for (let i = 0; i < rawWords.length; i += 1) {
+      const w = rawWords[i]!;
+      const dur = (weights[i]! / totalWeight) * span;
+      const wordStart = Number(cursor.toFixed(3));
+      const wordEnd = Number((cursor + dur).toFixed(3));
+      result.push({
+        word: w,
+        startSec: wordStart,
+        endSec: wordEnd,
+        emphasize: EMPHASIS_PATTERN.test(w),
+      });
+      cursor += dur;
+    }
+  }
+
+  if (result.length === 0 && displayTextFallback) {
+    const words = displayTextFallback.trim().split(/\s+/).filter(Boolean);
+    const step = 2.0 / Math.max(1, words.length);
+    for (let i = 0; i < words.length; i += 1) {
+      result.push({
+        word: words[i]!,
+        startSec: Number((speechDelaySec + i * step).toFixed(3)),
+        endSec: Number((speechDelaySec + (i + 1) * step).toFixed(3)),
+        emphasize: EMPHASIS_PATTERN.test(words[i]!),
+      });
+    }
+  }
+
+  return result;
+}
+
+function shiftMouthTimeline(levels: number[], delaySec: number, sceneDurSec: number): number[] {
+  const fps = 30;
+  const totalFrames = Math.max(1, Math.round(sceneDurSec * fps));
+  const delayFrames = Math.max(0, Math.round(delaySec * fps));
+  const out = new Array<number>(totalFrames).fill(0);
+  for (let i = 0; i < levels.length; i += 1) {
+    const targetIdx = i + delayFrames;
+    if (targetIdx < totalFrames) {
+      out[targetIdx] = levels[i]!;
+    }
+  }
+  return out;
 }
 
 function findPythonBin(): string | null {
@@ -132,6 +263,14 @@ function getWavDurationSec(wavPath: string): number {
   return (buf.byteLength - 44) / byteRate;
 }
 
+interface SynthClipsOutput {
+  voiceId: string;
+  clipPaths: string[];
+  clipDurationsSec: number[];
+  clipMouthLevels: number[][];
+  clipSegments: SpeechSegmentMeta[][];
+}
+
 async function tryKokoroClips(options: {
   pythonBin: string;
   scenes: VideoScene[];
@@ -139,7 +278,7 @@ async function tryKokoroClips(options: {
   baseName: string;
   seed: number;
   preferredVoice?: string;
-}): Promise<{ voiceId: string; clipPaths: string[]; clipDurationsSec: number[] } | null> {
+}): Promise<SynthClipsOutput | null> {
   const kokoroDir = path.resolve(
     process.cwd(),
     process.env.KOKORO_MODELS_DIR?.trim() || 'social/assets/kokoro',
@@ -153,7 +292,7 @@ async function tryKokoroClips(options: {
   }
 
   try {
-    await execFileAsync(pythonBinSafe(options.pythonBin), ['-c', 'import kokoro_onnx, soundfile'], {
+    await execFileAsync(options.pythonBin, ['-c', 'import kokoro_onnx, soundfile'], {
       timeout: 5000,
     });
   } catch {
@@ -165,7 +304,7 @@ async function tryKokoroClips(options: {
       ? options.preferredVoice
       : KOKORO_VOICES[Math.abs(options.seed) % KOKORO_VOICES.length]!;
 
-  const runKokoroPass = async (speed: number) => {
+  const runKokoroPass = async (speed: number): Promise<SynthClipsOutput> => {
     const items = options.scenes.map((scene, i) => ({
       text: buildSceneSpokenText(scene),
       outPath: path.join(options.workDir, `${options.baseName}.voice-${i}.wav`),
@@ -178,6 +317,8 @@ async function tryKokoroClips(options: {
         voicesPath,
         voice: pickedVoice,
         speed,
+        sentencePause: 0.07,
+        clausePause: 0.03,
         items,
       }),
       'utf8',
@@ -187,12 +328,31 @@ async function tryKokoroClips(options: {
         maxBuffer: 10 * 1024 * 1024,
       });
       const parsed = JSON.parse(stdout) as {
-        clips: Array<{ outPath: string; durationSec: number }>;
+        clips: Array<{
+          outPath: string;
+          durationSec: number;
+          mouthLevels?: number[];
+          segments?: SpeechSegmentMeta[];
+        }>;
       };
       return {
         voiceId: `kokoro:${pickedVoice}`,
         clipPaths: parsed.clips.map((c) => c.outPath),
         clipDurationsSec: parsed.clips.map((c) => c.durationSec),
+        clipMouthLevels: parsed.clips.map((c) => c.mouthLevels ?? []),
+        clipSegments: parsed.clips.map((c, idx) =>
+          c.segments && c.segments.length > 0
+            ? c.segments
+            : [
+                {
+                  text: items[idx]!.text,
+                  startSec: 0,
+                  endSec: c.durationSec,
+                  voicedStartSec: 0,
+                  voicedEndSec: c.durationSec,
+                },
+              ],
+        ),
       };
     } finally {
       if (fs.existsSync(payloadPath)) {
@@ -201,19 +361,15 @@ async function tryKokoroClips(options: {
     }
   };
 
-  let pass = await runKokoroPass(1.1);
+  let pass = await runKokoroPass(1.16);
   const rawTotal = pass.clipDurationsSec.reduce(
-    (a, d, i) => a + Math.max(options.scenes[i]!.durationSec, d + 0.55),
+    (a, d, i) => a + Math.max(options.scenes[i]!.durationSec, d + 0.18),
     0,
   );
-  if (rawTotal > 58) {
-    pass = await runKokoroPass(1.2);
+  if (rawTotal > 56) {
+    pass = await runKokoroPass(1.25);
   }
   return pass;
-}
-
-function pythonBinSafe(bin: string): string {
-  return bin;
 }
 
 async function runPiperWithInputFile(
@@ -240,7 +396,7 @@ async function runPiperWithInputFile(
         '--length-scale',
         String(lengthScale),
         '--sentence-silence',
-        '0.2',
+        '0.1',
       ],
       { maxBuffer: 10 * 1024 * 1024 },
     );
@@ -258,7 +414,7 @@ async function tryPiperClips(options: {
   baseName: string;
   seed: number;
   preferredVoice?: string;
-}): Promise<{ voiceId: string; clipPaths: string[]; clipDurationsSec: number[] } | null> {
+}): Promise<SynthClipsOutput | null> {
   const voicesDir = path.resolve(
     process.cwd(),
     process.env.PIPER_VOICES_DIR?.trim() || 'social/assets/voices',
@@ -294,36 +450,39 @@ async function tryPiperClips(options: {
 
   const clipPaths: string[] = [];
   const clipDurationsSec: number[] = [];
+  const clipSegments: SpeechSegmentMeta[][] = [];
+  const clipMouthLevels: number[][] = [];
   for (let i = 0; i < options.scenes.length; i += 1) {
     const spoken = buildSceneSpokenText(options.scenes[i]!);
     const clipPath = path.join(options.workDir, `${options.baseName}.voice-${i}.wav`);
-    await runPiperWithInputFile(options.pythonBin, selectedModel.modelPath, spoken, clipPath, 0.96);
+    await runPiperWithInputFile(options.pythonBin, selectedModel.modelPath, spoken, clipPath, 0.92);
+    const dur = getWavDurationSec(clipPath);
     clipPaths.push(clipPath);
-    clipDurationsSec.push(getWavDurationSec(clipPath));
-  }
-
-  const rawTotal = clipDurationsSec.reduce(
-    (a, d, i) => a + Math.max(options.scenes[i]!.durationSec, d + 0.55),
-    0,
-  );
-  if (rawTotal > 58) {
-    for (let i = 0; i < options.scenes.length; i += 1) {
-      const spoken = buildSceneSpokenText(options.scenes[i]!);
-      await runPiperWithInputFile(
-        options.pythonBin,
-        selectedModel.modelPath,
-        spoken,
-        clipPaths[i]!,
-        0.84,
-      );
-      clipDurationsSec[i] = getWavDurationSec(clipPaths[i]!);
-    }
+    clipDurationsSec.push(dur);
+    clipSegments.push([
+      {
+        text: spoken,
+        startSec: 0,
+        endSec: dur,
+        voicedStartSec: 0.04,
+        voicedEndSec: Math.max(0.1, dur - 0.04),
+      },
+    ]);
+    // Approximate alternating speech amplitude at 30fps for fallback Piper voices
+    const frames = Math.max(1, Math.round(dur * 30));
+    clipMouthLevels.push(
+      Array.from({ length: frames }, (_, f) =>
+        Number((0.35 + 0.45 * Math.abs(Math.sin(f * 0.45))).toFixed(3)),
+      ),
+    );
   }
 
   return {
     voiceId: `piper:${selectedModel.id}`,
     clipPaths,
     clipDurationsSec,
+    clipMouthLevels,
+    clipSegments,
   };
 }
 
@@ -339,7 +498,6 @@ export async function synthesizeVoiceoverTrack(options: {
     return null;
   }
 
-  // Prefer natural Kokoro-82M v1.0 first; fall back to Piper only if Kokoro isn't installed
   const synth =
     (await tryKokoroClips({ ...options, pythonBin })) ??
     (await tryPiperClips({ ...options, pythonBin }));
@@ -348,19 +506,30 @@ export async function synthesizeVoiceoverTrack(options: {
     return null;
   }
 
-  const { voiceId, clipPaths, clipDurationsSec } = synth;
+  const { voiceId, clipPaths, clipDurationsSec, clipMouthLevels, clipSegments } = synth;
+  const presenterId = inferPresenterFromVoiceId(voiceId, options.seed);
 
-  const adjustedDurationsSec = options.scenes.map((scene, idx) =>
-    Number(Math.max(scene.durationSec, (clipDurationsSec[idx] ?? 0) + 0.55).toFixed(2)),
-  );
+  // Tight creator-style pacing: tiny 0.16s breathing pad instead of 0.55s dead air
+  const adjustedDurationsSec = options.scenes.map((scene, idx) => {
+    const speechPlusPad = (clipDurationsSec[idx] ?? 0) + (idx === 0 ? 0.14 : 0.22);
+    return Number(Math.max(scene.durationSec, speechPlusPad).toFixed(2));
+  });
 
-  // Safety clamp so combined duration stays strictly <= 59.0s (Shorts/Reels compliance)
-  const postSum = adjustedDurationsSec.reduce((a, b) => a + b, 0);
-  if (postSum > 59) {
-    const scale = 58.5 / postSum;
+  // Ensure total duration satisfies 30.2s - 58.5s window cleanly
+  let postSum = adjustedDurationsSec.reduce((a, b) => a + b, 0);
+  if (postSum < 30.4 && adjustedDurationsSec.length > 0) {
+    const deficitPerScene = (30.6 - postSum) / adjustedDurationsSec.length;
+    for (let i = 0; i < adjustedDurationsSec.length; i += 1) {
+      adjustedDurationsSec[i] = Number((adjustedDurationsSec[i]! + deficitPerScene).toFixed(2));
+    }
+    postSum = adjustedDurationsSec.reduce((a, b) => a + b, 0);
+  }
+
+  if (postSum > 58.5) {
+    const scale = 58.0 / postSum;
     for (let i = 0; i < adjustedDurationsSec.length; i += 1) {
       adjustedDurationsSec[i] = Number(
-        Math.max((clipDurationsSec[i] ?? 1) + 0.25, adjustedDurationsSec[i]! * scale).toFixed(2),
+        Math.max((clipDurationsSec[i] ?? 1) + 0.12, adjustedDurationsSec[i]! * scale).toFixed(2),
       );
     }
   }
@@ -370,19 +539,32 @@ export async function synthesizeVoiceoverTrack(options: {
 
   const sceneStartOffsetsSec: number[] = [];
   const duckingRangesSec: Array<{ startSec: number; endSec: number }> = [];
+  const sceneCaptionWords: CaptionWord[][] = [];
+  const sceneMouthTimelines: number[][] = [];
+
   let cursor = 0;
   for (let i = 0; i < adjustedDurationsSec.length; i += 1) {
-    const speechDelaySec = i === 0 ? 0.08 : 0.18;
+    const speechDelaySec = i === 0 ? 0.04 : 0.09;
     const startSec = cursor + speechDelaySec;
     sceneStartOffsetsSec.push(startSec);
     duckingRangesSec.push({
-      startSec: Math.max(0, startSec - 0.15),
-      endSec: startSec + (clipDurationsSec[i] ?? 0) + 0.2,
+      startSec: Math.max(0, startSec - 0.1),
+      endSec: startSec + (clipDurationsSec[i] ?? 0) + 0.12,
     });
+
+    const words = buildCaptionWordsFromSegments(
+      clipSegments[i] ?? [],
+      speechDelaySec,
+      buildSceneSpokenText(options.scenes[i]!),
+    );
+    sceneCaptionWords.push(words);
+    sceneMouthTimelines.push(
+      shiftMouthTimeline(clipMouthLevels[i] ?? [], speechDelaySec, adjustedDurationsSec[i]!),
+    );
+
     cursor += adjustedDurationsSec[i]!;
   }
 
-  // Merge + apply warm broadcast voice EQ/compression
   const ffmpegArgs: string[] = ['-y'];
   const filterParts: string[] = [];
   const mixInputs: string[] = [];
@@ -397,7 +579,7 @@ export async function synthesizeVoiceoverTrack(options: {
   }
 
   filterParts.push(
-    `${mixInputs.join('')}amix=inputs=${clipPaths.length}:duration=longest:normalize=0,highpass=f=85,lowpass=f=11500,acompressor=threshold=-18dB:ratio=2.8:attack=5:release=60,volume=1.35,apad=whole_dur=${totalDurSec.toFixed(3)}[vout]`,
+    `${mixInputs.join('')}amix=inputs=${clipPaths.length}:duration=longest:normalize=0,highpass=f=85,lowpass=f=12000,acompressor=threshold=-16dB:ratio=3.2:attack=4:release=55,volume=1.45,apad=whole_dur=${totalDurSec.toFixed(3)}[vout]`,
   );
 
   ffmpegArgs.push(
@@ -425,8 +607,11 @@ export async function synthesizeVoiceoverTrack(options: {
   return {
     voiceWavPath,
     voiceId,
+    presenterId,
     adjustedDurationsSec,
     duckingRangesSec,
+    sceneCaptionWords,
+    sceneMouthTimelines,
   };
 }
 
