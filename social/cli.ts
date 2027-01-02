@@ -327,7 +327,7 @@ async function main(): Promise<void> {
 
   const t0 = Date.now();
   console.log(
-    `[FitsForge Social] Rendering 1080x1920 MP4 + voiceover + album music -> ${args.outDir}`,
+    `[FitsForge Social] Rendering 2160x3840 4K MP4 + voiceover + album music -> ${args.outDir}`,
   );
   const renderOut = await renderVideoPackage(script, args.outDir, selection.dayIndex, {
     preferredVoice: args.preferredVoice,

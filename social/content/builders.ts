@@ -370,6 +370,11 @@ function buildExerciseScript(selection: DailySelection, exercise: Exercise): Vid
     115,
   );
 
+  // Ultra-concise visual cue lines for the minimal bottom 35% card strip (full cue stays in voiceText & SEO)
+  const v1 = cleanClause(c1, 56);
+  const v2 = cleanClause(c2, 56);
+  const v3 = cleanClause(c3, 56);
+
   const mistake1 = cleanClause(
     exercise.mistakes[0] ?? 'Using momentum instead of muscle control',
     84,
@@ -378,6 +383,7 @@ function buildExerciseScript(selection: DailySelection, exercise: Exercise): Vid
     exercise.mistakes[1] ?? 'Cutting the range of motion short',
     80,
   );
+  const vMistake1 = cleanClause(mistake1, 46);
 
   const hookVariants = [
     `STOP Doing ${shortEx} Wrong`,
@@ -410,8 +416,8 @@ function buildExerciseScript(selection: DailySelection, exercise: Exercise): Vid
       badge: 'AVOID THESE MISTAKES',
       title: 'Fix This Immediately',
       mistakes: [
-        { mistake: mistake1, fixHint: 'Slow down and keep tension tight on every rep' },
-        { mistake: mistake2, fixHint: `Lock shoulder blades and focus on ${muscleLower}` },
+        { mistake: vMistake1, fixHint: 'Slow down · Stay tight on every rep' },
+        { mistake: cleanClause(mistake2, 46), fixHint: `Lock blades · Focus on ${muscleLower}` },
       ],
       accent: 'rose',
       presenterLayout: 'split',
@@ -425,8 +431,8 @@ function buildExerciseScript(selection: DailySelection, exercise: Exercise): Vid
       badge: 'FORM CUE 1 OF 3',
       title: 'Nail Your Setup',
       stepLabel: 'STEP 1 · SETUP',
-      headline: 'Lock Your Starting Position',
-      detail: c1,
+      headline: 'Lock Starting Position',
+      detail: v1,
       visualTag: 'exercise',
       muscleGroup: muscle,
       tempoLabel: 'Brace Core · Set Grip',
@@ -445,7 +451,7 @@ function buildExerciseScript(selection: DailySelection, exercise: Exercise): Vid
       title: 'Control the Rep',
       stepLabel: 'STEP 2 · EXECUTION',
       headline: `Feel Your ${muscle} Work`,
-      detail: c2,
+      detail: v2,
       visualTag: 'exercise',
       muscleGroup: muscle,
       tempoLabel: '2s Lower · Zero Bounce',
@@ -464,9 +470,9 @@ function buildExerciseScript(selection: DailySelection, exercise: Exercise): Vid
       title: 'Finish Strong',
       stepLabel: 'STEP 3 · LOCKOUT',
       headline: 'Drive Without Momentum',
-      detail: c3,
-      metricValue: `Avoid: ${cleanClause(mistake2, 40)}`,
-      metricLabel: 'KEY REMINDER',
+      detail: v3,
+      metricValue: `${exercise.defaultSets}x${exercise.defaultReps} · ${exercise.defaultRestSeconds}s Rest`,
+      metricLabel: 'TARGET VOLUME',
       visualTag: 'exercise',
       muscleGroup: muscle,
       tempoLabel: 'Full Range · Smooth Drive',
@@ -646,9 +652,9 @@ function buildFoodSpotlightScript(selection: DailySelection, food: FoodItem): Vi
       badge: 'DIET & ALLERGY FIT',
       title: 'Should You Eat It?',
       stepLabel: proteinGrade,
-      headline: `Fits ${food.dietTags.slice(0, 2).join(' & ')} plans`,
-      detail: `${allergenNote}. Compatible with ${dietSlice} goals for clean daily fat loss or muscle gain.`,
-      metricValue: `${food.proteinG}g Protein · ${food.calories} kcal`,
+      headline: `Fits ${food.dietTags.slice(0, 2).join(' & ')}`,
+      detail: `${allergenNote} · ${food.proteinG}g protein / ${food.calories} kcal`,
+      metricValue: `${proteinPer100Kcal}g / 100 kcal`,
       metricLabel: food.servingLabel.toUpperCase(),
       visualTag: 'food',
       accent: 'emerald',
@@ -664,12 +670,12 @@ function buildFoodSpotlightScript(selection: DailySelection, food: FoodItem): Vi
       title: 'Smart Coach Takeaways',
       steps: [
         {
-          heading: 'Pair For Full Satiety',
-          detail: `Combine with high-fiber veggies or slow carbs to stay full longer on a cut.`,
+          heading: 'Pair With Fiber',
+          detail: `Add greens to stay full longer on a cut.`,
         },
         {
-          heading: 'Easy Macro Swap',
-          detail: `Hits ${food.proteinG}g protein reliably in ${food.servingLabel}.`,
+          heading: 'Easy Macro Anchor',
+          detail: `${food.proteinG}g protein in ${food.servingLabel}.`,
         },
       ],
       accent: 'sky',
@@ -822,11 +828,11 @@ function buildFoodBattleScript(
       durationSec: 5.5,
       badge: 'OFFICIAL WINNER',
       title: `${winnerName} Takes the Crown`,
-      stepLabel: 'MOST PROTEIN PER CALORIE',
+      stepLabel: 'LEAN PROTEIN WINNER',
       headline: `${winnerName} Wins`,
-      detail: `Delivers ${winnerItem.proteinG}g protein for just ${winnerItem.calories} calories (${winnerDensity}g per 100 kcal).`,
+      detail: `${winnerItem.proteinG}g protein · ${winnerItem.calories} kcal`,
       metricValue: `${winnerDensity}g / 100 kcal`,
-      metricLabel: 'PROTEIN EFFICIENCY',
+      metricLabel: 'PROTEIN DENSITY',
       visualTag: 'winner',
       accent: 'emerald',
       presenterLayout: 'split',
@@ -841,12 +847,12 @@ function buildFoodBattleScript(
       title: 'Which Should You Eat?',
       steps: [
         {
-          heading: `Choose ${winnerName} To Cut`,
-          detail: `${winnerItem.proteinG}g protein in ${winnerItem.calories} kcal keeps calories tight.`,
+          heading: `Cut: ${winnerName}`,
+          detail: `${winnerItem.proteinG}g protein in ${winnerItem.calories} kcal.`,
         },
         {
-          heading: `Choose ${runnerUpName} For Energy`,
-          detail: `${runnerUpItem.proteinG}g protein · ${runnerUpItem.calories} kcal when you need extra fuel.`,
+          heading: `Fuel: ${runnerUpName}`,
+          detail: `${runnerUpItem.proteinG}g protein · ${runnerUpItem.calories} kcal.`,
         },
       ],
       accent: 'emerald',
@@ -933,11 +939,11 @@ function buildGoalBlueprintScript(
       kind: 'tip_spotlight',
       id: `meal-${idx + 1}`,
       durationSec: 5,
-      badge: `EASY MEAL IDEA ${idx + 1} OF 3`,
+      badge: `MEAL ${idx + 1} OF 3`,
       title: 'Hit Your Protein Fast',
-      stepLabel: `MEAL ${idx + 1} · ${food.servingLabel.toUpperCase()}`,
+      stepLabel: `MEAL ${idx + 1} · ${shortenText(food.servingLabel.toUpperCase(), 18)}`,
       headline: shortFood,
-      detail: `Locks in ${food.proteinG}g protein with just ${food.calories} calories (${food.carbsG}g carbs · ${food.fatG}g fat).`,
+      detail: `${food.proteinG}g protein · ${food.calories} kcal · ${food.carbsG}g C · ${food.fatG}g F`,
       metricValue: `${food.proteinG}g Protein`,
       metricLabel: `${food.calories} KCAL PER SERVING`,
       visualTag: 'food',
@@ -1065,10 +1071,9 @@ function buildPromoScript(selection: DailySelection, slug: string): VideoScript 
       durationSec: 5,
       badge: 'FEATURE 1 OF 3',
       title: 'Custom Weekly Workouts',
-      stepLabel: 'HOME OR GYM · LIVE REST TIMER',
+      stepLabel: 'HOME OR GYM · REST TIMER',
       headline: 'Built Around Your Gear',
-      detail:
-        'Pick bodyweight, dumbbells, or full gym splits across 162 guided exercises with built-in rest timers.',
+      detail: '162 guided exercises matched to your gear + live rest timer.',
       metricValue: '162 Exercises',
       metricLabel: 'HOME & GYM SPLITS',
       visualTag: 'app',
@@ -1087,8 +1092,7 @@ function buildPromoScript(selection: DailySelection, slug: string): VideoScript 
       title: 'Auto 7-Day Meal Plans',
       stepLabel: '7 DIETS · 9 ALLERGY FILTERS',
       headline: 'Meals + Grocery List In 10s',
-      detail:
-        'Every meal hits your exact calories and protein across 327 clean cooked foods with one-tap swaps.',
+      detail: '327 real foods matched to your macros with 1-tap swaps.',
       metricValue: '327 Real Foods',
       metricLabel: 'ZERO BARCODE JUNK',
       visualTag: 'app',
@@ -1122,12 +1126,12 @@ function buildPromoScript(selection: DailySelection, slug: string): VideoScript 
       title: 'Stay Consistent Effortlessly',
       steps: [
         {
-          heading: 'Daily Calorie & Protein Log',
-          detail: 'Log meals, water, and body weight trends in under 30 seconds.',
+          heading: 'Fast Daily Logging',
+          detail: 'Calories, protein, water & weight in 30s.',
         },
         {
-          heading: 'Weekly Progress Forecasts',
-          detail: 'Clear weight trend charts & PDF reports without tracking clutter.',
+          heading: 'Weekly Forecasts',
+          detail: 'Weight trend charts & clean PDF reports.',
         },
       ],
       accent: 'emerald',

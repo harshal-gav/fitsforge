@@ -8,8 +8,10 @@ import {
   buildCaptionWordsFromSegments,
   buildSceneSpokenText,
   inferPresenterFromVoiceId,
+  KOKORO_VOICES,
   normalizeTextForSpeech,
 } from '@/social/audio/voice';
+import { VIDEO_FPS, VIDEO_HEIGHT, VIDEO_WIDTH } from '@/social/render/canvasRenderer';
 import { buildDailyVideoScript, buildVideoScript } from '@/social/content/builders';
 import {
   FOOD_BATTLE_PAIRS,
@@ -473,9 +475,12 @@ describe('social publishers safety guards', () => {
       expect(script.facebookHashtags.length).toBeLessThanOrEqual(5);
     }
 
-    expect(inferPresenterFromVoiceId('kokoro:am_michael', 1)).toBe('alex');
     expect(inferPresenterFromVoiceId('kokoro:af_heart', 0)).toBe('maya');
     expect(inferPresenterFromVoiceId('piper:en_US-lessac-medium', 0)).toBe('maya');
+    expect(KOKORO_VOICES.every((v) => v.startsWith('af_') || v.startsWith('bf_'))).toBe(true);
+    expect(VIDEO_WIDTH).toBe(2160);
+    expect(VIDEO_HEIGHT).toBe(3840);
+    expect(VIDEO_FPS).toBe(30);
 
     const words = buildCaptionWordsFromSegments(
       [

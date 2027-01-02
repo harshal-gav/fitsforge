@@ -1,4 +1,4 @@
-"""Offline natural human-like speech synthesis + 30fps lip-sync telemetry using Kokoro-ONNX."""
+"""Offline natural human-like speech synthesis + 30fps multi-band facial telemetry using Kokoro-ONNX."""
 
 import json
 import re
@@ -11,35 +11,73 @@ FPS = 30
 SENTENCE_SPLIT_RE = re.compile(r'(?<=[.!?])\s+')
 
 
-def compute_mouth_levels(samples: np.ndarray, sample_rate: int, fps: int = FPS) -> list[float]:
-    """Compute smoothed 0..1 mouth-openness levels per video frame directly from audio RMS."""
+def compute_presenter_telemetry(
+    samples: np.ndarray, sample_rate: int, fps: int = FPS
+) -> list[dict[str, float]]:
+    """Compute smooth 30fps mouth openness, lip width (formant proxy), and head/brow emphasis."""
     if len(samples) == 0 or sample_rate <= 0:
         return []
     hop = max(1, int(round(sample_rate / fps)))
     frame_count = max(1, int(np.ceil(len(samples) / hop)))
     raw_rms = np.zeros(frame_count, dtype=np.float32)
+    raw_zcr = np.zeros(frame_count, dtype=np.float32)
 
     for idx in range(frame_count):
         start = idx * hop
         end = min(len(samples), start + hop)
         chunk = samples[start:end]
-        if len(chunk) > 0:
+        if len(chunk) > 1:
             raw_rms[idx] = float(np.sqrt(np.mean(np.square(chunk))))
+            # Zero-crossing rate estimates vowel ('ah'/'oh' low ZCR) vs spread ('ee'/'ss' high ZCR)
+            crossings = float(np.sum(np.diff(np.signbit(chunk)) != 0))
+            raw_zcr[idx] = crossings / float(len(chunk))
 
     nonzero = raw_rms[raw_rms > 0.005]
-    ref_peak = float(np.percentile(nonzero, 92)) if len(nonzero) > 0 else 0.05
+    ref_peak = float(np.percentile(nonzero, 90)) if len(nonzero) > 0 else 0.05
     ref_peak = max(ref_peak, 0.03)
 
-    levels: list[float] = []
-    prev = 0.0
-    for val in raw_rms:
-        norm = min(1.0, max(0.0, (float(val) - 0.006) / ref_peak))
-        # Fast attack, smooth natural release so mouth motion tracks syllables cleanly
-        alpha = 0.72 if norm > prev else 0.45
-        smoothed = prev + alpha * (norm - prev)
-        prev = smoothed
-        levels.append(round(smoothed, 3))
-    return levels
+    # First pass: adaptive normalization + asymmetric attack/release
+    open_arr = np.zeros(frame_count, dtype=np.float32)
+    width_arr = np.zeros(frame_count, dtype=np.float32)
+    emph_arr = np.zeros(frame_count, dtype=np.float32)
+
+    prev_open = 0.0
+    prev_width = 0.5
+    prev_emph = 0.0
+
+    for idx in range(frame_count):
+        norm_rms = min(1.0, max(0.0, (float(raw_rms[idx]) - 0.006) / ref_peak))
+        alpha_o = 0.55 if norm_rms > prev_open else 0.34
+        prev_open = prev_open + alpha_o * (norm_rms - prev_open)
+        open_arr[idx] = prev_open
+
+        # Map ZCR (~0.03..0.28) to lip spread factor 0..1 when voiced
+        zcr_norm = min(1.0, max(0.0, (float(raw_zcr[idx]) - 0.04) / 0.20))
+        target_w = zcr_norm if norm_rms > 0.08 else 0.35
+        prev_width = prev_width + 0.28 * (target_w - prev_width)
+        width_arr[idx] = prev_width
+
+        # Slower phrase-emphasis envelope for natural head nods and brow raises
+        alpha_e = 0.16 if norm_rms > prev_emph else 0.08
+        prev_emph = prev_emph + alpha_e * (norm_rms - prev_emph)
+        emph_arr[idx] = prev_emph
+
+    # Second pass: gentle 3-tap temporal blur for silky-smooth frame transitions (no jitter)
+    telemetry: list[dict[str, float]] = []
+    for idx in range(frame_count):
+        i0 = max(0, idx - 1)
+        i2 = min(frame_count - 1, idx + 1)
+        o_sm = 0.24 * float(open_arr[i0]) + 0.52 * float(open_arr[idx]) + 0.24 * float(open_arr[i2])
+        w_sm = 0.25 * float(width_arr[i0]) + 0.50 * float(width_arr[idx]) + 0.25 * float(width_arr[i2])
+        e_sm = float(emph_arr[idx])
+        telemetry.append(
+            {
+                "open": round(o_sm, 3),
+                "width": round(w_sm, 3),
+                "emphasis": round(e_sm, 3),
+            }
+        )
+    return telemetry
 
 
 def find_voiced_bounds(samples: np.ndarray, sample_rate: int) -> tuple[float, float]:
@@ -137,13 +175,14 @@ def main() -> None:
         )
         sf.write(out_path, combined, sample_rate, subtype="PCM_16")
         duration_sec = float(len(combined)) / float(sample_rate)
-        mouth_levels = compute_mouth_levels(combined, sample_rate, FPS)
+        telemetry = compute_presenter_telemetry(combined, sample_rate, FPS)
 
         results.append(
             {
                 "outPath": out_path,
                 "durationSec": round(duration_sec, 4),
-                "mouthLevels": mouth_levels,
+                "mouthLevels": [t["open"] for t in telemetry],
+                "telemetry": telemetry,
                 "segments": segments_meta,
             }
         )

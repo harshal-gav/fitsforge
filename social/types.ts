@@ -21,6 +21,12 @@ export interface CaptionWord {
   emphasize?: boolean;
 }
 
+export interface PresenterFrameTelemetry {
+  open: number;
+  width: number;
+  emphasis: number;
+}
+
 export interface SceneBase {
   id: string;
   durationSec: number;
@@ -33,6 +39,7 @@ export interface SceneBase {
   presenterPose?: PresenterPose;
   captionWords?: CaptionWord[];
   mouthTimeline?: number[];
+  presenterTimeline?: PresenterFrameTelemetry[];
 }
 
 export interface HookScene extends SceneBase {

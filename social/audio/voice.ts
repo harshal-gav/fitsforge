@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { CaptionWord, PresenterId, VideoScene } from '../types';
+import type { CaptionWord, PresenterFrameTelemetry, PresenterId, VideoScene } from '../types';
 import { SAMPLE_RATE } from './synth';
 
 const execFileAsync = promisify(execFile);
@@ -23,44 +23,32 @@ export interface VoiceSynthesisResult {
   duckingRangesSec: Array<{ startSec: number; endSec: number }>;
   sceneCaptionWords: CaptionWord[][];
   sceneMouthTimelines: number[][];
+  scenePresenterTimelines: PresenterFrameTelemetry[][];
 }
 
-// Expressive, natural human-sounding Kokoro-82M v1.0 voices
-export const KOKORO_MALE_VOICES = ['am_michael', 'am_fenrir', 'bm_george'] as const;
-export const KOKORO_FEMALE_VOICES = ['af_heart', 'af_bella', 'bf_emma'] as const;
-
-export const KOKORO_VOICES = [
-  'am_michael',
+// Expressive, natural human-sounding female Kokoro-82M v1.0 voices
+export const KOKORO_FEMALE_VOICES = [
   'af_heart',
-  'am_fenrir',
   'af_bella',
-  'bm_george',
+  'af_aoede',
+  'af_nova',
+  'af_sky',
   'bf_emma',
 ] as const;
 
-const PIPER_FALLBACK_VOICES = ['en_US-ryan-medium', 'en_US-lessac-medium'] as const;
+export const KOKORO_VOICES = [
+  'af_heart',
+  'af_bella',
+  'af_aoede',
+  'af_nova',
+  'af_sky',
+  'bf_emma',
+] as const;
 
-export function inferPresenterFromVoiceId(voiceId?: string, seed = 0): PresenterId {
-  if (voiceId) {
-    const clean = voiceId.replace(/^(kokoro|piper):/, '');
-    if (
-      clean.startsWith('af_') ||
-      clean.startsWith('bf_') ||
-      clean.includes('lessac') ||
-      clean.includes('female')
-    ) {
-      return 'maya';
-    }
-    if (
-      clean.startsWith('am_') ||
-      clean.startsWith('bm_') ||
-      clean.includes('ryan') ||
-      clean.includes('male')
-    ) {
-      return 'alex';
-    }
-  }
-  return Math.abs(seed) % 2 === 0 ? 'alex' : 'maya';
+const PIPER_FALLBACK_VOICES = ['en_US-lessac-medium'] as const;
+
+export function inferPresenterFromVoiceId(_voiceId?: string, _seed = 0): PresenterId {
+  return 'maya';
 }
 
 /**
@@ -210,15 +198,23 @@ export function buildCaptionWordsFromSegments(
   return result;
 }
 
-function shiftMouthTimeline(levels: number[], delaySec: number, sceneDurSec: number): number[] {
+function shiftPresenterTimeline(
+  telemetry: PresenterFrameTelemetry[],
+  delaySec: number,
+  sceneDurSec: number,
+): PresenterFrameTelemetry[] {
   const fps = 30;
   const totalFrames = Math.max(1, Math.round(sceneDurSec * fps));
   const delayFrames = Math.max(0, Math.round(delaySec * fps));
-  const out = new Array<number>(totalFrames).fill(0);
-  for (let i = 0; i < levels.length; i += 1) {
+  const out: PresenterFrameTelemetry[] = Array.from({ length: totalFrames }, () => ({
+    open: 0,
+    width: 0.35,
+    emphasis: 0,
+  }));
+  for (let i = 0; i < telemetry.length; i += 1) {
     const targetIdx = i + delayFrames;
     if (targetIdx < totalFrames) {
-      out[targetIdx] = levels[i]!;
+      out[targetIdx] = telemetry[i]!;
     }
   }
   return out;
@@ -268,6 +264,7 @@ interface SynthClipsOutput {
   clipPaths: string[];
   clipDurationsSec: number[];
   clipMouthLevels: number[][];
+  clipTelemetry: PresenterFrameTelemetry[][];
   clipSegments: SpeechSegmentMeta[][];
 }
 
@@ -332,6 +329,7 @@ async function tryKokoroClips(options: {
           outPath: string;
           durationSec: number;
           mouthLevels?: number[];
+          telemetry?: PresenterFrameTelemetry[];
           segments?: SpeechSegmentMeta[];
         }>;
       };
@@ -340,6 +338,11 @@ async function tryKokoroClips(options: {
         clipPaths: parsed.clips.map((c) => c.outPath),
         clipDurationsSec: parsed.clips.map((c) => c.durationSec),
         clipMouthLevels: parsed.clips.map((c) => c.mouthLevels ?? []),
+        clipTelemetry: parsed.clips.map((c, idx) =>
+          c.telemetry && c.telemetry.length > 0
+            ? c.telemetry
+            : (c.mouthLevels ?? []).map((open) => ({ open, width: 0.45, emphasis: open * 0.6 })),
+        ),
         clipSegments: parsed.clips.map((c, idx) =>
           c.segments && c.segments.length > 0
             ? c.segments
@@ -452,6 +455,7 @@ async function tryPiperClips(options: {
   const clipDurationsSec: number[] = [];
   const clipSegments: SpeechSegmentMeta[][] = [];
   const clipMouthLevels: number[][] = [];
+  const clipTelemetry: PresenterFrameTelemetry[][] = [];
   for (let i = 0; i < options.scenes.length; i += 1) {
     const spoken = buildSceneSpokenText(options.scenes[i]!);
     const clipPath = path.join(options.workDir, `${options.baseName}.voice-${i}.wav`);
@@ -468,12 +472,17 @@ async function tryPiperClips(options: {
         voicedEndSec: Math.max(0.1, dur - 0.04),
       },
     ]);
-    // Approximate alternating speech amplitude at 30fps for fallback Piper voices
     const frames = Math.max(1, Math.round(dur * 30));
-    clipMouthLevels.push(
-      Array.from({ length: frames }, (_, f) =>
-        Number((0.35 + 0.45 * Math.abs(Math.sin(f * 0.45))).toFixed(3)),
-      ),
+    const levels = Array.from({ length: frames }, (_, f) =>
+      Number((0.35 + 0.45 * Math.abs(Math.sin(f * 0.42))).toFixed(3)),
+    );
+    clipMouthLevels.push(levels);
+    clipTelemetry.push(
+      levels.map((open, f) => ({
+        open,
+        width: Number((0.45 + 0.3 * Math.sin(f * 0.25)).toFixed(3)),
+        emphasis: Number((open * 0.6).toFixed(3)),
+      })),
     );
   }
 
@@ -482,6 +491,7 @@ async function tryPiperClips(options: {
     clipPaths,
     clipDurationsSec,
     clipMouthLevels,
+    clipTelemetry,
     clipSegments,
   };
 }
@@ -506,7 +516,7 @@ export async function synthesizeVoiceoverTrack(options: {
     return null;
   }
 
-  const { voiceId, clipPaths, clipDurationsSec, clipMouthLevels, clipSegments } = synth;
+  const { voiceId, clipPaths, clipDurationsSec, clipTelemetry, clipSegments } = synth;
   const presenterId = inferPresenterFromVoiceId(voiceId, options.seed);
 
   // Tight creator-style pacing: tiny 0.16s breathing pad instead of 0.55s dead air
@@ -541,6 +551,7 @@ export async function synthesizeVoiceoverTrack(options: {
   const duckingRangesSec: Array<{ startSec: number; endSec: number }> = [];
   const sceneCaptionWords: CaptionWord[][] = [];
   const sceneMouthTimelines: number[][] = [];
+  const scenePresenterTimelines: PresenterFrameTelemetry[][] = [];
 
   let cursor = 0;
   for (let i = 0; i < adjustedDurationsSec.length; i += 1) {
@@ -558,9 +569,13 @@ export async function synthesizeVoiceoverTrack(options: {
       buildSceneSpokenText(options.scenes[i]!),
     );
     sceneCaptionWords.push(words);
-    sceneMouthTimelines.push(
-      shiftMouthTimeline(clipMouthLevels[i] ?? [], speechDelaySec, adjustedDurationsSec[i]!),
+    const shifted = shiftPresenterTimeline(
+      clipTelemetry[i] ?? [],
+      speechDelaySec,
+      adjustedDurationsSec[i]!,
     );
+    scenePresenterTimelines.push(shifted);
+    sceneMouthTimelines.push(shifted.map((t) => t.open));
 
     cursor += adjustedDurationsSec[i]!;
   }
@@ -612,6 +627,7 @@ export async function synthesizeVoiceoverTrack(options: {
     duckingRangesSec,
     sceneCaptionWords,
     sceneMouthTimelines,
+    scenePresenterTimelines,
   };
 }
 

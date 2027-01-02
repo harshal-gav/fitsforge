@@ -98,6 +98,7 @@ export async function renderVideoPackage(
           durationSec: voiceOut.adjustedDurationsSec[idx] ?? scene.durationSec,
           captionWords: voiceOut.sceneCaptionWords[idx],
           mouthTimeline: voiceOut.sceneMouthTimelines[idx],
+          presenterTimeline: voiceOut.scenePresenterTimelines[idx],
         }
       : scene,
   );
@@ -148,9 +149,9 @@ export async function renderVideoPackage(
   const totalFrames = Math.round(workingScript.totalDurationSec * VIDEO_FPS);
   const canvas = createVideoCanvas();
 
-  // 3. Render crisp hero cover image (frame at t=0.45s so animations are settled)
+  // 3. Render crisp 4K hero cover image (frame at t=0.45s so animations are settled)
   renderFrameToCanvas(canvas, workingScript, 0.45);
-  const coverBuffer = canvas.toBuffer('image/jpeg', 92);
+  const coverBuffer = canvas.toBuffer('image/jpeg', 95);
   fs.writeFileSync(coverPath, coverBuffer);
 
   // 4. Stream raw RGBA frames + mix voiceover & compatible album music in FFmpeg
@@ -217,16 +218,18 @@ export async function renderVideoPackage(
   ffmpegArgs.push(
     '-r',
     String(VIDEO_FPS),
+    '-fps_mode',
+    'cfr',
     '-c:v',
     'libx264',
     '-preset',
-    'fast',
+    'veryfast',
     '-crf',
-    '22',
+    '18',
     '-profile:v',
     'high',
     '-level:v',
-    '4.1',
+    '5.1',
     '-pix_fmt',
     'yuv420p',
     '-g',
@@ -242,7 +245,7 @@ export async function renderVideoPackage(
     '-c:a',
     'aac',
     '-b:a',
-    '128k',
+    '192k',
     '-ar',
     '48000',
     '-ac',
@@ -310,7 +313,9 @@ export async function renderVideoPackage(
   }
 
   const stat = fs.statSync(videoPath);
-  const compactScenes = workingScript.scenes.map(({ mouthTimeline: _mt, ...rest }) => rest);
+  const compactScenes = workingScript.scenes.map(
+    ({ mouthTimeline: _mt, presenterTimeline: _pt, ...rest }) => rest,
+  );
   const metadataPayload = {
     script: { ...workingScript, scenes: compactScenes },
     render: {
